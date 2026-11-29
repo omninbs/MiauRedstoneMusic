@@ -9,10 +9,11 @@
     { n: 1, name: '歌曲', sub: '载入 .nbs' },
     { n: 2, name: '音轨', sub: '分组与主音轨' },
     { n: 3, name: '排版', sub: '结构形态' },
-    { n: 4, name: '方块', sub: '自定义材质' },
-    { n: 5, name: '预览', sub: '3D 检查' },
+    { n: 4, name: '歌词', sub: '粒子字幕' },
+    { n: 5, name: '方块', sub: '自定义材质' },
     { n: 6, name: '编辑', sub: '轨道起点' },
-    { n: 7, name: '导出', sub: '.schem' },
+    { n: 7, name: '预览', sub: '3D 检查' },
+    { n: 8, name: '导出', sub: '.schem' },
   ];
 
   const app = {
@@ -23,10 +24,16 @@
     editorViewer: null,
     editor2d: null,
     editorMode: '3d',
+    editorTarget: 'tracks',
+    lyricDrag: null,
+    lyricsPatchTimer: 0,
     selectedVid: null,
     previewToken: 0,
     dirty: true,
-    previewTicks: 240,
+    selftest: null,
+    selftestToken: 0,
+    selftestKey: '',
+    selftestTimer: 0,
     generated: null,
     textureCache: new Map(),
     infoCache: new Map(),
@@ -142,18 +149,19 @@
       button.classList.toggle('is-done', value < n && (value === 1 ? songLoaded() : true));
       button.disabled = value > 1 && !songLoaded();
     });
-    $('#rail-count').textContent = String(n).padStart(2, '0') + ' / 7';
-    $('#rail-bar').style.width = Math.round((n / 7) * 100) + '%';
+    $('#rail-count').textContent = String(n).padStart(2, '0') + ' / 8';
+    $('#rail-bar').style.width = Math.round((n / 8) * 100) + '%';
 
-    if (n === 5 || n === 6) {
+    if (n === 6 || n === 7) {
       mountPreviewViewer();
       ensurePreview(false).then(() => {
         if (app.previewViewer) app.previewViewer.resize();
         if (app.editorViewer) app.editorViewer.resize();
+        if (n === 7) scheduleSelfTest();
       });
     }
     if (n === 6) mountEditor();
-    if (n === 7) renderExportSummary();
+    if (n === 8) renderExportSummary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -182,14 +190,7 @@
         ['分组', String(state.groups.length)],
         ['长度', song.seconds + ' 秒'],
       ].map((pair) => '<div><dt>' + pair[0] + '</dt><dd>' + pair[1] + '</dd></div>').join('');
-      const slider = $('#preview-ticks');
-      slider.max = Math.max(16, song.maxTick);
-      if (!app.previewTicksTouched) {
-        app.previewTicks = Math.min(song.maxTick, 240);
-        slider.value = app.previewTicks;
-      }
-      $('#preview-ticks-label').textContent = app.previewTicks + ' tick';
-      $('#preview-badge').textContent = song.maxTick + ' tick 全曲';
+      $('#preview-badge').textContent = song.maxTick + ' tick';
       const exportTicks = $('#export-ticks');
       if (exportTicks && document.activeElement !== exportTicks) {
         exportTicks.max = Math.max(1, song.maxTick);
@@ -206,6 +207,7 @@
     renderTracks();
     renderStyles();
     renderParams();
+    renderLyrics();
     renderParticles();
     renderBlocks();
     if (!app.generated) $('#output-path').value = $('#output-path').value || state.defaultOutput;
@@ -213,6 +215,10 @@
       // 配置变化后预览标记可能失效，保留旧画面直到重新加载
       $('#preview-warnings').innerHTML = '';
     }
+    // 配置/分组变化后，旧的自动测试结果不再对应当前结构
+    app.selftest = null;
+    app.selftestKey = '';
+    renderSelfTest();
     updateRailState();
   }
 
@@ -574,7 +580,7 @@
       const data = await api('/api/config', { body: { patch: partial } });
       app.dirty = true;
       applyState(data.state);
-      if (app.step === 5 || app.step === 6) {
+      if (app.step === 6 || app.step === 7) {
         schedulePreviewReload();
       }
     } catch (err) {
@@ -583,7 +589,7 @@
   }
 
   const schedulePreviewReload = debounce(() => {
-    if (app.step === 5 || app.step === 6) ensurePreview(true);
+    if (app.step === 6 || app.step === 7) ensurePreview(true);
   }, 700);
 
   const SCHEDULE_PRESETS = {
@@ -717,6 +723,269 @@
           if (event.key === 'Enter') commit();
         });
       });
+  }
+
+  // ── 歌词 ─────────────────────────────────────────────────
+  const LYRIC_PARAMS = [
+    ['lyrics_scale', '字号 scale', 1, 32, 0.5, ''],
+    ['lyrics_enter', '每字入场', 0, 10, 1, ' tick'],
+    ['lyrics_exit', '每字出场', 0, 10, 1, ' tick'],
+    ['lyrics_start_lead_ticks', '相对音乐提前', 0, 20, 1, ' tick'],
+    ['lyrics_char_threshold', '断句阈值', 0, 20, 1, ' tick'],
+    ['lyrics_max_chars', '每句字数上限', 0, 40, 1, ' 字'],
+    ['lyrics_y_offset', '文字高度', -16, 32, 1, ' 格'],
+    ['lyrics_lead_distance', '保持距离', 0, 64, 1, ' 格'],
+    ['lyrics_jitter_x', '位置随机 X', 0, 32, 0.5, ' 格'],
+    ['lyrics_jitter_y', '位置随机 Y', 0, 32, 0.5, ' 格'],
+    ['lyrics_jitter_z', '位置随机 Z', 0, 32, 0.5, ' 格'],
+    ['lyrics_chain_y_offset', '命令方块层偏移', 1, 16, 1, ' 层'],
+  ];
+
+  const LYRIC_STYLE_LABELS = {
+    up: '向上', down: '向下', left: '向左', right: '向右',
+    shrink: '由大到正常', enlarge: '由小到正常',
+    in: '拉近', out: '推远',
+    horizontal: '水平翻转', vertical: '垂直翻转',
+    roll: '翻滚', yaw: '偏航', pitch: '俯仰',
+    drop: '下落', rise: '上升',
+    clear: '变清晰', blur: '变模糊',
+  };
+
+  function fillLyricSelect(select, animations, current, noneLabel) {
+    const options = ['<option value="">' + noneLabel + '</option>'];
+    Object.keys(animations || {}).forEach((category) => {
+      const items = (animations[category] || []).map((style) => {
+        const value = category + ':' + style;
+        return '<option value="' + value + '"' +
+          (current === value ? ' selected' : '') + '>' +
+          category + ' · ' + (LYRIC_STYLE_LABELS[style] || style) + '</option>';
+      });
+      if (items.length) {
+        options.push('<optgroup label="' + category + '">' + items.join('') + '</optgroup>');
+      }
+    });
+    select.innerHTML = options.join('');
+    select.value = current || '';
+  }
+
+  function renderLyrics() {
+    if (!app.state) return;
+    const config = app.state.config;
+    const info = app.state.lyrics || {};
+    const imported = info.imported || 0;
+    const valid = info.valid !== false;
+    const enabled = config.lyrics_enabled !== false;
+
+    const toggle = $('#lyrics-enabled');
+    if (toggle) toggle.checked = enabled;
+
+    const chip = $('#lyrics-chip');
+    if (chip) {
+      chip.className = 'chip ' + (imported
+        ? (enabled ? (valid ? 'is-ok' : 'is-warn') : 'chip-muted')
+        : 'chip-muted');
+      $('#lyrics-chip-text').textContent = imported
+        ? (enabled
+          ? imported + ' 条 · ' + (info.sentences || 0) + ' 句'
+          : '已关闭 · ' + imported + ' 条')
+        : '未导入';
+    }
+
+    const status = $('#lyrics-status');
+    if (status) {
+      if (!imported) {
+        status.innerHTML = '<span class="field-hint">尚未导入歌词。导入 JSON 后自动启用逐字粒子字幕。</span>';
+      } else if (!enabled) {
+        status.innerHTML = '<span class="field-hint">歌词功能已关闭；导出与预览都不会生成歌词命令方块。' +
+          '打开右上角开关即可恢复。</span>';
+      } else if (!valid) {
+        status.innerHTML = '<div class="lyrics-problems"><strong>歌词数据不符合逐字模式：</strong>' +
+          (info.problems || []).map((text) => '<span>' + escapeHtml(text) + '</span>').join('') +
+          '</div>';
+      } else {
+        const first = info.firstTick == null ? 0 : info.firstTick;
+        const last = info.lastTick == null ? 0 : info.lastTick;
+        status.innerHTML = '<div class="lyrics-stats">' +
+          '<span><strong>' + imported + '</strong> 条歌词</span>' +
+          '<span><strong>' + (info.sentences || 0) + '</strong> 句</span>' +
+          '<span><strong>' + (info.chars || 0) + '</strong> 字</span>' +
+          '<span>tick ' + first + ' – ' + last + '</span>' +
+          '</div>';
+      }
+    }
+
+    const preview = $('#lyrics-preview');
+    if (preview) {
+      const segments = info.segments || [];
+      preview.innerHTML = segments.map((segment) => (
+        '<span class="lyrics-seg"><em>' + (segment.tick / 10).toFixed(1) + 's</em>' +
+        escapeHtml(segment.text) + '</span>'
+      )).join('');
+      if (segments.length >= 120 && (info.sentences || 0) > 120) {
+        preview.innerHTML += '<span class="lyrics-seg is-more">…另有 ' +
+          ((info.sentences || 0) - 120) + ' 句</span>';
+      }
+    }
+
+    const grid = $('#lyrics-params');
+    if (grid) {
+      grid.innerHTML = LYRIC_PARAMS.map((item) => {
+        const key = item[0];
+        const value = config[key];
+        const step = item[4];
+        const spec = { type: step < 1 ? 'float' : 'int', unit: item[5].trim() };
+        const isJitter = key.indexOf('lyrics_jitter') === 0;
+        const valueHtml = isJitter
+          ? '<input class="param-number" type="number" data-lyric-number="' + key +
+            '" min="' + item[2] + '" max="' + item[3] + '" step="' + step +
+            '" value="' + value + '" />'
+          : '<span class="param-value" id="pv-' + key + '">' + formatNumber(value, spec) + '</span>';
+        return '<div class="param"><div class="param-head">' +
+          '<span class="param-name">' + item[1] + '</span>' + valueHtml +
+          '</div><input type="range" data-lyric-param="' + key + '" min="' + item[2] +
+          '" max="' + item[3] + '" step="' + step + '" value="' + value + '" /></div>';
+      }).join('');
+      $$('#lyrics-params [data-lyric-param]').forEach((input) => {
+        const key = input.dataset.lyricParam;
+        const item = LYRIC_PARAMS.find((entry) => entry[0] === key);
+        const step = Number(input.step);
+        const spec = { type: step < 1 ? 'float' : 'int', unit: item ? item[5].trim() : '' };
+        const number = $('[data-lyric-number="' + key + '"]', grid);
+        input.addEventListener('input', () => {
+          if (number) number.value = input.value;
+          else $('#pv-' + key).textContent = formatNumber(input.value, spec);
+        });
+        input.addEventListener('change', () => {
+          const value = step < 1 ? Number(input.value) : parseInt(input.value, 10);
+          patchConfig({ [key]: value });
+        });
+        if (number) {
+          number.addEventListener('input', () => {
+            if (number.value !== '') input.value = number.value;
+          });
+          number.addEventListener('change', () => {
+            let value = Number(number.value);
+            if (!Number.isFinite(value)) value = Number(input.value);
+            value = Math.max(Number(number.min), Math.min(Number(number.max), value));
+            number.value = value;
+            input.value = value;
+            patchConfig({ [key]: value });
+          });
+        }
+      });
+    }
+
+    const color = $('#lyrics-color');
+    if (color && document.activeElement !== color) color.value = config.lyrics_color || '';
+    const side = $('#lyrics-side-offset');
+    if (side && document.activeElement !== side) {
+      side.value = config.lyrics_side_offset == null ? '' : config.lyrics_side_offset;
+    }
+    const follow = $('#lyrics-follow');
+    if (follow) follow.checked = config.lyrics_follow !== false;
+    const punctuation = $('#lyrics-punctuation');
+    if (punctuation) punctuation.checked = !!config.lyrics_break_on_punctuation;
+    fillLyricSelect($('#lyrics-anim-in'), app.state.lyricsAnimations,
+      config.lyrics_anim_in || '', '不使用动画');
+    fillLyricSelect($('#lyrics-anim-out'), app.state.lyricsAnimations,
+      config.lyrics_anim_out || '', '使用入场动画的镜像');
+  }
+
+  async function importLyrics() {
+    const input = $('#lyrics-path');
+    const path = input.value.trim();
+    if (!path) {
+      toast('请填写歌词 JSON 路径', 'error');
+      return;
+    }
+    const button = $('#btn-import-lyrics');
+    button.disabled = true;
+    button.textContent = '导入中…';
+    try {
+      const data = await api('/api/lyrics', { body: { path: path } });
+      app.dirty = true;
+      applyState(data.state);
+      const info = data.state.lyrics || {};
+      toast('已导入 ' + (info.imported || 0) + ' 条歌词，断成 ' +
+        (info.sentences || 0) + ' 句', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = '导入歌词';
+    }
+  }
+
+  async function clearLyrics() {
+    if (!(app.state.lyrics || {}).imported) {
+      toast('当前没有歌词', 'info');
+      return;
+    }
+    if (!window.confirm('确定清空已导入的歌词吗？')) return;
+    try {
+      const data = await api('/api/lyrics/clear', { body: {} });
+      app.dirty = true;
+      applyState(data.state);
+      toast('已清空歌词', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function bindLyricsControls() {
+    $('#lyrics-enabled').addEventListener('change', (event) => {
+      patchConfig({ lyrics_enabled: event.target.checked });
+    });
+    $('#btn-import-lyrics').addEventListener('click', importLyrics);
+    $('#btn-clear-lyrics').addEventListener('click', clearLyrics);
+    const preset = $('#btn-lyrics-preset');
+    if (preset) {
+      preset.addEventListener('click', async () => {
+        await patchConfig({
+          lyrics_follow: true,
+          lyrics_lead_distance: 16,
+          lyrics_y_offset: 5,
+          lyrics_side_offset: null,
+          lyrics_jitter_x: 0,
+          lyrics_jitter_y: 0,
+          lyrics_jitter_z: 0,
+          lyrics_scale: 10,
+        });
+        toast('已恢复推荐歌词参数：跟随音乐、随机范围 0', 'ok');
+      });
+    }
+    $('#btn-pick-lyrics').addEventListener('click', () =>
+      pickFile('lyrics', $('#lyrics-path'), false));
+    $('#lyrics-path').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') importLyrics();
+    });
+
+    const color = $('#lyrics-color');
+    const commitColor = () => patchConfig({ lyrics_color: color.value.trim() });
+    color.addEventListener('change', commitColor);
+    color.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') commitColor();
+    });
+
+    [['#lyrics-anim-in', 'lyrics_anim_in'], ['#lyrics-anim-out', 'lyrics_anim_out']]
+      .forEach((pair) => {
+        const select = $(pair[0]);
+        select.addEventListener('change', () => patchConfig({ [pair[1]]: select.value }));
+      });
+
+    const side = $('#lyrics-side-offset');
+    const commitSide = () => patchConfig({
+      lyrics_side_offset: side.value === '' ? null : parseInt(side.value, 10),
+    });
+    side.addEventListener('change', commitSide);
+    side.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') commitSide();
+    });
+
+    $('#lyrics-follow').addEventListener('change',
+      (event) => patchConfig({ lyrics_follow: event.target.checked }));
+    $('#lyrics-punctuation').addEventListener('change',
+      (event) => patchConfig({ lyrics_break_on_punctuation: event.target.checked }));
   }
 
   // ── 方块 ─────────────────────────────────────────────────
@@ -984,7 +1253,7 @@
       applyState(data.state);
       toast(value ? '方块已更新为 ' + blockDisplayName(value) : '已恢复跟随空 tick 方块', 'ok');
       closePicker();
-      if (app.step === 5 || app.step === 6) schedulePreviewReload();
+      if (app.step === 6 || app.step === 7) schedulePreviewReload();
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -1071,8 +1340,13 @@
   // ── 预览 ─────────────────────────────────────────────────
   function mountPreviewViewer() {
     if (!app.previewViewer) {
-      app.previewViewer = new window.MiauViewer($('#preview-canvas'), { token: TOKEN });
-      app.previewViewer.setSpin($('#preview-spin').checked);
+      app.previewViewer = new window.MiauViewer($('#preview-canvas'), {
+        token: TOKEN,
+        onSpeedChange: (speed) => {
+          const hint = $('#preview-hint');
+          if (hint) hint.textContent = firstPersonHint(speed);
+        },
+      });
     }
     pushPreview(app.previewViewer);
   }
@@ -1094,22 +1368,206 @@
     }
     const preview = app.preview;
     const editable = preview && preview.markers && preview.markers.editable;
+    const hasLyrics = !!(preview && preview.markers && preview.markers.lyrics);
+    if (!hasLyrics && app.editorTarget === 'lyrics') app.editorTarget = 'tracks';
+    const targetHost = $('#editor-target');
+    if (targetHost) targetHost.hidden = !(editable && hasLyrics);
     $('#editor-layout').hidden = !editable;
     $('#editor-locked').hidden = !!editable;
     $('#editor-mode-chip').className = 'chip ' + (editable ? 'is-ok' : 'is-off');
     $('#editor-mode-chip').lastElementChild.textContent = editable ? '可编辑' : '只读';
     if (editable) {
       pushPreview(app.editorViewer);
-      app.editorViewer.setMarkers(preview.markers.items, app.editorViewer.selected);
+      app.editorViewer.setMarkers(editorMarkerList(), app.editorViewer.selected);
       app.editor2d.setData(preview.bounds, preview.blocks, preview.palette);
-      app.editor2d.setMarkers(preview.markers.items, app.editor2d.selected);
+      app.editor2d.setMarkers(editorMarkerList(), app.editor2d.selected);
+      applyEditorTarget(app.editorTarget);
       applyEditorMode(app.editorMode);
       renderMarkerList();
+      renderLyricsRangePanel();
       setTimeout(() => {
         app.editorViewer.resize();
         app.editor2d.resize();
       }, 40);
     }
+  }
+
+  // ── 歌词范围可视化 ───────────────────────────────────────
+  function lyricInfo() {
+    return app.preview && app.preview.markers ? app.preview.markers.lyrics : null;
+  }
+
+  function buildLyricRangeMarkers() {
+    const info = lyricInfo();
+    if (!info) return [];
+    const range = info.range || { x: 0, y: 0, z: 0 };
+    const extent = [
+      Math.max(2, range.x * 2 + 2),
+      Math.max(1.5, range.y * 2 + 2),
+      Math.max(0.8, range.z * 2 + 0.8),
+    ];
+    const center = {
+      gid: -1,
+      kind: 'lyrics',
+      label: info.label || '歌词显示范围',
+      x: info.x,
+      y: info.y,
+      z: info.z,
+      side: info.z,
+      focusX: info.focusX != null ? info.focusX : info.x,
+      scale: extent,
+      alpha: 0.16,
+      color: [1.0, 0.86, 0.42],
+      range: info.range,
+      span: info.span,
+    };
+    const edge = {
+      gid: -2,
+      kind: 'lyrics-edge',
+      label: '随机范围手柄',
+      x: info.x,
+      y: info.y + Math.max(range.y, 0.5) + 1,
+      z: info.z + Math.max(range.z, 0.5) + 0.4,
+      side: info.z + Math.max(range.z, 0.5) + 0.4,
+      focusX: center.focusX,
+      scale: [0.5, 0.5, 0.5],
+      alpha: 0.95,
+      color: [1.0, 0.68, 0.28],
+    };
+    return [center, edge];
+  }
+
+  function editorMarkerList() {
+    if (app.editorTarget === 'lyrics') {
+      return buildLyricRangeMarkers();
+    }
+    return app.preview && app.preview.markers ? app.preview.markers.items : [];
+  }
+
+  function syncEditorMarkers() {
+    const markers = editorMarkerList();
+    if (app.editorViewer) {
+      app.editorViewer.setMarkers(markers, app.editorViewer.selected);
+    }
+    if (app.editor2d) {
+      app.editor2d.setMarkers(markers, app.editor2d.selected);
+    }
+  }
+
+  function applyEditorTarget(target) {
+    const hasLyrics = !!lyricInfo();
+    app.editorTarget = target === 'lyrics' && hasLyrics ? 'lyrics' : 'tracks';
+    $$('#editor-target [data-editor-target]').forEach((button) => {
+      button.classList.toggle('is-active', button.dataset.editorTarget === app.editorTarget);
+    });
+    const isLyrics = app.editorTarget === 'lyrics';
+    $('#editor-tracks-panel').hidden = isLyrics;
+    $('#lyrics-range-panel').hidden = !isLyrics;
+    syncEditorMarkers();
+    renderLyricsRangePanel();
+    applyEditorMode(app.editorMode);
+  }
+
+  function renderLyricsRangePanel() {
+    const info = lyricInfo();
+    if (!info || app.editorTarget !== 'lyrics') return;
+    const range = info.range || { x: 0, y: 0, z: 0 };
+    const set = (id, value) => {
+      const input = $(id);
+      if (input && document.activeElement !== input) input.value = value;
+    };
+    set('#lyric-range-x', range.x);
+    set('#lyric-range-y', range.y);
+    set('#lyric-range-z', range.z);
+    const centerY = info.baseY != null ? Math.round(info.y - info.baseY) : info.y;
+    const centerSide = info.baseSide != null ? Math.round(info.z - info.baseSide) : info.z;
+    set('#lyric-center-y', centerY);
+    set('#lyric-center-side', centerSide);
+    const meta = $('#lyrics-range-meta');
+    if (meta) {
+      meta.textContent = '共 ' + (info.sentences || 0) + ' 句 · tick ' +
+        info.firstTick + '–' + info.lastTick + ' · ' +
+        (info.follow ? '跟随音乐前进' : '固定在结构开头');
+    }
+  }
+
+  function bindLyricRangePanel() {
+    $$('#editor-target [data-editor-target]').forEach((button) => {
+      button.addEventListener('click', () => applyEditorTarget(button.dataset.editorTarget));
+    });
+    const commitNumber = (selector, key, transform) => {
+      const input = $(selector);
+      if (!input) return;
+      input.addEventListener('change', () => {
+        const value = transform(input.value);
+        if (value === undefined) return;
+        patchConfig({ [key]: value });
+      });
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') input.blur();
+      });
+    };
+    commitNumber('#lyric-center-y', 'lyrics_y_offset',
+      (raw) => clampInt(raw, -32, 64, app.state.config.lyrics_y_offset));
+    commitNumber('#lyric-center-side', 'lyrics_side_offset',
+      (raw) => (raw === '' ? null : clampInt(raw, -128, 128, 0)));
+    commitNumber('#lyric-range-x', 'lyrics_jitter_x', (raw) => clampFloat(raw, 0, 32, 0));
+    commitNumber('#lyric-range-y', 'lyrics_jitter_y', (raw) => clampFloat(raw, 0, 32, 0));
+    commitNumber('#lyric-range-z', 'lyrics_jitter_z', (raw) => clampFloat(raw, 0, 32, 0));
+    const reset = $('#lyric-range-reset');
+    if (reset) {
+      reset.addEventListener('click', () => patchConfig({
+        lyrics_jitter_x: 0, lyrics_jitter_y: 0, lyrics_jitter_z: 0,
+      }));
+    }
+  }
+
+  function clampFloat(value, low, high, fallback) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.max(low, Math.min(high, Math.round(number * 2) / 2));
+  }
+
+  function onLyricMarkerMove(gid, position, final) {
+    const info = lyricInfo();
+    if (!info) return;
+    if (gid === -1) {
+      info.y = position.y;
+      info.z = position.side;
+      info.side = position.side;
+    } else if (gid === -2) {
+      const range = info.range || { x: 0, y: 0, z: 0 };
+      range.y = Math.max(0, Math.min(32, Math.round((position.y - info.y - 1) * 2) / 2));
+      range.z = Math.max(0, Math.min(32, Math.round((position.side - info.z - 0.4) * 2) / 2));
+      info.range = range;
+    }
+    const markers = buildLyricRangeMarkers();
+    const center = markers.find((item) => item.gid === -1);
+    const edge = markers.find((item) => item.gid === -2);
+    if (app.editorViewer) {
+      if (center) {
+        app.editorViewer.updateMarker(-1, {
+          y: center.y, side: center.side, scale: center.scale,
+        });
+      }
+      if (edge) app.editorViewer.updateMarker(-2, { y: edge.y, side: edge.side });
+    }
+    if (app.editor2d) {
+      if (center) app.editor2d.updateMarker(-1, { y: center.y, side: center.side });
+      if (edge) app.editor2d.updateMarker(-2, { y: edge.y, side: edge.side });
+    }
+    renderLyricsRangePanel();
+
+    if (!final) return;
+    const patch = {};
+    if (gid === -1) {
+      patch.lyrics_y_offset = Math.round(position.y - info.baseY);
+      patch.lyrics_side_offset = Math.round(position.side - info.baseSide);
+    } else {
+      patch.lyrics_jitter_y = info.range.y;
+      patch.lyrics_jitter_z = info.range.z;
+    }
+    patchConfig(patch);
   }
 
   function applyEditorMode(mode) {
@@ -1122,14 +1580,15 @@
     $$('[data-editor-mode]').forEach((button) => {
       button.classList.toggle('is-active', button.dataset.editorMode === app.editorMode);
     });
-    const markerCount = app.preview && app.preview.markers
-      ? app.preview.markers.items.length : 0;
+    const lyricMode = app.editorTarget === 'lyrics';
+    const markerCount = lyricMode
+      ? (lyricInfo() ? (lyricInfo().sentences || 0) : 0)
+      : (app.preview && app.preview.markers ? app.preview.markers.items.length : 0);
+    const label = lyricMode ? markerCount + ' 句歌词' : markerCount + ' 个起始点';
     $('#editor-badge').hidden = is2d;
     $('#editor2d-badge').hidden = !is2d;
-    $('#editor-badge').textContent = markerCount + ' 个起始点';
-    $('#editor2d-badge').textContent = is2d
-      ? 'X-Y 切面 · ' + markerCount + ' 个起始点'
-      : markerCount + ' 个起始点';
+    $('#editor-badge').textContent = label;
+    $('#editor2d-badge').textContent = is2d ? 'X-Y 切面 · ' + label : label;
     if (is2d) app.editor2d.resize();
     else app.editorViewer.resize();
   }
@@ -1138,7 +1597,7 @@
     if (!viewer || !app.preview) return;
     viewer.setData(app.preview.palette, app.preview.blocks, app.preview.bounds);
     if (viewer === app.editorViewer && app.preview.markers) {
-      viewer.setMarkers(app.preview.markers.items, viewer.selected);
+      viewer.setMarkers(editorMarkerList(), viewer.selected);
     }
   }
 
@@ -1156,23 +1615,24 @@
       if (editorLoading) editorLoading.hidden = false;
     }
     try {
-      const data = await api('/api/preview?ticks=' + app.previewTicks);
+      const data = await api('/api/preview');
       if (token !== app.previewToken) return;
       app.preview = data.preview;
       app.dirty = false;
       pushPreview(app.previewViewer);
+      if (!lyricInfo() && app.editorTarget === 'lyrics') app.editorTarget = 'tracks';
       if (app.editorViewer) {
         pushPreview(app.editorViewer);
-        if (app.editorViewer) app.editorViewer.setMarkers(
-          app.preview.markers.items, app.editorViewer.selected);
+        app.editorViewer.setMarkers(editorMarkerList(), app.editorViewer.selected);
       }
       if (app.editor2d) {
         app.editor2d.setData(app.preview.bounds, app.preview.blocks, app.preview.palette);
-        app.editor2d.setMarkers(app.preview.markers.items, app.editor2d.selected);
+        app.editor2d.setMarkers(editorMarkerList(), app.editor2d.selected);
       }
       renderPreviewMeta();
       if (app.step === 6) mountEditor();
       else renderMarkerList();
+      scheduleSelfTest();
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -1220,13 +1680,156 @@
       '<div class="warning-item">' + escapeHtml(text) + '</div>'
     )).join('');
     updateWarningChip(preview.warnings);
+    const lyricInfoNow = lyricInfo();
     $('#editor-badge').textContent = preview.markers.editable
-      ? preview.markers.items.length + ' 个起始点'
+      ? (app.editorTarget === 'lyrics' && lyricInfoNow
+        ? (lyricInfoNow.sentences || 0) + ' 句歌词'
+        : preview.markers.items.length + ' 个起始点')
       : '只读';
   }
 
-  function updateWarningChip(warnings) {
-    const chip = $('#chip-warnings');
+  // ── 自动回放测试 ─────────────────────────────────────────
+  function selftestSignature() {
+    const groups = app.state ? app.state.groups.map((group) => group.vids.join(',')) : [];
+    const config = app.state ? JSON.stringify(app.state.config) : '';
+    const blocks = app.preview ? app.preview.stats.blocks : 0;
+    return blocks + '|' + groups.join(';') + '|' + config;
+  }
+
+  function scheduleSelfTest() {
+    if (app.step !== 6 || !songLoaded()) return;
+    const signature = selftestSignature();
+    if (signature === app.selftestKey) return;
+    clearTimeout(app.selftestTimer);
+    app.selftestTimer = setTimeout(() => runSelfTest(false, signature), 800);
+  }
+
+  async function runSelfTest(manual, signature) {
+    if (!songLoaded()) return;
+    const button = $('#preview-selftest');
+    const host = $('#selftest-panel');
+    const token = ++app.selftestToken;
+    if (button) { button.disabled = true; button.textContent = '测试中…'; }
+    if (host && !app.selftest) {
+      host.hidden = false;
+      host.innerHTML = '<div class="selftest-head"><span class="spinner"></span>' +
+        '正在模拟红石回放…</div>';
+    }
+    try {
+      const data = await api('/api/selftest');
+      if (token !== app.selftestToken) return;
+      app.selftest = data.selftest;
+      app.selftestKey = signature || selftestSignature();
+      renderSelfTest();
+    } catch (err) {
+      if (token !== app.selftestToken) return;
+      app.selftest = null;
+      if (host) {
+        host.hidden = false;
+        host.innerHTML = '<div class="selftest-item is-error"><strong>自动测试失败</strong><p>' +
+          escapeHtml(err.message) + '</p></div>';
+      }
+      toast(err.message, 'error');
+    } finally {
+      if (token === app.selftestToken && button) {
+        button.disabled = false;
+        button.textContent = '自动测试';
+      }
+    }
+  }
+
+  function renderSelfTest() {
+    const host = $('#selftest-panel');
+    const result = app.selftest;
+    if (!host) return;
+    if (!result) { host.hidden = true; return; }
+    host.hidden = false;
+    if (!result.available) {
+      host.innerHTML = '<div class="selftest-head is-off">自动测试</div>' +
+        '<div class="selftest-item is-info"><p>' + escapeHtml(result.reason) + '</p></div>';
+      return;
+    }
+    const stats = result.stats || {};
+    const ok = result.ok;
+    let body = '<div class="selftest-head ' + (ok ? 'is-ok' : 'is-bad') + '">' +
+      (ok ? '✓ 自动测试通过' : '✕ 自动测试发现问题') +
+      '<span>' + (result.simulated
+        ? '完整红石模拟 · ' + result.ticks + ' tick'
+        : '结构审计 · ' + result.ticks + ' tick') + '</span></div>';
+    if (result.simulated) {
+      body += '<div class="selftest-stats">' + [
+        ['一致 tick', stats.matched + ' / ' + stats.ticks],
+        ['发声', stats.noteEvents + ' / ' + stats.plannedNotes],
+        ['缺音', String(stats.missingCount)],
+        ['多音', String(stats.extraCount)],
+        ['串线', String(stats.strayEvents)],
+        ['音量误差', (stats.heardMaxError * 100).toFixed(1) + '%'],
+        ['平滑音符', String(stats.volumeShifted)],
+      ].map((pair) => '<span><b>' + pair[1] + '</b>' + pair[0] + '</span>').join('') + '</div>';
+    }
+    body += result.issues.map((item) => {
+      const raw = Array.isArray(item.focuses) ? item.focuses
+        : (Array.isArray(item.focus) ? [item.focus] : []);
+      const points = raw
+        .map((point) => (Array.isArray(point)
+          ? point.slice(0, 3).map((value) => Math.round(Number(value)))
+          : null))
+        .filter((point) => point && point.length === 3 &&
+          point.every((value) => Number.isFinite(value)));
+      const jumpable = points.length > 0;
+      const attr = points.map((point) => point.join(',')).join(';');
+      const label = points.length > 1 ? '定位 1/' + points.length + ' ›' : '定位';
+      return '<div class="selftest-item is-' + item.level +
+        (jumpable ? ' is-jumpable' : '') + '"' +
+        (jumpable ? ' data-focus="' + attr + '" data-focus-index="-1"' +
+          ' tabindex="0" role="button"' : '') + '>' +
+        '<strong>' + escapeHtml(item.title) +
+        (jumpable ? '<span class="selftest-jump">' + label + '</span>' : '') + '</strong>' +
+        '<p>' + escapeHtml(item.detail) + '</p>' +
+        (item.advice ? '<em>建议：' + escapeHtml(item.advice) + '</em>' : '') +
+        '</div>';
+    }).join('');
+    if (!ok) {
+      body += '<div class="selftest-hint">这可能是程序的未解决 BUG。为了临时避免，可以：' +
+        '关闭「静音裁剪」、关闭「双轨音量」，或调大车道间距后重新测试。</div>';
+    }
+    host.innerHTML = body;
+  }
+
+  // 点击自动测试问题 → 在预览里逐个跳到对应方块并短暂发光
+  function jumpToIssue(target) {
+    const item = target && target.closest ? target.closest('[data-focus]') : null;
+    if (!item || !app.previewViewer) return false;
+    const points = item.dataset.focus.split(';')
+      .map((text) => text.split(',').map(Number))
+      .filter((point) => point.length === 3 &&
+        point.every((value) => Number.isFinite(value)));
+    if (!points.length) return false;
+    // 每次点击前进到下一个位置，形成 1/N → 2/N … 的轮换
+    let index = Number(item.dataset.focusIndex);
+    index = Number.isFinite(index) ? (index + 1) % points.length : 0;
+    item.dataset.focusIndex = String(index);
+    const badge = item.querySelector('.selftest-jump');
+    if (badge) {
+      badge.textContent = points.length > 1
+        ? '定位 ' + (index + 1) + '/' + points.length + ' ›' : '定位';
+    }
+    const point = points[index];
+    app.previewViewer.focusPoint(point[0], point[1], point[2]);
+    const wrap = $('#preview-wrap');
+    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('已定位到 (' + point.join(', ') + ')' +
+      (points.length > 1 ? ' · ' + (index + 1) + '/' + points.length : ''), 'info');
+    return true;
+  }
+
+  // 第一人称提示：附带当前移动速度（滚轮可调）
+  function firstPersonHint(speed) {
+    return '点击画布锁定鼠标 · 移动速度 ' + Math.round(speed) +
+      ' 格/秒 · 滚轮调速 · WASD 移动 · 空格上升 · Shift 下降 · Esc 退出';
+  }
+
+  function updateWarningChip(warnings) {    const chip = $('#chip-warnings');
     if (!chip) return;
     if (!warnings || !warnings.length) {
       chip.hidden = true;
@@ -1280,22 +1883,47 @@
         app.editorViewer.resetCamera();
       }
     });
-    $('#preview-spin').addEventListener('change', (event) => {
-      if (app.previewViewer) app.previewViewer.setSpin(event.target.checked);
-    });
-    $('#preview-ticks').addEventListener('input', (event) => {
-      app.previewTicksTouched = true;
-      app.previewTicks = Number(event.target.value);
-      $('#preview-ticks-label').textContent = app.previewTicks + ' tick';
-    });
-    $('#preview-ticks').addEventListener('change', () => {
-      app.dirty = true;
-      ensurePreview(true);
-    });
+    const cameraButton = $('#preview-camera-mode');
+    if (cameraButton) {
+      cameraButton.addEventListener('click', () => {
+        if (!app.previewViewer) return;
+        const next = app.previewViewer.cameraMode === 'first' ? 'orbit' : 'first';
+        app.previewViewer.setCameraMode(next);
+        cameraButton.classList.toggle('is-active', next === 'first');
+        const label = $('#preview-camera-label');
+        if (label) label.textContent = next === 'first' ? '第一人称' : '环绕视角';
+        const hint = $('#preview-hint');
+        if (hint) {
+          hint.textContent = next === 'first'
+            ? firstPersonHint(app.previewViewer.moveSpeed)
+            : '左键旋转 · 中键 / 右键平移 · 滚轮缩放';
+        }
+        toast(next === 'first' ? '已切换到第一人称：点击画布锁定鼠标' : '已切换回环绕视角', 'info');
+      });
+    }
     $('#preview-refresh').addEventListener('click', () => {
       app.dirty = true;
       ensurePreview(true);
     });
+    const selftestButton = $('#preview-selftest');
+    if (selftestButton) {
+      selftestButton.addEventListener('click', () => {
+        app.selftestKey = '';
+        runSelfTest(true, '');
+      });
+    }
+    const selftestHost = $('#selftest-panel');
+    if (selftestHost) {
+      selftestHost.addEventListener('click', (event) => {
+        jumpToIssue(event.target);
+      });
+      selftestHost.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (!event.target.closest('[data-focus]')) return;
+        event.preventDefault();
+        jumpToIssue(event.target);
+      });
+    }
   }
 
   function markToolActive(button) {
@@ -1386,6 +2014,10 @@
   }
 
   function onMarkerMove(gid, position, final) {
+    if (gid === -1 || gid === -2) {
+      onLyricMarkerMove(gid, position, final);
+      return;
+    }
     applyMarker(gid, position);
     if (final) {
       clearTimeout(app.offsetTimer);
@@ -1446,6 +2078,15 @@
         config.layout_style === 'curve' ? masterCount + ' 条主音轨' : '传统排版'],
       ['空 tick 方块', prettyBlock(config.empty_block), config.empty_block],
       ['支撑方块', prettyBlock(config.support_block), config.support_block],
+      ['歌词字幕', (state.lyrics || {}).imported
+        ? ((config.lyrics_enabled !== false)
+          ? (state.lyrics.imported + ' 条 / ' + (state.lyrics.sentences || 0) + ' 句')
+          : '已关闭')
+        : '未导入',
+        (state.lyrics || {}).imported && config.lyrics_enabled !== false
+          ? '颜色 ' + (config.lyrics_color || 'white') + ' · 断句 ' +
+            config.lyrics_char_threshold + ' tick'
+          : '歌词总开关关闭'],
       ['粒子特效', config.particles_enabled && (config.particles_layers || []).length
         ? (config.particles_layers || []).length + ' 条音轨'
         : '未启用',
@@ -1524,6 +2165,9 @@
       app.preview = null;
       app.dirty = true;
       app.generated = null;
+      app.selftest = null;
+      app.selftestKey = '';
+      renderSelfTest();
       updateWarningChip([]);
       $('#export-result').hidden = true;
       applyState(data.state);
@@ -1551,6 +2195,7 @@
   function bindStatic() {
     bindPreviewControls();
     bindBlockPickers();
+    bindLyricsControls();
     bindParticleControls();
     $('#btn-load-song').addEventListener('click', () => loadSong($('#song-path').value.trim()));
     $('#song-path').addEventListener('keydown', (event) => {
@@ -1579,7 +2224,7 @@
     });
     $('#btn-reload').addEventListener('click', () => location.reload());
     $('#chip-warnings').addEventListener('click', () => {
-      if (app.step !== 5) go(5);
+      if (app.step !== 6) go(6);
       setTimeout(() => {
         const target = $('#preview-warnings');
         if (target && target.firstElementChild) {
@@ -1588,6 +2233,7 @@
       }, 140);
     });
     $('#editor-reset-offsets').addEventListener('click', resetOffsets);
+    bindLyricRangePanel();
     $('#track-stereo').addEventListener('change', onStereoChange);
     $('#track-master').addEventListener('change', onMasterChange);
     $('#track-split').addEventListener('click', moveSelectedToOwnGroup);

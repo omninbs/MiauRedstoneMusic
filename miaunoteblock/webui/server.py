@@ -147,6 +147,12 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int(ticks) if ticks not in (None, "") else None
                 self._json({"ok": True,
                             "preview": self.server.session.preview(limit)})
+            elif route == "/api/selftest":
+                query = parse_qs(parsed.query)
+                ticks = query.get("ticks", [None])[0]
+                limit = int(ticks) if ticks not in (None, "") else None
+                self._json({"ok": True,
+                            "selftest": self.server.session.selftest(limit)})
             elif route == "/api/texture":
                 query = parse_qs(parsed.query)
                 block = (query.get("block", [""])[0] or "").strip()
@@ -212,6 +218,10 @@ class Handler(BaseHTTPRequestHandler):
                             "state": session.set_offsets(payload.get("offsets", {}))})
             elif route == "/api/offsets/reset":
                 self._json({"ok": True, "state": session.reset_offsets()})
+            elif route == "/api/lyrics":
+                self._json({"ok": True, "state": session.import_lyrics(payload.get("path", ""))})
+            elif route == "/api/lyrics/clear":
+                self._json({"ok": True, "state": session.clear_lyrics()})
             elif route == "/api/generate":
                 result = session.generate(payload.get("path", ""), payload.get("ticks"))
                 self._json({"ok": True, "result": result})
@@ -265,6 +275,11 @@ def _pick_dialog(kind: str) -> str:
             "p=filedialog.asksaveasfilename(parent=r, title='保存结构文件', "
             "defaultextension='.schem', filetypes=[('WorldEdit 结构','*.schem'),"
             "('所有文件','*.*')])"
+        )
+    elif kind == "lyrics":
+        dialog = (
+            "p=filedialog.askopenfilename(parent=r, title='选择歌词 JSON', "
+            "filetypes=[('歌词 JSON','*.json'),('所有文件','*.*')])"
         )
     else:
         dialog = (

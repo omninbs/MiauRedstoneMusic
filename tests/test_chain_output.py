@@ -352,22 +352,17 @@ def test_timing_and_position():
                f"{direction} 朝向错误: {options}")
         all_ok &= chk.report(direction)
 
-    # 固定模式：所有段的链轴坐标相同（fixed_tick=15 落在 tick 10 与 20 之间）
+    # 固定模式：所有段都停在结构开头 + 保持距离
     chk = Checks()
     world = make_world(follow=False, lyrics_start_lead_ticks=0)
     coord, _, text = chain_entries(world["result"]["commands"])[0]
     segments, _ = parse_segments(text)
     axis = {coord[0] + segment["x"] for segment in segments}
     chk.ok(len(axis) == 1, f"固定模式链轴坐标应唯一: {sorted(axis)}")
-    layout = dict(event_offsets(
-        chain_valid_ticks(world["virtual_layers"], 30),
-        world["config"].get("uniform_repeater_mode", False)))
-    lead = world["config"]["lyrics_lead_distance"]
-    low = START[0] + layout[10] + lead
-    high = START[0] + layout[20] + lead
     value = sorted(axis)[0]
-    chk.ok(low <= value <= high,
-           f"固定坐标 {value} 应落在 [{low}, {high}]（tick 10~20 之间）")
+    lead = world["config"]["lyrics_lead_distance"]
+    chk.ok(value == START[0] + lead,
+           f"固定模式应在结构开头 + 保持距离 {START[0] + lead}，实际 {value}")
     all_ok &= chk.report("fixed")
     return all_ok
 
@@ -536,15 +531,11 @@ def test_lead_and_jitter():
     chk.ok(text_x(16) == START[0] + 0 + 16, f"默认保持距离错误: {text_x(16)}")
     chk.ok(text_x(40) - text_x(16) == 24, "保持距离未按设置线性变化")
 
-    # 固定模式也带保持距离
+    # 固定模式也带保持距离：起点 + 8，确保文字在起点前方
     world = make_world(follow=False, lyric_ticks=(0,), lyrics_lead_distance=8)
     coord, _, text = chain_entries(world["result"]["commands"])[0]
-    layout = dict(event_offsets(
-        chain_valid_ticks(world["virtual_layers"], 30),
-        world["config"].get("uniform_repeater_mode", False)))
     value = coord[0] + parse_segments(text)[0][0]["x"]
-    chk.ok(START[0] + layout[10] + 8 <= value <= START[0] + layout[20] + 8,
-           f"固定模式的保持距离错误: {value}")
+    chk.ok(value == START[0] + 8, f"固定模式应停在起点 + 保持距离: {value}")
 
     # 随机抖动：范围 ±2/±1/±0.5，且都是 0.5 的整数倍
     world = make_world(lyric_ticks=(0, 10, 20),

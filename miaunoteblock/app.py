@@ -71,7 +71,7 @@ from .particles import (
     edit_particle_settings,
 )
 from .curve import build_curve_commands
-from .simulate import Simulator, check_structure, compare, format_report, load_schem
+from .verifier import Simulator, check_structure, compare, format_report, load_schem
 
 LAYOUT_STYLES = {
     "1": ("flat", "平铺"),
@@ -503,7 +503,8 @@ def print_summary(config: dict, virtual_layers: List[dict], layer_to_group: Dict
     if lyrics_count:
         max_chars = int(config.get("lyrics_max_chars") or 0)
         char_limit = f" +{max_chars}字" if max_chars > 0 else ""
-        print(f"  歌词 {lyrics_count} 条 · "
+        print(f"  歌词 {lyrics_count} 条"
+              f"{'' if config.get('lyrics_enabled', True) else '（已关闭）'} · "
               f"断句阈值 {config.get('lyrics_char_threshold')} tick"
               f"{' +标点' if config.get('lyrics_break_on_punctuation') else ''}"
               f"{char_limit} · 提前 {config.get('lyrics_start_lead_ticks', 4)} tick · "
@@ -604,19 +605,27 @@ def build_commands(config: dict, song, virtual_layers: List[dict],
             direction=direction, song=song)
         if meta_out is not None:
             meta_out.update(meta)
+            # 自动回放测试需要知道每个启动点（红石块）的位置与触发 tick
+            meta_out["activations"] = dict(activations)
         plan = meta.get("plan") or {}
         if plan.get("smoothed"):
+            detail = (f"其中 {plan.get('volume_shifted', 0)} 个音符的音量被调整，"
+                      if plan.get("volume_shifted")
+                      else "已全部由空音符摆渡完成，单个音符改动不超过 ")
             print(Ansi.prompt(
-                f"警告：有 {plan['smoothed']} 个音符的相邻音量跨度超过红石线 15 格限制，"
-                f"已只对这些相邻音符做最小幅度平滑（其余音符不变）。"))
+                f"提示：有 {plan['smoothed']} 个音符的相邻音量跨度超过红石线 15 格限制，"
+                f"已把跨度分摊给附近的音符（空音符优先负责摆渡），"
+                f"{detail}{plan.get('volume_shift_max', 0.0) * 100:.1f}%。"))
         if plan.get("dropped"):
             print(Ansi.prompt(
                 f"警告：同一音轨同一 tick 有 {plan['dropped']} 个音符挤在一格，"
                 f"已只保留最响的一个。"))
         if plan.get("unreachable"):
             print(Ansi.prompt(
-                f"警告：有 {plan['unreachable']} 个音符因轨道离走廊太远，"
-                f"满音量在几何上无法还原，已放到可达的最近位置。"))
+                f"警告：有 {plan['unreachable']} 个音符的轨道层离走廊超过 24 格。"
+                f"双盒满音量需要 24 格以内的直线距离，垂直差已经超过它，"
+                f"横向再近也还原不了，已放到可达的最近位置。"
+                f"可减少同时发声的轨道层数，或启用双轨音量。"))
         if plan.get("multi_cells"):
             print(Ansi.info(
                 f"提示：{plan['multi_cells']} 个 tick 在同一轨道同时触发多个音符盒，"
@@ -692,7 +701,7 @@ def build_commands(config: dict, song, virtual_layers: List[dict],
                 activations.update(particle_acts)
                 print(Ansi.success(
                     f"粒子特效：音量控制排版已生成 {len(particle_acts)} 颗球的绝对时间轴数据。"))
-        if config.get("lyrics_import"):
+        if config.get("lyrics_enabled", True) and config.get("lyrics_import"):
             print(Ansi.prompt("提示：音量控制排版暂不支持歌词，本次已跳过。"))
         targets = sorted(activations.items(), key=lambda item: item[1])
         launch = _launch_chain(targets, (0, 0, 0), direction)
@@ -716,11 +725,13 @@ def build_commands(config: dict, song, virtual_layers: List[dict],
 
     # 歌词：一个（或数个）脉冲命令方块，放在结构底部
     lyrics = None
-    if config.get("lyrics_import"):
+    if config.get("lyrics_enabled", True) and config.get("lyrics_import"):
         lyrics = build_lyrics_chain(
             virtual_layers, group_offset_dict, (0, 0, 0), direction, max_tick, config,
             struct_bottom_y=find_structure_bottom(commands),
         )
+        if lyrics and meta_out is not None and lyrics.get("editor"):
+            meta_out["lyrics_editor"] = lyrics["editor"]
 
     # 启动链：歌词命令方块的激活红石块排在前面（越早执行越好），随后每组一格
     targets: List[Tuple[object, Tuple[int, int, int]]] = []

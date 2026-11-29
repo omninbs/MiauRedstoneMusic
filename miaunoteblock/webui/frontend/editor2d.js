@@ -401,6 +401,11 @@
         const py = this.ty - (marker.y + 0.5) * this.scale;
         const selected = this.selected === marker.gid;
 
+        if (marker.kind === 'lyrics' || marker.kind === 'lyrics-edge') {
+          this._drawLyricMarker(ctx, marker, px, py, selected);
+          continue;
+        }
+
         // 轨道基准线：从起点延伸到结构末端
         const endX = this.bounds && this.bounds.max ? this.bounds.max[0] : marker.x + 60;
         ctx.save();
@@ -438,6 +443,61 @@
         ctx.textBaseline = 'bottom';
         ctx.fillText('Y ' + marker.y + ' · Z ' + marker.side, px + radius + 6, py + 4);
       }
+    }
+
+    _drawLyricMarker(ctx, marker, px, py, selected) {
+      if (marker.kind === 'lyrics-edge') {
+        const size = selected ? 8 : 6;
+        ctx.save();
+        ctx.fillStyle = selected ? '#ffd1ad' : '#ff9d4d';
+        ctx.strokeStyle = 'rgba(255,157,77,0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(px - size / 2, py - size / 2, size, size, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,209,173,0.8)';
+        ctx.font = '400 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('范围手柄', px + 8, py);
+        return;
+      }
+
+      const range = marker.range || { x: 0, y: 0, z: 0 };
+      const halfW = Math.max(6, (range.x + 1) * this.scale);
+      const halfH = Math.max(6, (range.y + 1) * this.scale);
+      ctx.save();
+      ctx.fillStyle = selected ? 'rgba(255,139,61,0.20)' : 'rgba(255,198,94,0.12)';
+      ctx.strokeStyle = selected ? 'rgba(255,171,92,0.9)' : 'rgba(255,198,94,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(px - halfW, py - halfH, halfW * 2, halfH * 2, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 中心十字与说明
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,209,173,0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px - 7, py);
+      ctx.lineTo(px + 7, py);
+      ctx.moveTo(px, py - 7);
+      ctx.lineTo(px, py + 7);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = selected ? '#ffd1ad' : 'rgba(255,209,173,0.8)';
+      ctx.font = '600 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('歌词范围 · Y ' + marker.y.toFixed(1) +
+        ' · Z ' + marker.side + ' · ±' + range.x + '/' + range.y + '/' + range.z,
+        px + halfW + 6, py - 4);
     }
 
     _drawAxes(ctx, height) {

@@ -2,18 +2,24 @@
 
 音符盒固定音量、可听半径 48 格并线性衰减：
 
-    单个音符盒的听感音量 ≈ 1 − 距离 / 48
+    单个音符盒的听感音量 ≈ 1 − d / 48
 
-左右声道各放一个同音高、同 tick 的音符盒时，两盒会叠加，所以每个盒子
-只需要承担 ``V / 2``：
+其中 d 是两个**方块中心**之间的三维距离；听者是玩家眼睛位置
+（脚底 + 1.62 格），音符盒声源是方块中心（三个轴都 +0.5）。
 
-    距离 d = 48 × (1 − V/2)      （V=100% → 24 格，V=0 → 48 格）
+两个音符盒共同还原音量 V 时：
+
+* 同音高（本项目默认，左右两条轨道播放同一个音）：
+  ``2 × (1 − d/48) = V`` → ``d = 48 × (1 − V/2)``（V=100% → 24 格）
+* 不同音高：``√2 × (1 − d/48) = V`` → ``d = 48 × (1 − V/√2)``
 
 主音轨不参与这套换算：由用户指定并固定按满音量处理。
 """
 
+import math
+
 SOUND_RANGE = 48.0          # 音符盒可听半径（格）
-LISTENER_EYE = 1.6          # 玩家站立时耳朵相对脚底的高度（格）
+LISTENER_EYE = 1.62         # 玩家眼睛相对脚底的高度（格，Java 版 1.62）
 
 
 def clamp(value: float, low: float, high: float) -> float:
@@ -66,9 +72,20 @@ def target_distance(volume: float, sound_range: float = SOUND_RANGE) -> float:
     return sound_range * (1.0 - clamp(volume, 0.0, 1.0))
 
 
-def dual_distance(volume: float, sound_range: float = SOUND_RANGE) -> float:
-    """左右各一个音符盒、每盒承担 V/2 时需要的距离。"""
-    return sound_range * (1.0 - clamp(volume, 0.0, 1.0) / 2.0)
+def dual_distance(volume: float, sound_range: float = SOUND_RANGE,
+                  same_pitch: bool = True) -> float:
+    """两个音符盒共同还原音量 V 时，每个盒子需要的距离。
+
+    * 两个盒子**同音高**：听感线性叠加，``2 × (1 − d/48) = V``，
+      所以 ``d = 48 × (1 − V/2)``；满音量 V=1 对应 24 格。
+    * 两个盒子**不同音高**：不同频率按能量叠加，``√2 × (1 − d/48) = V``，
+      所以 ``d = 48 × (1 − V/√2)``。
+
+    本项目默认左右两条轨道播放同一个音高，因此使用 ``same_pitch=True``。
+    """
+    value = clamp(volume, 0.0, 1.0)
+    divisor = 2.0 if same_pitch else math.sqrt(2.0)
+    return sound_range * (1.0 - value / divisor)
 
 
 def lateral_from_3d(target: float, vertical: float) -> float:

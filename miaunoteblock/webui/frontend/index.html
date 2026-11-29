@@ -57,7 +57,7 @@
   <nav class="rail" id="rail" aria-label="配置步骤">
     <div class="rail-head">
       <span class="rail-kicker">工作流程</span>
-      <span class="rail-count" id="rail-count">0 / 7</span>
+      <span class="rail-count" id="rail-count">0 / 8</span>
     </div>
     <ol class="rail-list" id="rail-list"></ol>
     <div class="rail-foot">
@@ -241,15 +241,95 @@
 
       <div class="step-foot">
         <button class="btn btn-ghost" data-goto="2" type="button">上一步</button>
-        <button class="btn btn-primary" data-goto="4" type="button">下一步：方块自定义</button>
+        <button class="btn btn-primary" data-goto="4" type="button">下一步：歌词字幕</button>
       </div>
     </section>
 
-    <!-- ══ 04 方块 ══ -->
+    <!-- ══ 04 歌词 ══ -->
     <section class="step" data-step="4" aria-labelledby="step4-title">
       <div class="step-head">
-        <span class="kicker">STEP 04 · 材质</span>
-        <h2 id="step4-title">自定义方块</h2>
+        <span class="kicker">STEP 04 · 歌词</span>
+        <h2 id="step4-title">歌词粒子字幕</h2>
+        <p class="lede">导入编辑器导出的歌词 JSON，生成 <code>/mpe text chain</code> 逐字粒子字幕：一句一个段，每个字按时间表出现、退场。右上角开关控制是否参与预览与导出；关闭后配置仍会保留。</p>
+      </div>
+
+      <div class="card lyrics-card">
+        <div class="card-head">
+          <div>
+            <h3>歌词文件</h3>
+            <p>支持编辑器导出的 <code>noteblock-web-lyrics</code>（formatVersion 2）的 lane 0。逐字模式要求一字一条记录（空格也算一个字）且 duration ≥ 1。</p>
+          </div>
+          <div class="lyrics-head-actions">
+            <span class="chip chip-muted" id="lyrics-chip"><span class="dot"></span><span id="lyrics-chip-text">未导入</span></span>
+            <label class="switch" title="歌词功能总开关">
+              <input type="checkbox" id="lyrics-enabled" /><span></span>
+            </label>
+          </div>
+        </div>
+        <div class="lyrics-import">
+          <input class="input input-mono" id="lyrics-path" type="text" spellcheck="false"
+                 placeholder="C:\Music\lyrics.json" autocomplete="off" />
+          <button class="btn btn-ghost" id="btn-pick-lyrics" type="button">浏览</button>
+          <button class="btn btn-primary" id="btn-import-lyrics" type="button">导入歌词</button>
+          <button class="btn btn-ghost" id="btn-lyrics-preset" type="button" title="跟随音乐、低随机范围，保证站在轨道旁能看到">推荐显示参数</button>
+          <button class="btn btn-ghost" id="btn-clear-lyrics" type="button">清空</button>
+        </div>
+        <div class="lyrics-status" id="lyrics-status"></div>
+        <div class="lyrics-preview" id="lyrics-preview"></div>
+        <p class="field-hint">导入后歌词命令方块会放在整个结构最底部（链层偏移可调），文字使用相对坐标，结构整体平移或复制后依然正确。随机范围既可用滑块，也可直接在数值框输入。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>外观与动画</h3>
+            <p>逐字模式下 enter / exit 是每个字的动画时长；typewriter / wipe / spacing 等与逐字时间表冲突的动画会被自动忽略。</p>
+          </div>
+        </div>
+        <div class="lyrics-grid">
+          <label class="lyrics-field">
+            <span class="field-label">颜色</span>
+            <input class="input input-mono" id="lyrics-color" type="text" spellcheck="false"
+                   placeholder="white / #FFD700 / rainbow" autocomplete="off" />
+          </label>
+          <label class="lyrics-field">
+            <span class="field-label">入场动画</span>
+            <select class="input" id="lyrics-anim-in"></select>
+          </label>
+          <label class="lyrics-field">
+            <span class="field-label">出场动画</span>
+            <select class="input" id="lyrics-anim-out"></select>
+          </label>
+          <label class="lyrics-field">
+            <span class="field-label">侧向偏移</span>
+            <input class="input input-mono" id="lyrics-side-offset" type="number" step="1"
+                   placeholder="留空 = 结构中央" />
+          </label>
+        </div>
+        <div class="param-grid" id="lyrics-params"></div>
+        <div class="toggle-row">
+          <label class="switch-line">
+            <input type="checkbox" id="lyrics-follow" />
+            <span>文字随音乐沿链条前进（关闭则固定在结构开头）</span>
+          </label>
+          <label class="switch-line">
+            <input type="checkbox" id="lyrics-punctuation" />
+            <span>标点（，。！？等）也作为句末</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="step-foot">
+        <button class="btn btn-ghost" data-goto="3" type="button">上一步</button>
+        <button class="btn btn-primary" data-goto="5" type="button">下一步：方块自定义</button>
+      </div>
+    </section>
+
+    <!-- ══ 05 方块 ══ -->
+    <section class="step" data-step="5" aria-labelledby="step5-title">
+      <div class="step-head">
+        <span class="kicker">STEP 05 · 材质</span>
+        <h2 id="step5-title">自定义方块</h2>
         <p class="lede">空 tick 需要一个「导电但不发声」的方块占位，中继器与红石线下面需要一层支撑方块。点击卡片即可从分类浮层里挑选，功能性方块（会被红石激活）已被排除。</p>
       </div>
 
@@ -388,17 +468,17 @@
       <p class="field-hint">点击方块卡片打开分类选择浮层；只能选<strong>不会被红石激活</strong>的结构方块。模组方块可直接在浮层底部输入 <code>命名空间:方块ID</code>。找不到原版纹理时使用稳定纯色占位，不影响生成结果。</p>
 
       <div class="step-foot">
-        <button class="btn btn-ghost" data-goto="3" type="button">上一步</button>
-        <button class="btn btn-primary" data-goto="5" type="button">下一步：3D 预览</button>
+        <button class="btn btn-ghost" data-goto="4" type="button">上一步</button>
+        <button class="btn btn-primary" data-goto="6" type="button">下一步：轨道编辑</button>
       </div>
     </section>
 
-    <!-- ══ 05 预览 ══ -->
-    <section class="step step-viewport" data-step="5" aria-labelledby="step5-title">
+    <!-- ══ 07 预览 ══ -->
+    <section class="step step-viewport" data-step="7" aria-labelledby="step7-title">
       <div class="step-head compact">
         <div>
-          <span class="kicker">STEP 05 · 检查</span>
-          <h2 id="step5-title">结构 3D 预览</h2>
+          <span class="kicker">STEP 07 · 检查</span>
+          <h2 id="step7-title">结构 3D 预览</h2>
         </div>
         <div class="legend-strip" id="preview-legend"></div>
       </div>
@@ -412,10 +492,11 @@
             <button class="tool" data-view="side" type="button" title="侧面">侧面</button>
           </div>
           <div class="tool-spacer"></div>
-          <label class="tool-check">
-            <input type="checkbox" id="preview-spin" />
-            <span>自动旋转</span>
-          </label>
+          <button class="tool" id="preview-camera-mode" type="button"
+                  title="切换环绕观察 / 第一人称（WASD 移动，鼠标转视角）">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z"/><circle cx="10" cy="10" r="2.2"/></svg>
+            <span id="preview-camera-label">环绕视角</span>
+          </button>
           <button class="tool tool-accent" id="preview-reset" type="button">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 10a6 6 0 1 1-1.7-4.2"/><path d="M16 4v4h-4"/></svg>
             复位摄像机
@@ -425,7 +506,7 @@
         <div class="viewport-canvas-wrap" id="preview-wrap">
           <canvas id="preview-canvas"></canvas>
           <div class="viewport-overlay">
-            <span class="view-hint">左键旋转 · 中键 / 右键平移 · 滚轮缩放</span>
+            <span class="view-hint" id="preview-hint">左键旋转 · 中键 / 右键平移 · 滚轮缩放</span>
             <span class="view-badge" id="preview-badge">—</span>
           </div>
           <div class="viewport-loading" id="preview-loading" hidden>
@@ -435,21 +516,18 @@
         </div>
 
         <div class="viewport-footer">
-          <label class="tick-range">
-            <span>预览长度</span>
-            <input type="range" id="preview-ticks" min="16" max="240" step="8" value="240" />
-            <output id="preview-ticks-label">240 tick</output>
-          </label>
           <button class="btn btn-ghost btn-sm" id="preview-refresh" type="button">重新生成预览</button>
+          <button class="btn btn-primary btn-sm" id="preview-selftest" type="button">自动测试</button>
         </div>
       </div>
 
       <div class="stats-strip" id="preview-stats"></div>
+      <div class="selftest-panel" id="selftest-panel" hidden></div>
       <div class="warning-list" id="preview-warnings"></div>
 
       <div class="step-foot">
-        <button class="btn btn-ghost" data-goto="4" type="button">上一步</button>
-        <button class="btn btn-primary" data-goto="6" type="button">下一步：轨道位置编辑器</button>
+        <button class="btn btn-ghost" data-goto="6" type="button">上一步：轨道位置编辑器</button>
+        <button class="btn btn-primary" data-goto="8" type="button">下一步：导出结构</button>
       </div>
     </section>
 
@@ -508,34 +586,66 @@
         </div>
 
         <aside class="editor-panel">
-          <div class="card-head">
-            <div>
-              <h3>起始方块</h3>
-              <p>每个分组的第一格中继器位置。音量控制排版不可手动调整。</p>
-            </div>
-            <button class="btn btn-ghost btn-sm" id="editor-reset-offsets" type="button">恢复默认</button>
+          <div class="segmented" id="editor-target" hidden>
+            <button class="seg is-active" data-editor-target="tracks" type="button">轨道起点</button>
+            <button class="seg" data-editor-target="lyrics" type="button">歌词范围</button>
           </div>
-          <div class="marker-list" id="marker-list"></div>
-          <p class="field-hint">X 轴严格由歌曲 tick 决定，所以这里只能改「高度 Y」和「横向 Z」。拖动时按 1 格吸附。</p>
+          <div id="editor-tracks-panel">
+            <div class="card-head">
+              <div>
+                <h3>起始方块</h3>
+                <p>每个分组的第一格中继器位置。音量控制排版不可手动调整。</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="editor-reset-offsets" type="button">恢复默认</button>
+            </div>
+            <div class="marker-list" id="marker-list"></div>
+            <p class="field-hint">X 轴严格由歌曲 tick 决定，所以这里只能改「高度 Y」和「横向 Z」。拖动时按 1 格吸附。</p>
+          </div>
+
+          <div id="lyrics-range-panel" hidden>
+            <div class="card-head">
+              <div>
+                <h3>歌词显示范围</h3>
+                <p id="lyrics-range-meta">拖动 3D 视图中的中心标记改位置，边缘标记改随机范围。</p>
+              </div>
+            </div>
+            <div class="lyrics-range-grid">
+              <label class="marker-field"><span>中心高度</span>
+                <input class="marker-input" id="lyric-center-y" type="number" step="1" /></label>
+              <label class="marker-field"><span>中心侧向</span>
+                <input class="marker-input" id="lyric-center-side" type="number" step="1"
+                       placeholder="自动" /></label>
+              <label class="marker-field"><span>随机 X</span>
+                <input class="marker-input" id="lyric-range-x" type="number" step="0.5" min="0" max="32" /></label>
+              <label class="marker-field"><span>随机 Y</span>
+                <input class="marker-input" id="lyric-range-y" type="number" step="0.5" min="0" max="32" /></label>
+              <label class="marker-field"><span>随机 Z</span>
+                <input class="marker-input" id="lyric-range-z" type="number" step="0.5" min="0" max="32" /></label>
+            </div>
+            <div class="lyrics-range-foot">
+              <p class="field-hint" id="lyrics-range-hint">半透明方块表示歌词可能出现的体积，固定在结构开头 X=0 作参考；固定模式下文字实际显示在起点前方「保持距离」处。随机范围可直接输入任意数值。</p>
+              <button class="btn btn-ghost btn-sm" id="lyric-range-reset" type="button">随机归零</button>
+            </div>
+          </div>
         </aside>
       </div>
 
       <div class="notice notice-soft" id="editor-locked" hidden>
         <strong>音量控制排版不支持手动编辑</strong>
-        <span>音符盒到中心轴的距离由音量公式决定，手动改动会破坏 NBS 力度还原。请回上一步查看预览。</span>
+        <span>音符盒到中心轴的距离由音量公式决定，手动改动会破坏 NBS 力度还原。请到下一步查看预览。</span>
       </div>
 
       <div class="step-foot">
-        <button class="btn btn-ghost" data-goto="5" type="button">上一步</button>
-        <button class="btn btn-primary" data-goto="7" type="button">下一步：导出结构</button>
+        <button class="btn btn-ghost" data-goto="5" type="button">上一步：自定义材质</button>
+        <button class="btn btn-primary" data-goto="7" type="button">下一步：查看 3D 预览</button>
       </div>
     </section>
 
-    <!-- ══ 07 导出 ══ -->
-    <section class="step" data-step="7" aria-labelledby="step7-title">
+    <!-- ══ 08 导出 ══ -->
+    <section class="step" data-step="8" aria-labelledby="step8-title">
       <div class="step-head">
-        <span class="kicker">STEP 07 · 输出</span>
-        <h2 id="step7-title">生成 <em>.schem</em> 结构</h2>
+        <span class="kicker">STEP 08 · 输出</span>
+        <h2 id="step8-title">生成 <em>.schem</em> 结构</h2>
         <p class="lede">确认下面的摘要后生成 WorldEdit v3 结构文件。生成过程会回读方块、检查悬空并输出统计。</p>
       </div>
 
@@ -578,7 +688,7 @@
       <div class="warning-list" id="export-warnings"></div>
 
       <div class="step-foot">
-        <button class="btn btn-ghost" data-goto="6" type="button">上一步</button>
+        <button class="btn btn-ghost" data-goto="7" type="button">上一步</button>
         <button class="btn btn-ghost" id="btn-again" type="button">再做一首</button>
       </div>
     </section>
@@ -599,6 +709,8 @@
       <li>载入 <code>.nbs</code> 歌曲，确认音符与时长。</li>
       <li>在分组看板里把音轨拖进同一组；想做力度还原就把主要旋律设成「主音轨」。</li>
       <li>选择排版。音量控制会生成左右对称的双轨，并用隐形矿车跟随。</li>
+      <li>需要歌词粒子字幕时，在「歌词」页导入编辑器导出的 JSON；开关控制启用，并可调整颜色、动画、断句与随机范围。</li>
+      <li>开启歌词后，轨道编辑器可切换到「歌词范围」，用 3D 标记直观调整文字位置和随机范围。</li>
       <li>需要弹力球特效时，在排版页打开「音符盒粒子特效」并选择参与的音轨。</li>
       <li>按需要替换空 tick 方块与支撑方块，支持直接输入模组方块 ID。</li>
       <li>在 3D 预览里检查结构，再在编辑器里切换 3D / 2D 微调各组的起始位置。</li>

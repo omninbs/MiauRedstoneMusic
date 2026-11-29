@@ -48,12 +48,13 @@ DEFAULT_CONFIG = {
     "layer_groups": [],               # 音轨分组的持久化：[[vid, vid], [vid], ...]
     "mc_assets_dir": r"D:\MC游戏目录\MC\assets",  # Minecraft 资源目录（用于网页 3D 纹理）
     # ── 歌词（/mpe text chain 逐字粒子字幕）──────────────────────
+    "lyrics_enabled": True,      # 歌词功能总开关（需已导入歌词）
     "lyrics_color": "white",
     "lyrics_scale": 10.0,
     "lyrics_char_threshold": 4,  # 断句阈值：duration 严格大于它就断句（与 duration 同单位）
     "lyrics_max_chars": 18,      # 单句字数上限：写满这么多字也断句（0 = 不限）
     "lyrics_break_on_punctuation": False,  # 标点（，。！？等）也作为句末，默认关闭
-    "lyrics_start_lead_ticks": 4,  # 歌词相对音乐提前多少**歌曲** tick 显示（1 tick = 2 游戏 tick）
+    "lyrics_start_lead_ticks": 0,  # 歌词相对音乐提前多少**歌曲** tick（0=与音符同 tick 出现最卡点；>0 每个字会抢拍）
     "lyrics_enter": 0,           # 每个字的入场动画时长（tick），逐字模式建议 0~2
     "lyrics_exit": 3,            # 每个字的退场动画时长（tick）
     "lyrics_anim_in": "scale:enlarge",  # 入场动画（类别:样式），空 = 无动画

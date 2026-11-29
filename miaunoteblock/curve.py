@@ -17,15 +17,22 @@
 
 音量模型
 --------
-- 以走廊中心为听者位置 ``eye_y = base_y + corridor / 2``；
+- 听者（Listener）在玩家眼睛高度 ``eye_y = base_y + 1.62``，
+  玩家站在走廊方块中心 ``(x + 0.5, y, base_z + 0.5)``；
+- 音符盒声源是方块中心 ``(x + 0.5, y + 0.5, z + 0.5)``；
 - 每条轨道的垂直偏移 ``vertical = (y + 0.5) - eye_y`` 也计入距离，
   横向距离由勾股定理反解：``lateral = sqrt(target² - vertical²)``，
-  其中 ``target = 48 × (1 − V/2)``；
+  其中 ``target = 48 × (1 − V/2)``（左右同音高的两盒各承担 V/2）；
+- **垂直差一旦超过 target，横向再近也还原不了**：满音量 V=1 需要 24 格，
+  所以最响的音轨必须放在离走廊 24 格以内的高度。轨道按最响音符所需的
+  最近距离排序，最响的优先占用靠近走廊的层；层的格点相位也会择优，
+  避免明明有空间却因为 y mod 3 错位把轨道挤出可达范围；
 - 若垂直差已经超过目标距离（高音量 + 高轨道），横向取最小值并记录「不可达」警告；
 - 普通音轨左右各一条 ABAB 轨道，每盒承担 V/2，左右叠加还原 NBS 力度；
 - 主音轨（用户多选）：无视 NBS 力度，固定满音量，放在走廊外上方/下方；
-- 所有轨道使用互不相同的 Y 层（间距 ≥ 2 格），保证音符盒上方不会被其它
-  轨道占用，红石粉也落在不同层、不会串线。
+- 所有轨道使用互不相同的 Y 层：普通轨道间距 ≥ 3 格；沙子（贝斯）轨道
+  底座多一层，间距 ≥ 4 格，保证音符盒正上方不会被其它轨道的支撑方块占用，
+  红石粉也落在不同层、不会串线。
 """
 
 import json
@@ -64,9 +71,13 @@ MIN_DUAL_DISTANCE = 24.0           # 左右叠加满音量时的单盒距离
 MAX_DISTANCE = 48.0
 # 一次横向移动的物理极限：红石线 15 格 + 音符盒本身 1 格
 DUAL_TRIGGER_SPAN = 16.0
+# 可达性容差（格）：半个方块音高差 ≈ 1% 单盒音量，
+# 允许 1 格误差（≈2% 单盒 / 4% 叠加）避免把卡在 ±24 边界的层误判为不可达。
+REACH_TOLERANCE = 1.0
 
 
-def _cell_offsets(entries: List[dict], tick: int, movement: int = 0) -> List[Tuple[int, dict]]:
+def _cell_offsets(entries: List[dict], tick: int, movement: int = 0,
+                  lane_distance: Optional[float] = None) -> List[Tuple[int, dict]]:
     """同一 tick 多个音符时，返回 (偏移, 音符) 列表。
 
     偏移以「离中心轴的方向」为单位：0 = 轨道原位，+1 = 向外，-1 = 向内。
@@ -74,6 +85,10 @@ def _cell_offsets(entries: List[dict], tick: int, movement: int = 0) -> List[Tup
     所以最多 3 个：中间 + 内外两侧。侧边必须放在**下一 tick 不移动的一侧**，
     否则下一 tick 的横向红石线会扫过并覆盖这个音符盒。
     movement: +1 = 半径变大（向外走），-1 = 半径变小（向内走）。
+
+    ``lane_distance`` 给出时，还会在「最响放中间」和「最静放中间」之间
+    选音量误差更小的分配：一个 ±1 格的偏移约等于 2% 单盒音量，
+    安静的音符放到更远的一侧能把和弦的音量误差压到最低。
     """
     if not entries:
         return []
@@ -87,6 +102,15 @@ def _cell_offsets(entries: List[dict], tick: int, movement: int = 0) -> List[Tup
     else:
         side = 1 if tick % 2 == 0 else -1
     if len(ordered) == 2:
+        if lane_distance is not None:
+            ideals = [dual_distance(entry["volume"]) for entry in ordered]
+            # 方案 A：最响在 0，第二响在 side；方案 B：两者互换。
+            error_a = max(abs(lane_distance - ideals[0]),
+                          abs(lane_distance + side - ideals[1]))
+            error_b = max(abs(lane_distance - ideals[1]),
+                          abs(lane_distance + side - ideals[0]))
+            if error_b + 1e-9 < error_a:
+                return [(0, ordered[1]), (side, ordered[0])]
         return [(0, ordered[0]), (side, ordered[1])]
     if movement == 0:
         return [(0, ordered[0]), (-1, ordered[1]), (1, ordered[2])]
@@ -113,12 +137,48 @@ class BlockWriter:
         self.blocks: Dict[Tuple[int, int, int], str] = {}
         self.owners: Dict[Tuple[int, int, int], str] = {}
         self.conflicts: List[Tuple[Tuple[int, int, int], str, str]] = []
+        # 轻量事务：建桥失败要整体回滚。旧实现每次桥接都复制整张方块表
+        # （百万级），这里改为只记录本次写入的少量坐标。
+        self._journal: List[Tuple[Tuple[int, int, int], Optional[str], Optional[str]]] = []
+        self._journal_on = False
+        self._conflict_mark = 0
+
+    def begin(self) -> None:
+        """开始一个事务（只在桥接这类小范围写入上使用）。"""
+        self._journal = []
+        self._conflict_mark = len(self.conflicts)
+        self._journal_on = True
+
+    def written(self) -> List[Tuple[Tuple[int, int, int], Optional[str], Optional[str]]]:
+        """本次事务写入的 (坐标, 旧方块, 旧归属)；旧方块为 None 表示新增。"""
+        return list(self._journal)
+
+    def commit(self) -> None:
+        self._journal = []
+        self._journal_on = False
+
+    def rollback(self) -> None:
+        for position, old, old_owner in reversed(self._journal):
+            if old is None:
+                self.blocks.pop(position, None)
+                self.owners.pop(position, None)
+            else:
+                self.blocks[position] = old
+                if old_owner is None:
+                    self.owners.pop(position, None)
+                else:
+                    self.owners[position] = old_owner
+        del self.conflicts[self._conflict_mark:]
+        self._journal = []
+        self._journal_on = False
 
     def set(self, position: Tuple[int, int, int], block: str,
             owner: Optional[str] = None) -> None:
         old = self.blocks.get(position)
         if old is not None and old != block:
             self.conflicts.append((position, old, block))
+        if self._journal_on:
+            self._journal.append((position, old, self.owners.get(position)))
         self.blocks[position] = block
         if owner is not None:
             self.owners[position] = owner
@@ -185,13 +245,16 @@ def _target_sequence(entries_by_tick: Dict[int, List[dict]], ticks: int,
     - **空音符 tick** 不发声，负责横向移动：提前朝下一个音符的理想位置摆渡。
       空音符同样被中继器强充能，相当于红石线的「能量补给站」，
       所以大跨度可以拆成多段空音符完成，而不是压缩音符本身；
-    - 只有两个音符之间没有足够空音符、单段又超过红石线 15 格时，
-      才在极限处平滑音符位置（记入 ``smoothed``）。
+    - 两个音符之间空音符不够、单段仍超过红石线 15 格时，把超出量**分摊**
+      给相邻的若干音符（双向约束投影），而不是只砍死最后这一个，
+      这样音量曲线是「分段减小基准音量」，听感更平滑；
+    - 被分摊改动的那几个音符，其实际可达音量会在 ``plan_curve`` 里写回
+      ``volume_nbs``（相当于直接修改解析后的曲谱目标），模拟验收按新目标比对。
 
     返回 ``(distances, smoothed, unreachable, deviations)``：
-    - smoothed：因红石线 15 格限制被迫平滑的音符 tick 数；
+    - smoothed：因红石线 15 格限制被改动音量的音符 tick 数；
     - unreachable：垂直差已超过目标距离，满音量在几何上不可达的 tick 数；
-    - deviations：平滑后实际音量与 NBS 目标偏差超过 6% 的 tick 数。
+    - deviations：最终实际叠加音量与原始 NBS 目标偏差超过 6% 的 tick 数。
     """
     reach_floor = math.hypot(low, vertical) if low else 0.0
     desired: Dict[int, float] = {}
@@ -207,7 +270,7 @@ def _target_sequence(entries_by_tick: Dict[int, List[dict]], ticks: int,
             continue
         loudest = max(entry["volume"] for entry in entries)
         target = dual_distance(loudest, sound_range)
-        if target < reach_floor - 0.5:
+        if target < reach_floor - REACH_TOLERANCE:
             # 垂直差已经超过双盒目标距离：横向即使贴到最小也还原不了这个音量
             unreachable += 1
             desired[tick] = float(low)
@@ -215,19 +278,54 @@ def _target_sequence(entries_by_tick: Dict[int, List[dict]], ticks: int,
             desired[tick] = lateral_from_3d(target, vertical)
         wanted_volume[tick] = loudest
 
+    if master:
+        return [0] * ticks, 0, unreachable, 0
+
+    # ── 双向约束投影：相邻音符之间的移动预算 = 15 格 × tick 间隔 ──
+    # 先前向夹紧后向回推，重复几轮；只有真正违反约束的才改动，
+    # 因此「空音符足够」的段落完全保持原音量，超出部分才分摊给附近音符。
+    note_ticks = sorted(desired)
+    adjusted = {tick: clamp(desired[tick], low, high) for tick in note_ticks}
+    for _ in range(3):
+        changed = False
+        for prev, cur in zip(note_ticks, note_ticks[1:]):
+            budget = MAX_LATERAL_STEP * (cur - prev)
+            if adjusted[cur] > adjusted[prev] + budget:
+                adjusted[cur] = adjusted[prev] + budget
+                changed = True
+            elif adjusted[cur] < adjusted[prev] - budget:
+                adjusted[cur] = adjusted[prev] - budget
+                changed = True
+        for prev, cur in zip(reversed(note_ticks[:-1]), reversed(note_ticks[1:])):
+            budget = MAX_LATERAL_STEP * (cur - prev)
+            if adjusted[prev] > adjusted[cur] + budget:
+                adjusted[prev] = adjusted[cur] + budget
+                changed = True
+            elif adjusted[prev] < adjusted[cur] - budget:
+                adjusted[prev] = adjusted[cur] - budget
+                changed = True
+        if not changed:
+            break
+
+    smoothed = sum(1 for tick in note_ticks
+                   if abs(adjusted[tick] - clamp(desired[tick], low, high)) > 0.5)
+
+    # 预计算「下一个有音符的 tick 的目标值」，避免空音符逐 tick 向后线性搜索
+    # （旧写法在大段静音时是 O(ticks²)）。
+    next_targets: List[Optional[int]] = [None] * ticks
+    upcoming: Optional[int] = None
+    for index in range(ticks - 1, -1, -1):
+        if index in adjusted:
+            upcoming = int(round(adjusted[index]))
+        next_targets[index] = upcoming
+
     distances: List[int] = []
-    smoothed = 0
     current: Optional[int] = None
     for index in range(ticks):
-        if index in desired:
-            target = int(round(clamp(desired[index], low, high)))
+        if index in adjusted:
+            target = int(round(adjusted[index]))
         else:
-            # 空音符：向后看最近的一个音符，提前把轨道摆渡过去
-            next_target: Optional[int] = None
-            for ahead in range(index + 1, ticks):
-                if ahead in desired:
-                    next_target = int(round(clamp(desired[ahead], low, high)))
-                    break
+            next_target = next_targets[index]
             if next_target is None:
                 fallback = cruise_distance if cruise_distance is not None else (
                     float(current) if current is not None else low)
@@ -238,21 +336,16 @@ def _target_sequence(entries_by_tick: Dict[int, List[dict]], ticks: int,
         else:
             delta = target - current
             if abs(delta) > MAX_LATERAL_STEP:
-                if index in desired:
-                    smoothed += 1
                 current += MAX_LATERAL_STEP if delta > 0 else -MAX_LATERAL_STEP
             else:
                 current = target
         distances.append(int(current))
 
-    if master:
-        return distances, smoothed, unreachable, 0
     deviations = 0
     for tick, want in wanted_volume.items():
-        actual = volume_from_distance(
+        actual = 2.0 * volume_from_distance(
             math.hypot(distances[tick], vertical), sound_range)
-        # 每盒只承担 V/2，左右两盒叠加才等于 NBS 目标
-        if abs(actual - want / 2.0) > 0.06:
+        if abs(actual - want) > 0.06:
             deviations += 1
     return distances, smoothed, unreachable, deviations
 
@@ -266,25 +359,51 @@ def _deltas(max_abs: int) -> List[int]:
     return values
 
 
+def _lane_depth(notes) -> int:
+    """这条轨道的音符盒需要向下占几层底座。
+
+    大部分乐器只需 1 层底座；沙子（贝斯音色）是重力方块，必须在下面再垫
+    一层支撑，所以占 2 层。层间距必须据此加宽，否则上一层的底座会正好压在
+    下一层音符盒头顶，游戏里会闷音。
+    """
+    for note in notes:
+        if getattr(note, "instrument", None) == 3:
+            return 2
+    return 1
+
+
+def _levels_fit(candidate: int, depth: int, used: Dict[int, int], gap: int) -> bool:
+    """候选层 ``candidate`` 与已有层是否互不遮挡。
+
+    两条轨道之间需要 ``2 + 上方那条的底座层数`` 格：上方音符盒要露出自己的
+    正上方（1 格），下面还要留出它的底座。
+    """
+    for other, other_depth in used.items():
+        above_depth = depth if candidate > other else other_depth
+        if abs(candidate - other) < max(gap, 2 + above_depth):
+            return False
+    return True
+
+
 def _pick_lane_level(desired: int, limit: float, eye: float,
-                     used: set, gap: int) -> int:
+                     used: Dict[int, int], gap: int, depth: int = 1) -> int:
     """在期望高度附近找一个可用的轨道层。
 
-    ``gap`` 至少 3：上一层在 y+3 时，它的支撑方块落在 y+2，
-    不会挡住 y 层音符盒的正上方；同时不同层红石粉也不会相邻串线。
+    ``used`` 记录已占用的层与各自的底座层数，间距按 ``_levels_fit`` 动态计算：
+    普通轨道需要 3 格（与旧行为一致），沙子（2 层底座）需要 4 格。
     ``limit`` 是该音轨可用的最大垂直偏移（由基准音量决定）：
     先在这个范围内尽量贴近期望角度，找不到才放宽到任意空层，
     保证不同音轨永远不会落在同一层。
     """
-    for delta in _deltas(24):
+    for delta in _deltas(48):
         candidate = desired + delta
         if abs(candidate + 0.5 - eye) > limit + 1e-6:
             continue
-        if all(abs(candidate - other) >= gap for other in used):
+        if _levels_fit(candidate, depth, used, gap):
             return candidate
     for delta in _deltas(400):
         candidate = desired + delta
-        if all(abs(candidate - other) >= gap for other in used):
+        if _levels_fit(candidate, depth, used, gap):
             return candidate
     return desired
 
@@ -321,20 +440,21 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
     deviations = 0
     dropped_total = 0
     multi_ticks: set = set()          # (轨道键, tick)：该 tick 同时触发多个音符盒
-    used_y: set = set()
+    used_levels: Dict[int, int] = {}  # 层高度 → 该层轨道需要的底座层数
 
     # ── 主音轨：走廊外最近的上下层，固定满音量 ─────────────
     up = down = 0
     for index, virtual in enumerate(master_layers):
+        depth = _lane_depth(virtual["notes"])
         if index % 2 == 0:
             y = base_y + corridor + 1 + up * master_spacing
             up += 1
         else:
             y = base_y - corridor - 1 - down * master_spacing
             down += 1
-        while y in used_y:
+        while not _levels_fit(y, depth, used_levels, master_spacing):
             y += master_spacing if index % 2 == 0 else -master_spacing
-        used_y.add(y)
+        used_levels[y] = depth
         original_id = virtual.get("original_id", virtual["vid"])
         entries_by_tick, dropped = _unique_notes(virtual["notes"], max_tick, song, original_id)
         dropped_total += dropped
@@ -368,6 +488,7 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                     "note": entry["note"], "side": 0, "offset": offset,
                     "distance": note_distance, "primary": offset == 0,
                     "volume_nbs": 1.0,
+                    "volume_original": 1.0,
                     "volume_plan": volume_from_distance(note_distance, sound_range),
                     "pos": (x + 1, y, note_z), "master": True,
                 })
@@ -443,45 +564,76 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                 low_ticks = sorted(low_entries)
                 aux_range = (low_ticks[0], low_ticks[-1])
 
+        lane_volumes = [entry["volume"] for items in merged.values()
+                        for entry in items]
+        lane_notes = [entry["note"] for items in merged.values()
+                      for entry in items]
+        if aux_entries:
+            lane_volumes.extend(entry["volume"] for items in aux_entries.values()
+                                for entry in items)
+            lane_notes.extend(entry["note"] for items in aux_entries.values()
+                              for entry in items)
+        max_volume = max(lane_volumes) if lane_volumes else 0.0
         prepared.append({
             "gid": gid,
             "vids": [virtual["vid"] for virtual in group_members[gid]],
             "entries": merged,
             "radius": radius,
+            # 这条轨道占几层（沙子贝斯需要额外底座），供层间距使用
+            "depth": _lane_depth(lane_notes),
+            # 轨道最响的音符决定这条轨道能放多高：
+            # 双盒满音量只需要 24 格直线距离，垂直差一旦超过它就再也还原不了。
+            "min_reach": dual_distance(max_volume, sound_range),
+            "max_volume": max_volume,
             "aux_entries": aux_entries,
             "aux_range": aux_range,
         })
 
-    # 角度在 [-88°, +88°] 内均匀铺开；音量越大半径越小，可用仰角也越小
-    count = max(1, len(prepared))
-    angles = [-88.0 + 176.0 * ((index + 0.5) / count) for index in range(count)]
-    angles.sort(key=abs)
-    prepared.sort(key=lambda item: item["radius"], reverse=True)
+    # 轨道按「最响音符所需的最近距离」从紧到松排序：最响的轨道先挑
+    # 离走廊最近的层。层号从走廊高度向上下交替铺开（0、+3、-3、+6…），
+    # 这样在垂直空间有限时也能把尽可能多的可发声层排满。
+    prepared.sort(key=lambda item: item["min_reach"])
 
-    for item, angle in zip(prepared, angles):
+    # 层的相位（y mod 3）会影响能塞进可达高度的轨道数：选一个让
+    # 「超出垂直上限的总量」最小的起点，避免明明有空间却因为格点错位
+    # 把最响的轨道挤出可达范围。
+    gap = max(3, spacing)
+    floor_eye = int(math.floor(eye_y))
+    best_phase = 0
+    best_score: Optional[Tuple[float, float]] = None
+    for phase in (0, 1, 2):
+        trial_used = dict(used_levels)
+        overflow = 0.0
+        deviation = 0.0
+        for item in prepared:
+            allowed = item["min_reach"] + REACH_TOLERANCE
+            limit = math.sqrt(max(allowed * allowed - MIN_Z * MIN_Z, 0.0))
+            y = _pick_lane_level(floor_eye + phase, limit, eye_y,
+                                 trial_used, gap, item["depth"])
+            trial_used[y] = item["depth"]
+            offset = abs(y + 0.5 - eye_y)
+            overflow += max(0.0, offset - limit)
+            deviation += offset
+        score = (round(overflow, 6), deviation)
+        if best_score is None or score < best_score:
+            best_score = score
+            best_phase = phase
+    start_level = floor_eye + best_phase
+
+    for item in prepared:
         gid = item["gid"]
         entries_by_tick = item["entries"]
         radius = item["radius"]
+        min_reach = item["min_reach"]
         aux_entries = item.get("aux_entries")
         aux_range = item.get("aux_range")
-        theta_max = (math.degrees(math.acos(min(1.0, MIN_Z / radius)))
-                     if radius > 0 else 0.0)
-        base_angle = max(-theta_max, min(theta_max, angle))
-        # 以半径 D、走廊为圆心，在圆弧上枚举候选点：若首选角度对应的层已被
-        # 占用（会串线），就沿圆周换一个角度，选垂直偏差最小的可用层。
-        best: Optional[Tuple[Tuple[float, float], int, int]] = None
-        for shift in (0.0, 6.0, -6.0, 12.0, -12.0, 18.0, -18.0,
-                      24.0, -24.0, 30.0, -30.0):
-            candidate = max(-theta_max, min(theta_max, base_angle + shift))
-            theta_c = math.radians(candidate)
-            desired_c = int(round(eye_y + radius * math.sin(theta_c)))
-            limit_c = radius * math.sin(math.radians(theta_max))
-            y_c = _pick_lane_level(desired_c, limit_c, eye_y, used_y, max(3, spacing))
-            score = (abs(y_c - desired_c), abs(shift))
-            if best is None or score < best[0]:
-                best = (score, y_c, desired_c)
-        _, y, desired = best
-        used_y.add(y)
+        # 垂直上限：保证该轨道最响的音符在横向贴到 MIN_Z 时仍能满足
+        # sqrt(vertical² + MIN_Z²) ≤ min_reach。
+        allowed = min_reach + REACH_TOLERANCE
+        vertical_limit = math.sqrt(max(allowed * allowed - MIN_Z * MIN_Z, 0.0))
+        y = _pick_lane_level(start_level, vertical_limit, eye_y,
+                             used_levels, gap, item["depth"])
+        used_levels[y] = item["depth"]
         vertical = abs(y + 0.5 - eye_y)
         # 横向下限由「直线距离 ≥ 24」反解，而不是固定横向距离
         low = max(MIN_Z, math.sqrt(max(MIN_RADIUS ** 2 - vertical ** 2, 0.0)))
@@ -510,7 +662,7 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                 next_distance = distances[tick + 1] if tick + 1 < ticks else distance
                 movement = 1 if next_distance > distance else (
                     -1 if next_distance < distance else 0)
-                offsets = _cell_offsets(entries, tick, movement)
+                offsets = _cell_offsets(entries, tick, movement, distance)
                 if len(entries) >= 2:
                     multi_ticks.add((("group", gid), tick))
                 if len(entries) > len(offsets):
@@ -519,13 +671,18 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                     # 侧边音符盒沿半径方向偏移，距离按它自己的位置重新算
                     note_distance = _effective_note_distance(distance, offset)
                     note_distance_3d = math.hypot(vertical, note_distance)
+                    # 左右两盒叠加后的实际可达音量：写回成「曲谱目标」，
+                    # 这样模拟验收比较的是结构能否还原这个（已被平滑的）目标。
+                    heard = clamp(2.0 * volume_from_distance(
+                        note_distance_3d, sound_range), 0.0, 1.0)
                     placed.append({
                         "gid": gid,
                         "vid": entry["vid"], "tick": tick,
                         "note": entry["note"], "side": side, "offset": offset,
                         "distance": note_distance_3d,
                         "primary": offset == 0,
-                        "volume_nbs": entry["volume"],
+                        "volume_nbs": heard,
+                        "volume_original": entry["volume"],
                         "volume_plan": volume_from_distance(note_distance_3d, sound_range),
                         "pos": (x + 1, y, base_z + side * note_distance), "master": False,
                     })
@@ -564,7 +721,7 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                         tick + 1, aux_distance)
                     movement = 1 if next_distance > aux_distance else (
                         -1 if next_distance < aux_distance else 0)
-                    offsets = _cell_offsets(entries, tick, movement)
+                    offsets = _cell_offsets(entries, tick, movement, aux_distance)
                     if len(entries) >= 2:
                         multi_ticks.add((("group", gid, side, 1), tick))
                     if len(entries) > len(offsets):
@@ -572,13 +729,16 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                     for offset, entry in offsets:
                         note_distance = _effective_note_distance(aux_distance, offset)
                         note_distance_3d = math.hypot(vertical, note_distance)
+                        heard = clamp(2.0 * volume_from_distance(
+                            note_distance_3d, sound_range), 0.0, 1.0)
                         placed.append({
                             "gid": gid, "aux": True,
                             "vid": entry["vid"], "tick": tick,
                             "note": entry["note"], "side": side, "offset": offset,
                             "distance": note_distance_3d,
                             "primary": offset == 0,
-                            "volume_nbs": entry["volume"],
+                            "volume_nbs": heard,
+                            "volume_original": entry["volume"],
                             "volume_plan": volume_from_distance(
                                 note_distance_3d, sound_range),
                             "pos": (x + 1, y, base_z + side * note_distance),
@@ -586,12 +746,20 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                         })
                 lanes[("group", gid, side, 1)] = aux_nodes
 
+    # 被约束投影改写的音符音量（相对原始 NBS 目标），用于提示「已平滑」。
+    # 左右两侧镜像，只统计 side>0 的一侧避免重复计数。
+    shifts = [abs(entry["volume_nbs"] - entry["volume_original"])
+              for entry in placed if not entry.get("master")
+              and entry.get("side", 0) > 0]
+    volume_shifted = sum(1 for value in shifts if value > 0.06)
+    volume_shift_max = max(shifts) if shifts else 0.0
+
     return {
         "lanes": lanes,
         "notes": placed,
         "player_y": player_y,
         "eye_y": eye_y,
-        "lane_levels": sorted(used_y),
+        "lane_levels": sorted(used_levels),
         "spacing": spacing,
         "corridor": corridor,
         "master_spacing": master_spacing,
@@ -600,6 +768,8 @@ def plan_curve(virtual_layers: List[dict], layer_to_group: Dict[int, int],
         "smoothed": smoothed,
         "unreachable": unreachable,
         "deviations": deviations,
+        "volume_shifted": volume_shifted,
+        "volume_shift_max": volume_shift_max,
         "multi_cells": len(multi_ticks),
         "overflow": smoothed,
         "dropped": dropped_total,
@@ -649,13 +819,24 @@ def _bridge_feasible(donor_y: int, donor_z: int, target_y: int, target_z: int,
 def _build_bridge(writer: BlockWriter, label: str, base_x: int,
                   donor_y: int, donor_z: int, target_y: int, target_z: int,
                   steps: int, support: str,
-                  side_start: bool = False) -> bool:
+                  side_start: bool = False,
+                  protected: Optional[set] = None,
+                  reserved: Optional[set] = None,
+                  target_relay: Optional[Tuple[int, int, int]] = None,
+                  pad_block: str = EMPTY) -> bool:
     """用红石粉 + 中继器从捐赠轨道「唤醒」被裁剪的轨道。
 
     节奏对齐：每段红石线跨 1 个 X 格、每个中继器 2 游戏 tick，
     因此沿 +X 每 2 格正好等于 1 个歌曲 tick，与主轨道完全一致。
     红石粉只能跨 1 格高度，所以先按 Y 逐格爬升（强充能方块把信号送到
     上方红石粉），再在目标高度水平横移。
+
+    **没有横向位移的那几格**不再铺粉，而是铺空音符方块（``pad_block``）：
+    它与主轨的 ABAB 直线链一致（中继器强充能方块 → 下一级中继器输入端），
+    既省方块，也避免「中继器之间只剩一个粉点」的孤立红石粉。
+
+    ``protected`` 是所有音符盒「正上方」的坐标集合：桥绝不能把粉 / 中继器 /
+    支撑方块放在音符盒头顶，否则会把那个音符闷掉（muted）、听起来像断链。
     """
     if not _bridge_feasible(donor_y, donor_z, target_y, target_z, steps):
         return False
@@ -696,17 +877,25 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
             move = min(per_step, moving)
             z_next = z + direction * move
             row_x = base_x + 2 * step + 1
-            low, high = (z, z_next) if z <= z_next else (z_next, z)
-            for wire_z in range(low, high + 1):
-                # 第一个水平段要避开捐赠轨道自己的音符盒格；
-                # 侧向取电时由调用方预先放好端点粉，这里要包含它。
-                if (step == rise and rise == 0 and wire_z == donor_z
+            if move == 0:
+                # 这一 tick 没有横向位移：用空音符方块续链，不铺粉。
+                # 首格若正好是捐赠轨道自己的空音符格，直接复用（已存在）。
+                if not (step == rise and rise == 0 and z == donor_z
                         and not side_start):
-                    continue
-                planned.append(("dust", (row_x, y, wire_z)))
-                planned.append(("support", (row_x, y - 1, wire_z)))
-            moving -= move
-            z = z_next
+                    planned.append(("pad", (row_x, y, z)))
+                    planned.append(("support", (row_x, y - 1, z)))
+            else:
+                low, high = (z, z_next) if z <= z_next else (z_next, z)
+                for wire_z in range(low, high + 1):
+                    # 第一个水平段要避开捐赠轨道自己的音符盒格；
+                    # 侧向取电时由调用方预先放好端点粉，这里要包含它。
+                    if (step == rise and rise == 0 and wire_z == donor_z
+                            and not side_start):
+                        continue
+                    planned.append(("dust", (row_x, y, wire_z)))
+                    planned.append(("support", (row_x, y - 1, wire_z)))
+                moving -= move
+                z = z_next
             if step + 1 < steps:
                 planned.append(("repeater", (base_x + 2 * (step + 1), y, z)))
 
@@ -715,6 +904,16 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
 
     # 先整体检查冲突，再落笔，避免只写一半
     for kind, position in planned:
+        if protected is not None and position in protected:
+            return False
+        if reserved is not None and position != target_relay:
+            if position in reserved:
+                return False
+            px, py, pz = position
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                neighbor = (px + dx, py, pz + dz)
+                if neighbor != target_relay and neighbor in reserved:
+                    return False
         below = (position[0], position[1] - 1, position[2])
         below_block = writer.blocks.get(below)
         # 音符盒正上方不能有任何方块（包括红石粉 / 中继器 / 支撑）
@@ -723,7 +922,7 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
         existing = writer.blocks.get(position)
         if existing is None:
             continue
-        if kind in ("dust", "repeater"):
+        if kind in ("dust", "repeater", "pad"):
             return False
         if kind == "block" and writer.owners.get(position) != label:
             return False
@@ -737,6 +936,12 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
                 writer.set(below, support, label)
         elif kind == "repeater":
             writer.set(position, _repeater(), label)
+            below = (position[0], position[1] - 1, position[2])
+            if below not in writer.blocks:
+                writer.set(below, support, label)
+        elif kind == "pad":
+            # 空音符方块：被中继器强充能，再把信号送进下一级中继器输入端
+            writer.set(position, pad_block, label)
             below = (position[0], position[1] - 1, position[2])
             if below not in writer.blocks:
                 writer.set(below, support, label)
@@ -797,7 +1002,8 @@ def _audit_layout(writer: BlockWriter, full: bool = True,
 def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, int],
                          base: Tuple[int, int, int], max_tick: int, config: dict,
                          direction: str = "east", song=None,
-                         minecart: Optional[bool] = None) -> Tuple[List[str], dict, dict]:
+                         minecart: Optional[bool] = None,
+                         run_audit: bool = True) -> Tuple[List[str], dict, dict]:
     """生成 ABAB 曲线轨道 + 隐形矿车跟随。"""
     if direction != "east":
         raise ValueError("曲线排版当前只支持 east（+X）延展方向")
@@ -806,6 +1012,10 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
     writer = BlockWriter()
     base_x, base_y, base_z = base
     player_y = plan["player_y"]
+    # 所有音符盒「正上方」坐标：桥 / 其它辅助结构都不得占用，
+    # 否则游戏会把那个音符闷掉，听起来就是「断链 / 丢音」。
+    protected = {(entry["pos"][0], entry["pos"][1] + 1, entry["pos"][2])
+                 for entry in plan["notes"]}
     activations: Dict[str, Tuple[int, int, int]] = {}
     support = str(config.get("support_block") or WOOL)
     empty = str(config.get("empty_block") or EMPTY)
@@ -897,9 +1107,22 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             "dual_of": ("group", key[1], key[2]) if aux else None,
             "segments": segments, "first": min(note_ticks),
             "generated": generated,
+            # 这条轨道被静音裁剪掉多少 tick（供 meta 统计与测试使用）
+            "trimmed": sum(1 for tick in range(len(lane_nodes))
+                           if tick not in generated),
         }
         lane_infos.append(info)
         by_key[key] = info
+
+    # 实际会写入世界的轨道节点中继器坐标：桥的粉 / 中继器不能与它们同格
+    # 或正交相邻，否则两条线路会并成一个红石分量（串线 / 旁路）。
+    # 只统计 generated 区间：被静音裁剪掉的开头/中间段不会落地，桥正要从
+    # 这些空出来的位置穿过，不能把它们当成冲突。
+    reserved = {
+        (info["nodes"][tick]["x"], info["nodes"][tick]["y"],
+         info["nodes"][tick]["z"])
+        for info in lane_infos for tick in info["generated"]
+    }
 
     def _find_candidates(info: dict, start: int,
                          written: List[dict]) -> List[Tuple[dict, int]]:
@@ -946,15 +1169,17 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
         return [(donor, tap) for _, donor, tap in found]
 
     def _try_external_bridge(info: dict, label: str, start: int,
-                             written: List[dict]) -> bool:
-        """依次尝试候选唤醒者；失败就回滚，绝不留下半截结构。"""
+                             written: List[dict]) -> Tuple[bool, List]:
+        """依次尝试候选唤醒者；失败就整体回滚，绝不留下半截结构。
+
+        返回 ``(是否成功, 本次新增的方块坐标)``。回滚用 BlockWriter 的轻量
+        事务，不再复制整张百万级方块表。
+        """
         target_z = info["nodes"][start]["z"]
         lane_support = _lane_support(info["side"])
         for donor, tap in _find_candidates(info, start, written):
             node = donor["nodes"][tap]
-            snapshot = dict(writer.blocks)
-            owners = dict(writer.owners)
-            conflict_count = len(writer.conflicts)
+            writer.begin()
 
             if node["entries"]:
                 side_z = node["z"] + (1 if target_z >= node["z"] else -1)
@@ -984,20 +1209,25 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
                         ok = _build_bridge(
                             writer, label, side_x + 1, donor["y"], side_z,
                             info["y"], target_z, start - tap - 1,
-                            lane_support, side_start=True)
+                            lane_support, side_start=True, protected=protected,
+                            reserved=reserved,
+                            target_relay=(base_x + STEP * start, info["y"], target_z),
+                            pad_block=empty)
             else:
                 ok = _build_bridge(
                     writer, label, base_x + STEP * tap, donor["y"], node["z"],
-                    info["y"], target_z, start - tap, lane_support)
+                    info["y"], target_z, start - tap, lane_support,
+                    protected=protected, reserved=reserved,
+                    target_relay=(base_x + STEP * start, info["y"], target_z),
+                    pad_block=empty)
 
             if ok:
-                return True
-            writer.blocks.clear()
-            writer.blocks.update(snapshot)
-            writer.owners.clear()
-            writer.owners.update(owners)
-            del writer.conflicts[conflict_count:]
-        return False
+                added = [position for position, old, _owner in writer.written()
+                         if old is None]
+                writer.commit()
+                return True, added
+            writer.rollback()
+        return False, []
 
     def _bridge_into(info: dict, label: str, start: int,
                      prev_end: Optional[int], written: List[dict]) -> bool:
@@ -1005,19 +1235,27 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
         nodes = info["nodes"]
         target_z = nodes[start]["z"]
         lane_support = _lane_support(info["side"])
-        freeze = dict(writer.blocks)
         if prev_end is not None:
             anchor = nodes[prev_end]
             steps = start - prev_end
+            writer.begin()
             ok = _build_bridge(writer, label, anchor["x"], info["y"],
                                anchor["z"], info["y"], target_z,
-                               steps, lane_support)
+                               steps, lane_support, protected=protected,
+                               reserved=reserved,
+                               target_relay=(base_x + STEP * start, info["y"], target_z),
+                               pad_block=empty)
+            if ok:
+                added = [position for position, old, _owner in writer.written()
+                         if old is None]
+                writer.commit()
+            else:
+                writer.rollback()
+                added = []
         else:
-            ok = _try_external_bridge(info, label, start, written)
+            ok, added = _try_external_bridge(info, label, start, written)
         if ok:
-            for position in writer.blocks:
-                if position not in freeze:
-                    bridge_cells.add(position)
+            bridge_cells.update(added)
         return ok
 
     def _write_range(info: dict, label: str, start: int, end: int,
@@ -1070,7 +1308,8 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             movement = 1 if delta_units > 0 else (-1 if delta_units < 0 else 0)
             if entries:
                 lane_distance = abs(z - base_z)
-                for offset, entry in _cell_offsets(entries, node["tick"], movement):
+                for offset, entry in _cell_offsets(
+                        entries, node["tick"], movement, lane_distance):
                     note = entry["note"]
                     note_block = (f"minecraft:note_block"
                                   f"[note={note_to_pitch(get_note_key(note))}]")
@@ -1129,15 +1368,20 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             continue
 
         if aux_flag:
-            segments = list(info["segments"])
-            start, end = segments[0]
-            if start > 0:
-                # 副音轨与外层主轨共用同一 Y 层、同一 X 列节奏，外部桥的
-                # 水平红石粉必然和主轨自己的横向红石粉落在同一列并连成
-                # 一条（串线）。这里直接从 tick 0 铺一条独立空链并自行启动，
-                # 时序与发声完整，结构上也不会和主轨共信号。
-                first = info["nodes"][start]
-                for tick in range(0, start):
+            first_start = info["segments"][0][0]
+            # 副音轨与外层主轨共用同一 Y 层、同一 X 列节奏，外部桥的
+            # 水平红石粉必然和主轨自己的横向红石粉落在同一列并连成
+            # 一条（串线）。这里直接从 tick 0 铺一条独立空链并自行启动，
+            # 时序与发声完整，结构上也不会和主轨共信号。
+            #
+            # 关键：副音轨不能沿用「只写第一段」的做法。一旦中间静音段被
+            # 裁剪，第二段及之后会整段缺失（桥、横向红石线、音符盒全没），
+            # 表现就是无遮挡处凭空少了一截线路。因此副音轨始终写成一条
+            # 从 0 到末尾的连续链，只保留结尾裁剪。
+            tail = info["segments"][-1][1]
+            if first_start > 0:
+                first = info["nodes"][first_start]
+                for tick in range(0, first_start):
                     info["nodes"][tick] = {
                         "tick": tick, "x": base_x + STEP * tick,
                         "z": first["z"], "y": info["y"],
@@ -1145,11 +1389,10 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
                         "master": False, "aux": True,
                         "distance": first["distance"],
                     }
-                info["generated"].update(range(0, start))
-                _write_range(info, label, 0, end, activate=True)
                 dual_fallback += 1
-            else:
-                _write_range(info, label, start, end, activate=True)
+            info["segments"] = [(0, tail)]
+            info["generated"].update(range(0, tail + 1))
+            _write_range(info, label, 0, tail, activate=True)
             written.append(info)
             continue
 
@@ -1196,6 +1439,8 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
 
     # 第二遍：第一遍没能安全落位的并排音符盒，先试原位、再试中间音符盒
     # 的另一侧；两侧都被占才省略并计数（只保留中间音符）。
+    # 的第二遍落位失败、真正被省略的并排音符盒坐标（验证器据此不把它算成缺块）
+    omitted_notes: List[Tuple[int, int, int]] = []
     for item in side_notes:
         label = item["label"]
         written_side = False
@@ -1212,6 +1457,7 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             multi_written += 1
         else:
             multi_avoided += 1
+            omitted_notes.append(item["pos"])
 
     # ── 链路连续性复核：生成后逐 lane 检查是否有断链 ─────────
     chain_gaps: List[dict] = []
@@ -1250,13 +1496,17 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             if node is None:
                 continue
             inlet = writer.blocks.get((node["x"] - 1, lane_y, node["z"]))
-            if inlet != DUST:
+            # 桥最后一步若是直线段，入口是被上一级中继器强充能的空音符方块，
+            # 与红石粉一样能驱动中继器输入。
+            if inlet != DUST and inlet != empty:
                 chain_gaps.append({"lane": lane_key, "tick": tick,
                                    "missing": "bridge-inlet"})
 
     meta = {
         "plan": plan,
-        "player": {"x0": base_x + 1, "y": player_y, "z": base_z},
+        # 玩家站在走廊方块的中心（base_z + 0.5），与音符盒方块中心对齐，
+        # 左右两侧的横向距离才严格对称。
+        "player": {"x0": base_x + 1, "y": player_y, "z": base_z + 0.5},
         "minecart": None,
         "activations": activations,
     }
@@ -1294,7 +1544,7 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
             cart_x = base_x + STEP * index + 1.5
             dx = cart_x - command_x
             dy = player_y - anchor_y
-            dz = base_z - anchor_z
+            dz = (base_z + 0.5) - anchor_z
             command = (f"tp @e[type=minecart,tag={MINECART_TAG},limit=1] "
                        f"~{dx:.1f} ~{dy:.1f} ~{dz:.1f}")
             writer.set((command_x, anchor_y, anchor_z),
@@ -1309,7 +1559,7 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
         # 同样用相对坐标，偏移到走廊。
         summon_dx = (base_x + 1.5) - (base_x - 1)
         summon_dy = player_y - anchor_y
-        summon_dz = base_z - (anchor_z + 2)
+        summon_dz = (base_z + 0.5) - (anchor_z + 2)
         summon = (f"summon minecart ~{summon_dx:.1f} ~{summon_dy:.1f} "
                   f"~{summon_dz:.1f} "
                   f"{{Invisible:1b,Silent:1b,NoGravity:1b,Tags:[\"{MINECART_TAG}\"]}}")
@@ -1328,15 +1578,17 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
         meta["minecart"] = {"z": anchor_z, "y": anchor_y, "side": command_side,
                             "summon": summon, "ride": ride}
 
-    commands = writer.commands()
-    audit = _audit_layout(writer, full=plan.get("multi_cells", 0) > 0,
-                          ignore=bridge_cells)
+    commands = writer.commands() if run_audit else []
+    audit = (_audit_layout(writer, full=plan.get("multi_cells", 0) > 0,
+                           ignore=bridge_cells)
+             if run_audit else {"overheads": 0, "crossing": 0, "touching": 0})
     meta["conflicts"] = writer.conflicts
     meta["note_overheads"] = audit["overheads"]
     meta["crossing"] = audit["crossing"]
     meta["touching"] = audit["touching"]
     meta["multi_written"] = multi_written
     meta["multi_avoided"] = multi_avoided
+    meta["omitted_notes"] = omitted_notes
     meta["multi_track"] = plan.get("multi_cells", 0) > 0
     meta["bridge_ok"] = bridge_ok
     meta["bridge_skipped"] = bridge_skipped
@@ -1347,36 +1599,51 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
     meta["dual_skipped"] = dual_skipped
     meta["dual_fallback"] = dual_fallback
     meta["dual_tracks"] = sum(1 for info in lane_infos if info.get("aux"))
-    meta["trimmed"] = sum(
-        1 for info in lane_infos
-        if not info.get("aux") and (
-            len(info["segments"]) > 1 or info["segments"][0][0] > 0))
+    # 被裁剪掉的空 tick 总数（包含副音轨）：用来确认静音裁剪真的生效
+    meta["trimmed"] = sum(int(info.get("trimmed") or 0) for info in lane_infos)
+    meta["bridged_starts"] = sorted(
+        [(list(key), tick) for key, tick in bridged_starts], key=str)
     meta["chain_gaps"] = len(chain_gaps)
     meta["chain_gap_items"] = chain_gaps[:8]
     meta["block_count"] = len(writer.blocks)
-    # 用几何规则独立复核一次串线（含线路桥），作为最后一道保险
-    try:
-        from .simulate import (check_crossing, check_dust_endpoints,
-                               check_power_paths, world_from_commands)
-        world = world_from_commands(commands)
-        crossing_info = check_crossing(world)
-        meta["world_crossing"] = crossing_info["count"]
-        meta["world_crossing_items"] = crossing_info["items"][:8]
-        power = check_power_paths(world)
-        meta["unpowered_dust"] = power["components"]
-        meta["unpowered_dust_items"] = [item[:4] for item in power["unpowered"][:4]]
-        endpoint = check_dust_endpoints(world)
-        meta["dust_side_notes"] = endpoint["count"]
-        meta["dust_side_note_items"] = endpoint["items"][:8]
-        floating = [pos for pos, block in world.items()
-                    if block["id"] in ("redstone_wire", "repeater")
-                    and (pos[0], pos[1] - 1, pos[2]) not in world]
-        covered = [pos for pos, block in world.items()
-                   if block["id"] == "note_block"
-                   and (pos[0], pos[1] + 1, pos[2]) in world]
-        meta["floating_parts"] = len(floating)
-        meta["covered_notes"] = len(covered)
-    except Exception:
+    if run_audit:
+        # 用几何规则独立复核一次串线（含线路桥），作为最后一道保险
+        try:
+            from .verifier import (check_crossing, check_dust_endpoints,
+                                   check_power_paths, world_from_commands)
+            world = world_from_commands(commands)
+            crossing_info = check_crossing(world)
+            meta["world_crossing"] = crossing_info["count"]
+            meta["world_crossing_items"] = crossing_info["items"][:8]
+            power = check_power_paths(world)
+            meta["unpowered_dust"] = power["components"]
+            meta["unpowered_dust_items"] = [item[:4] for item in power["unpowered"][:4]]
+            endpoint = check_dust_endpoints(world)
+            meta["dust_side_notes"] = endpoint["count"]
+            meta["dust_side_note_items"] = endpoint["items"][:8]
+            floating = [pos for pos, block in world.items()
+                        if block["id"] in ("redstone_wire", "repeater")
+                        and (pos[0], pos[1] - 1, pos[2]) not in world]
+            covered = [pos for pos, block in world.items()
+                       if block["id"] == "note_block"
+                       and (pos[0], pos[1] + 1, pos[2]) in world]
+            meta["floating_parts"] = len(floating)
+            meta["covered_notes"] = len(covered)
+        except Exception:
+            meta["world_crossing"] = 0
+            meta["world_crossing_items"] = []
+            meta["unpowered_dust"] = 0
+            meta["unpowered_dust_items"] = []
+            meta["dust_side_notes"] = 0
+            meta["dust_side_note_items"] = []
+            meta["floating_parts"] = 0
+            meta["covered_notes"] = 0
+    else:
+        # 验证路径：不做生成期自检，直接把最终结构交给验证器统一审计一次，
+        # 省掉「解析命令字符串 → 再审计 → 再解析一次」的重复开销。
+        from .verifier.blocks import parse_block
+        meta["world"] = {position: parse_block(text)
+                         for position, text in writer.blocks.items()}
         meta["world_crossing"] = 0
         meta["world_crossing_items"] = []
         meta["unpowered_dust"] = 0

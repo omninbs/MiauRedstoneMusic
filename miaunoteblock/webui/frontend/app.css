@@ -886,6 +886,108 @@ select.input { appearance: none; padding-right: 34px;
 .particles-field { display: flex; flex-direction: column; gap: 6px; }
 .param-select select { width: 100%; }
 
+/* ── 歌词字幕 ─────────────────────────────────────────────── */
+.lyrics-head-actions { display: flex; align-items: center; gap: 12px; }
+.lyrics-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.lyrics-import .input { flex: 1 1 260px; min-width: 0; }
+.lyrics-status { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+.lyrics-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+}
+.lyrics-stats strong {
+  font-family: var(--font-mono);
+  color: var(--copper-2);
+  font-weight: 600;
+}
+.lyrics-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 99, 99, .28);
+  border-left: 3px solid #ff6363;
+  border-radius: 8px;
+  background: rgba(255, 99, 99, .06);
+  color: #ffc9c9;
+  font-size: 12px;
+}
+.lyrics-problems strong { color: #ff9b9b; font-weight: 600; }
+.lyrics-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  max-height: 168px;
+  overflow: auto;
+}
+.lyrics-seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0c0e12;
+  color: var(--text);
+  font-size: 12px;
+}
+.lyrics-seg em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+.lyrics-seg.is-more { color: var(--faint); }
+.lyrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.lyrics-field { display: flex; flex-direction: column; gap: 6px; }
+.param-number {
+  width: 78px;
+  min-height: 26px;
+  padding: 3px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: #0c0e12;
+  color: var(--copper-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: right;
+}
+.param-number:focus { outline: none; border-color: var(--copper); }
+
+/* ── 编辑器 · 歌词范围 ────────────────────────────────────── */
+#editor-target { margin-bottom: 2px; align-self: flex-start; }
+.lyrics-range-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.lyrics-range-grid .marker-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.lyrics-range-grid .marker-field span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--faint);
+}
+.lyrics-range-grid .marker-input { width: 100%; }
+.lyrics-range-foot { display: flex; align-items: flex-start; gap: 12px; }
+.lyrics-range-foot .field-hint { flex: 1; margin: 0; }
+
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -1407,6 +1509,97 @@ canvas { display: block; width: 100%; height: 100%; }
   line-height: 1.6;
 }
 .warning-item::before { content: "!"; flex: 0 0 auto; font-family: var(--font-mono); color: var(--warn); }
+
+/* ── 自动回放测试 ─────────────────────────────────────────── */
+.selftest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.selftest-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.selftest-head span {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.selftest-head.is-ok { color: #6ee7a8; }
+.selftest-head.is-bad { color: var(--danger); }
+.selftest-head.is-off { color: var(--faint); }
+.selftest-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.selftest-stats span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 10.5px;
+  color: var(--faint);
+  background: rgba(255, 255, 255, .02);
+}
+.selftest-stats b { font-size: 13px; color: var(--text); }
+.selftest-item {
+  padding: 9px 12px;
+  border-left: 3px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .02);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.selftest-item strong { display: block; color: var(--text); }
+.selftest-item p { margin: 3px 0 0; color: var(--muted); }
+.selftest-item em { font-style: normal; color: var(--faint); }
+.selftest-item.is-error { border-left-color: var(--danger); background: rgba(255, 107, 107, .06); }
+.selftest-item.is-warn { border-left-color: var(--warn); background: rgba(255, 207, 92, .05); }
+.selftest-item.is-info { border-left-color: rgba(255, 255, 255, .18); }
+.selftest-item.is-jumpable {
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.selftest-item.is-jumpable:hover,
+.selftest-item.is-jumpable:focus-visible {
+  background: rgba(255, 214, 120, .1);
+  border-left-color: var(--warn);
+  box-shadow: 0 0 0 1px rgba(255, 214, 120, .28) inset;
+  outline: none;
+}
+.selftest-item.is-jumpable strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.selftest-jump {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid rgba(255, 214, 120, .35);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--warn);
+  background: rgba(255, 214, 120, .08);
+}
+.selftest-hint {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 107, 107, .07);
+  color: #f0b7b7;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
 
 /* ── 编辑器 ───────────────────────────────────────────────── */
 .editor-layout {

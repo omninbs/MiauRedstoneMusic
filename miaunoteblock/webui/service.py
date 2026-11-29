@@ -21,10 +21,17 @@ from ..config import (
 from ..constants import INSTRUMENT_BLOCK_MAP, INSTRUMENT_NAMES
 from ..instruments import auto_group_by_mode_on_layers
 from ..layout import apply_offset_overrides, compute_offsets
+from ..lyrics import (
+    ANIMATION_STYLES,
+    build_char_segments,
+    imported_entries,
+    load_lyrics_json,
+    validate_entries,
+)
 from .assets import TextureLibrary
 
-MAX_PREVIEW_BLOCKS = 320_000
-DEFAULT_PREVIEW_TICKS = 240
+# 预览始终是全曲结构；这个上限只拦截极端大曲，超过才截断并提示
+MAX_PREVIEW_BLOCKS = 1_600_000
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
 _BLOCK_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
@@ -238,6 +245,37 @@ def pretty_block_name(block: str) -> str:
 def is_valid_block_id(value: str) -> bool:
     return bool(_BLOCK_RE.match(str(value or "").strip()))
 
+
+_LYRIC_COLOR_RE = re.compile(r"^(#[0-9A-Fa-f]{3,8}|[A-Za-z_]{1,32})$")
+_LYRIC_ANIM_RE = re.compile(r"^[a-z]+:[a-z]+$")
+
+
+def _clean_lyric_color(value) -> str:
+    """歌词颜色只会进入 /mpe 命令，限制成颜色名或 #RRGGBB(#AA)。"""
+    text = str(value or "").strip()
+    if not text:
+        return "white"
+    if not _LYRIC_COLOR_RE.match(text):
+        raise ValueError("歌词颜色只能是颜色名（white/red/…）、rainbow 或 #RRGGBB")
+    return text
+
+
+def _clean_lyric_animation(value) -> str:
+    """过滤歌词入场/出场动画：只保留类别:样式，丢弃未知项。"""
+    kept = []
+    for item in str(value or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if not _LYRIC_ANIM_RE.match(item):
+            continue
+        category, style = item.split(":", 1)
+        if style not in ANIMATION_STYLES.get(category, []):
+            continue
+        if item not in kept:
+            kept.append(item)
+    return ",".join(kept)
+
 _INT_RANGES = {
     "flat_spacing": (1, 32),
     "layout_radius": (1, 128),
@@ -252,6 +290,7 @@ _INT_RANGES = {
     "lyrics_enter": (0, 80),
     "lyrics_exit": (0, 80),
     "lyrics_y_offset": (-32, 64),
+    "lyrics_side_offset": (-128, 128),
     "lyrics_lead_distance": (0, 256),
     "lyrics_chain_y_offset": (-8, 16),
     "particles_trail": (1, 400),
@@ -348,6 +387,14 @@ def _coerce(key: str, value, current):
         return max(0.0, min(32.0, float(value)))
     if key == "lyrics_scale":
         return max(1.0, min(64.0, float(value)))
+    if key == "lyrics_side_offset":
+        if value is None or value == "":
+            return None
+        return max(-128, min(128, int(value)))
+    if key == "lyrics_color":
+        return _clean_lyric_color(value)
+    if key in ("lyrics_anim_in", "lyrics_anim_out"):
+        return _clean_lyric_animation(value)
     if key == "mc_assets_dir":
         return str(value or "").strip()
     if key == "particles_curve":
@@ -391,6 +438,7 @@ class Session:
         self.config = default_config()
         self.max_tick = 0
         self._preview_cache: Optional[Tuple[str, dict]] = None
+        self._selftest_cache: Optional[Tuple[str, dict]] = None
         self._config_override: Optional[dict] = None
 
     # ── 歌曲 ─────────────────────────────────────────────────
@@ -460,6 +508,7 @@ class Session:
     # ── 配置/分组 ────────────────────────────────────────────
     def _invalidate(self) -> None:
         self._preview_cache = None
+        self._selftest_cache = None
 
     def _persist(self) -> None:
         if self.song is not None and self.song_path:
@@ -536,6 +585,67 @@ class Session:
             self.layer_to_group = used
             self._invalidate()
 
+    # ── 歌词 ─────────────────────────────────────────────────
+    def import_lyrics(self, raw_path: str) -> dict:
+        """导入歌词 JSON 并写入配置；导入即启用歌词粒子字幕。"""
+        path = _clean_path(raw_path)
+        if not path:
+            raise ValueError("请先填写歌词 JSON 路径")
+        if not os.path.isfile(path):
+            raise ValueError(f"文件不存在：{path}")
+        if not path.lower().endswith(".json"):
+            raise ValueError("歌词文件必须是 .json")
+        if os.path.getsize(path) > 8 * 1024 * 1024:
+            raise ValueError("歌词文件过大（超过 8MB）")
+        try:
+            entries = load_lyrics_json(path)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
+        except OSError as exc:
+            raise ValueError(f"读取失败：{exc}") from exc
+        if not entries:
+            raise ValueError("文件里没有有效歌词")
+        with self.lock:
+            self.config["lyrics_import"] = [
+                {"tick": tick, "text": text, "duration": duration}
+                for tick, text, duration in entries
+            ]
+            self.config["lyrics_enabled"] = True
+            self._invalidate()
+            self._persist()
+        return self.state()
+
+    def clear_lyrics(self) -> dict:
+        with self.lock:
+            self.config["lyrics_import"] = []
+            self._invalidate()
+            self._persist()
+        return self.state()
+
+    def _lyrics_summary(self) -> dict:
+        """歌词状态摘要：条数、断句结果、前若干句预览。"""
+        entries = imported_entries(self.config)
+        problems = validate_entries(entries) if entries else []
+        segments = []
+        if entries and not problems:
+            segments = build_char_segments(entries, self.config)
+        preview = [{
+            "tick": segment["tick"],
+            "text": segment["text"],
+            "count": segment["count"],
+        } for segment in segments[:120]]
+        return {
+            "imported": len(entries),
+            "enabled": bool(self.config.get("lyrics_enabled", True)),
+            "valid": not problems,
+            "problems": problems[:5],
+            "sentences": len(segments),
+            "chars": sum(segment["count"] for segment in segments),
+            "segments": preview,
+            "firstTick": entries[0][0] if entries else None,
+            "lastTick": entries[-1][0] if entries else None,
+        }
+
     # ── 状态 ─────────────────────────────────────────────────
     def state(self) -> dict:
         with self.lock:
@@ -552,6 +662,8 @@ class Session:
                     "assets": self.textures.status(),
                     "instrumentBlocks": self._instrument_blocks(),
                     "blockGallery": BLOCK_GALLERY,
+                    "lyrics": self._lyrics_summary(),
+                    "lyricsAnimations": ANIMATION_STYLES,
                     "defaultOutput": str(Path.cwd() / "redstone_music.schem"),
                 }
 
@@ -596,7 +708,6 @@ class Session:
                     "layers": len(getattr(song, "layers", []) or []),
                     "maxTick": self.max_tick,
                     "seconds": round(self.max_tick / 10.0, 1),
-                    "previewTicks": min(self.max_tick, DEFAULT_PREVIEW_TICKS),
                 },
                 "config": self.config,
                 "groups": groups,
@@ -607,6 +718,8 @@ class Session:
                 "assets": self.textures.status(),
                 "instrumentBlocks": self._instrument_blocks(),
                 "blockGallery": BLOCK_GALLERY,
+                "lyrics": self._lyrics_summary(),
+                "lyricsAnimations": ANIMATION_STYLES,
                 "defaultOutput": str(Path.cwd() / "redstone_music.schem"),
             }
 
@@ -683,6 +796,31 @@ class Session:
         palette_counts = Counter(palette[entry[3]] for entry in blocks)
         bounds = _bounds(blocks)
         markers = self.markers()
+        geometry = meta.get("lyrics_editor")
+        if geometry and markers.get("editable"):
+            # 编辑器里的歌词可视化：示例体积放在首句位置，拖动它调整高度/侧向
+            markers["lyrics"] = {
+                "gid": -1,
+                "kind": "lyrics",
+                "label": "歌词显示范围",
+                "x": geometry["x"],
+                "y": geometry["y"],
+                "z": geometry["z"],
+                "side": geometry["z"],
+                "baseY": geometry["baseY"],
+                "baseSide": geometry["baseSide"],
+                "range": {
+                    "x": geometry["jitter"][0],
+                    "y": geometry["jitter"][1],
+                    "z": geometry["jitter"][2],
+                },
+                "span": {"start": geometry["xStart"], "end": geometry["xEnd"]},
+                "focusX": geometry["x"],
+                "follow": geometry["follow"],
+                "firstTick": geometry["firstTick"],
+                "lastTick": geometry["lastTick"],
+                "sentences": geometry["sentenceCount"],
+            }
         note_blocks = sum(count for block, count in palette_counts.items()
                           if block.startswith("minecraft:note_block"))
         voice_ids = sorted({note.instrument for layer in self.virtual_layers
@@ -715,21 +853,73 @@ class Session:
         """主音轨是按原始音轨 ID 配置的，立体声变化后保持配置即可。"""
         return None
 
+    # ── 自动回放测试 ─────────────────────────────────────────
+    def selftest(self, max_tick: Optional[int] = None) -> dict:
+        """对当前配置生成的结构跑一次红石验证（生成器 + 验证器分离）。
+
+        具体的模拟、审计与问题清单都在 :mod:`miaunoteblock.verifier` 里，
+        这里只负责取当前会话的结构、做缓存，并把结果转成前端字段。
+        """
+        self.require_song()
+        style = self.config.get("layout_style", "flat")
+        if style != "curve":
+            return {"available": False, "ok": True,
+                    "reason": "自动回放测试目前只支持「音量控制」排版。",
+                    "issues": [], "stats": {}, "warnings": []}
+
+        limit = self.max_tick if max_tick is None else max(0, min(self.max_tick, int(max_tick)))
+        key = json.dumps({
+            "config": self.config,
+            "groups": sorted(self.layer_to_group.items()),
+            "tick": limit,
+        }, sort_keys=True, ensure_ascii=False)
+        with self.lock:
+            if self._selftest_cache and self._selftest_cache[0] == key:
+                return self._selftest_cache[1]
+
+        from ..app import build_commands
+        from ..verifier import verify_commands
+
+        meta: dict = {}
+        commands = build_commands(self.config, self.song, self.virtual_layers,
+                                  self.layer_to_group, limit, meta_out=meta)
+        result = verify_commands(
+            commands,
+            activations=meta.get("activations"),
+            plan=meta.get("plan") or {},
+            meta=meta,
+            max_tick=limit,
+            sound_range=float((meta.get("plan") or {}).get("sound_range", 48.0)),
+            simulate=True,
+            # 不再按预算跳过：自动测试必须完整模拟，用户才能放心使用。
+            tick_budget=None,
+        )
+        result["available"] = True
+        with self.lock:
+            self._selftest_cache = (key, result)
+        return result
+
     def _warnings(self, meta: dict, truncated: bool) -> List[str]:
         warnings: List[str] = []
         plan = meta.get("plan") or {}
         if plan.get("smoothed"):
+            detail = (f"其中 {plan.get('volume_shifted', 0)} 个音符的音量被调整，"
+                      if plan.get("volume_shifted")
+                      else "已全部由空音符摆渡完成，单个音符改动不超过 ")
             warnings.append(
                 f"有 {plan['smoothed']} 个音符的相邻音量跨度超过红石线 15 格限制，"
-                f"已只对这些相邻音符做最小幅度平滑。")
+                f"已把跨度分摊给附近音符（空音符优先摆渡），{detail}"
+                f"{plan.get('volume_shift_max', 0.0) * 100:.1f}%。")
         if plan.get("dropped"):
             warnings.append(
                 f"同一音轨同一 tick 有 {plan['dropped']} 个音符挤在一格，"
                 f"已只保留最响的一个。")
         if plan.get("unreachable"):
             warnings.append(
-                f"有 {plan['unreachable']} 个音符因轨道离走廊太远，"
-                f"满音量在几何上无法还原，已放到可达的最近位置。")
+                f"有 {plan['unreachable']} 个音符的轨道层离走廊超过 24 格："
+                f"双盒满音量需要 24 格以内的直线距离，垂直差已经超过它，"
+                f"横向再近也还原不了，已放到可达的最近位置。"
+                f"可减少同时发声的轨道层数，或启用双轨音量。")
         if plan.get("multi_cells"):
             warnings.append(
                 f"有 {plan['multi_cells']} 个 tick 在同一轨道同时触发多个音符盒"
@@ -800,8 +990,23 @@ class Session:
                 f"方块数超过预览上限（{MAX_PREVIEW_BLOCKS}），已截断显示；"
                 f"缩小预览 tick 范围可看到完整局部。")
         if (self.config.get("layout_style") == "curve"
+                and self.config.get("lyrics_enabled", True)
                 and self.config.get("lyrics_import")):
             warnings.append("音量控制排版暂不支持歌词，生成时会自动跳过。")
+        if self.config.get("lyrics_enabled", True) and self.config.get("lyrics_import"):
+            if not self.config.get("lyrics_follow", True):
+                warnings.append(
+                    "歌词当前是「固定模式」：所有句子都在结构开头前方显示，"
+                    "需要站在起点一侧观看；如果希望歌词跟着音乐走，请开启「跟随前进」。")
+            try:
+                jitter_z = float(self.config.get("lyrics_jitter_z") or 0)
+                jitter_y = float(self.config.get("lyrics_jitter_y") or 0)
+            except (TypeError, ValueError):
+                jitter_z = jitter_y = 0.0
+            if jitter_z > 12 or jitter_y > 8:
+                warnings.append(
+                    f"歌词随机范围较大（Y ±{jitter_y:g}、Z ±{jitter_z:g} 格），"
+                    f"部分句子可能跑到视野外；建议先缩小范围再逐步调整。")
         return warnings
 
     @staticmethod

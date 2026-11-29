@@ -16,15 +16,24 @@
   layout(location=3) in vec3 iPos;
   layout(location=4) in float iTile;
   layout(location=5) in vec3 iScale;
+  layout(location=6) in float iRot;
   uniform mat4 uViewProj;
   out vec2 vUV;
   out vec3 vNormal;
   out float vTile;
   void main() {
-    vec3 world = iPos + aPos * iScale;
+    // 逐实例绕方块中心旋转 Y 轴（中继器朝向）
+    vec3 p = aPos - 0.5;
+    float c = cos(iRot);
+    float s = sin(iRot);
+    vec3 rp = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c) + 0.5;
+    vec3 world = iPos + rp * iScale;
     gl_Position = uViewProj * vec4(world, 1.0);
+    // 纹理不随几何旋转：中继器朝向改用「预旋转好的贴图槽」，
+    // 避免 UV 旋转后越界采样到相邻图块（表现为噪点 / 闪烁）。
     vUV = aUV;
-    vNormal = aNormal;
+    vNormal = vec3(aNormal.x * c - aNormal.z * s, aNormal.y,
+                   aNormal.x * s + aNormal.z * c);
     vTile = iTile;
   }`;
 
@@ -144,11 +153,45 @@
     return String(block).split('[')[0].split('{')[0];
   }
 
+  // 中继器朝向序号：与 blockstate 的 y 旋转一致（south 为原图，顺时针）
+  const FACING_INDEX = { south: 0, west: 1, north: 2, east: 3 };
+
+  // 红石粉按连接方向绘制贴图：mask 位 1=+x 2=-x 4=+z 8=-z。
+  // 无连接画圆点，有连接画线；直线 / 拐弯 / 三岔 / 十字都由 mask 自然得出。
+  function drawDustTile(ctx, col, row, mask) {
+    const ox = col * TILE;
+    const oy = row * TILE;
+    ctx.clearRect(ox, oy, TILE, TILE);
+    const c = TILE / 2;
+    const w = 6;
+    ctx.fillStyle = '#c62c26';
+    ctx.fillRect(ox + c - w / 2, oy + c - w / 2, w, w);
+    if (!mask) {
+      ctx.beginPath();
+      ctx.arc(ox + c, oy + c, 7, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      if (mask & 1) ctx.fillRect(ox + c, oy + c - w / 2, c, w);
+      if (mask & 2) ctx.fillRect(ox, oy + c - w / 2, c, w);
+      if (mask & 4) ctx.fillRect(ox + c - w / 2, oy + c, w, c);
+      if (mask & 8) ctx.fillRect(ox + c - w / 2, oy, w, c);
+    }
+    ctx.fillStyle = '#e8504a';
+    ctx.beginPath();
+    ctx.arc(ox + c, oy + c, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function shapeOf(block) {
     const id = String(block).split('[')[0];
-    if (id === 'minecraft:redstone_wire') return { y: 0.9, h: 0.1 };
-    if (id.indexOf('repeater') >= 0) return { y: 0.875, h: 0.125 };
-    if (id.indexOf('comparator') >= 0) return { y: 0.875, h: 0.125 };
+    // 红石粉贴在「所在格底面」上方约 1/64 格（原版模型 y=0.25/16），
+    // 是一张平面薄片，而不是浮在格子顶部。水平内缩 4/1000 格，
+    // 避免与相邻方块的侧面共面产生深度冲突（远处闪没）。
+    if (id === 'minecraft:redstone_wire') return { y: 0.014, h: 0.022, shrink: 0.006 };
+    // 中继器整块 1×1、高度 2/16 格。底面略抬 0.004 格，避免与下方方块
+    // 顶面完全共面产生 z-fighting（表现为整块闪烁）。
+    if (id.indexOf('repeater') >= 0) return { y: 0.004, h: 0.125, shrink: 0.006 };
+    if (id.indexOf('comparator') >= 0) return { y: 0.004, h: 0.125, shrink: 0.006 };
     if (/_button$/.test(id)) return { y: 0, h: 0.25, shrink: 0.3 };
     if (/_slab$/.test(id)) return { y: 0, h: 0.5 };
     if (/_carpet$/.test(id)) return { y: 0, h: 0.0625 };
@@ -177,6 +220,14 @@
       this.bounds = { min: [0, 0, 0], max: [0, 0, 0], size: [0, 0, 0] };
       this.spin = false;
       this.needsRender = true;
+      this.highlight = null;
+      this._now = performance.now();
+      // 视角模式：'orbit' 环绕观察（默认）/ 'first' 第一人称（WASD + 鼠标）
+      this.cameraMode = 'orbit';
+      this.first = null;
+      this.keys = new Set();
+      // 第一人称移动速度（格/秒），可用滚轮调整
+      this.moveSpeed = 14;
       this.pointers = new Map();
       this.mode = null;
       this.drag = null;
@@ -265,14 +316,17 @@
       this.instanceBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuffer);
       gl.enableVertexAttribArray(3);
-      gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 28, 0);
+      gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 32, 0);
       gl.vertexAttribDivisor(3, 1);
       gl.enableVertexAttribArray(4);
-      gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 28, 12);
+      gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 32, 12);
       gl.vertexAttribDivisor(4, 1);
       gl.enableVertexAttribArray(5);
-      gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 28, 16);
+      gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 32, 16);
       gl.vertexAttribDivisor(5, 1);
+      gl.enableVertexAttribArray(6);
+      gl.vertexAttribPointer(6, 1, gl.FLOAT, false, 32, 28);
+      gl.vertexAttribDivisor(6, 1);
 
       this.markerVao = gl.createVertexArray();
       gl.bindVertexArray(this.markerVao);
@@ -280,6 +334,21 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       this.markerBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.markerBuffer);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribDivisor(3, 1);
+      gl.enableVertexAttribArray(5);
+      gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 24, 12);
+      gl.vertexAttribDivisor(5, 1);
+
+      // 问题定位用的「发光方块」：结构与 marker 相同，单独一个实例缓冲，
+      // 避免影响轨道起点标记。
+      this.highlightVao = gl.createVertexArray();
+      gl.bindVertexArray(this.highlightVao);
+      this._staticBuffer(0, this.geometry.positions, 3);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      this.highlightBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.highlightBuffer);
       gl.enableVertexAttribArray(3);
       gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 0);
       gl.vertexAttribDivisor(3, 1);
@@ -358,6 +427,13 @@
       });
       this.texKeys = keys;
       this.blockTexIndex = mapping;
+      // 追加「虚拟纹理槽」：红石粉按 4 个方向的连接情况分成 16 种形状，
+      // 中继器分开启 / 关闭两种贴图。它们不对应 palette，单独占用图集格子。
+      this.dustTileBase = this.texKeys.length;
+      for (let i = 0; i < 16; i++) this.texKeys.push('__dust_' + i);
+      // 中继器：4 个朝向 × 开关 = 8 个贴图槽（贴图预先旋转，UV 不旋转）
+      this.repeaterTileBase = this.texKeys.length;
+      for (let i = 0; i < 8; i++) this.texKeys.push('__repeater_' + i);
     }
 
     _buildInstances() {
@@ -365,23 +441,56 @@
       const mapping = this.blockTexIndex || [];
       const shapes = new Map();
       const count = this.blocks.length;
-      const data = new Float32Array(count * 7);
+      const data = new Float32Array(count * 8);
+      // 红石粉会连接相邻的红石粉与红石元件（中继器 / 红石块 / 火把），
+      // 端点因此要朝这些方向延伸，而不是缩成孤立的圆点。
+      const linkCells = new Set();
       for (let i = 0; i < count; i++) {
         const b = this.blocks[i];
         const block = this.palette[b[3]] || '';
+        const bid = block.split('[')[0];
+        if (bid === 'minecraft:redstone_wire' || bid.indexOf('repeater') >= 0
+            || bid.indexOf('comparator') >= 0
+            || bid === 'minecraft:redstone_block'
+            || bid.indexOf('redstone_torch') >= 0
+            || bid.indexOf('redstone_wall_torch') >= 0) {
+          linkCells.add(b[0] + ',' + b[1] + ',' + b[2]);
+        }
+      }
+      for (let i = 0; i < count; i++) {
+        const b = this.blocks[i];
+        const block = this.palette[b[3]] || '';
+        const id = block.split('[')[0];
         let shape = shapes.get(block);
         if (!shape) {
           shape = shapeOf(block);
           shapes.set(block, shape);
         }
-        const o = i * 7;
+        let tile = mapping[b[3]] || 0;
+        let rot = 0;
+        if (id === 'minecraft:redstone_wire') {
+          const x = b[0], y = b[1], z = b[2];
+          let mask = 0;
+          if (linkCells.has((x + 1) + ',' + y + ',' + z)) mask |= 1;
+          if (linkCells.has((x - 1) + ',' + y + ',' + z)) mask |= 2;
+          if (linkCells.has(x + ',' + y + ',' + (z + 1))) mask |= 4;
+          if (linkCells.has(x + ',' + y + ',' + (z - 1))) mask |= 8;
+          tile = (this.dustTileBase || 0) + mask;
+        } else if (id.indexOf('repeater') >= 0) {
+          const on = block.indexOf('powered=true') >= 0;
+          const facing = /facing=(\w+)/.exec(block);
+          const quarter = FACING_INDEX[facing ? facing[1] : 'south'] || 0;
+          tile = (this.repeaterTileBase || 0) + (on ? 4 : 0) + quarter;
+        }
+        const o = i * 8;
         data[o] = b[0] + shape.shrink;
         data[o + 1] = b[1] + shape.y;
         data[o + 2] = b[2] + shape.shrink;
-        data[o + 3] = mapping[b[3]] || 0;
+        data[o + 3] = tile;
         data[o + 4] = 1 - shape.shrink * 2;
         data[o + 5] = shape.h;
         data[o + 6] = 1 - shape.shrink * 2;
+        data[o + 7] = rot;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
@@ -393,33 +502,43 @@
       const token = this.options.token;
       const ctx = this.atlasCtx;
       const tasks = palette.map((key, index) => {
-        const cached = bitmapCache.get(key);
         const col = index % COLS;
         const row = Math.floor(index / COLS);
-        // 红石粉在资源里是灰色细线纹理，直接铺在 0.1 高的平面上几乎看不见。
-        // 这里改成「纯红平面」：一条红色主线 + 略暗的边框，稳定可辨。
-        if (key.indexOf('redstone_wire') >= 0) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.fillStyle = '#c62c26';
-          ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
-          ctx.fillStyle = '#8f1e1a';
-          ctx.fillRect(col * TILE, row * TILE, TILE, 2);
-          ctx.fillRect(col * TILE, row * TILE + TILE - 2, TILE, 2);
-          ctx.fillRect(col * TILE, row * TILE, 2, TILE);
-          ctx.fillRect(col * TILE + TILE - 2, row * TILE, 2, TILE);
-          ctx.fillStyle = '#e8504a';
-          ctx.fillRect(col * TILE + 4, row * TILE + 4, TILE - 8, TILE - 8);
+        // 红石粉：按连接形状程序化绘制（点 / 直线 / 拐弯 / 十字）
+        if (key.indexOf('__dust_') === 0) {
+          drawDustTile(ctx, col, row, Number(key.slice(7)));
           return Promise.resolve(null);
         }
+        // 中继器：4 朝向 × 开关，贴图在写入图集时就旋转好
+        let lookup = key;
+        let quarter = 0;
+        if (key.indexOf('__repeater_') === 0) {
+          const idx = Number(key.slice(11));
+          lookup = idx >= 4 ? 'repeater_on' : 'repeater';
+          quarter = idx % 4;
+        }
+        const cached = bitmapCache.get(lookup);
         const draw = (bitmap) => {
           ctx.imageSmoothingEnabled = false;
           // 动画纹理是竖排帧，只取第一帧的方形区域
           const src = Math.min(bitmap.width, bitmap.height) || 16;
           try {
-            ctx.drawImage(bitmap, 0, 0, src, src,
-              col * TILE, row * TILE, TILE, TILE);
-            // 红石火把 / 红石块等灰色资源统一染红
-            if (key.indexOf('redstone') >= 0) {
+            if (quarter) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(col * TILE, row * TILE, TILE, TILE);
+              ctx.clip();
+              ctx.translate(col * TILE + TILE / 2, row * TILE + TILE / 2);
+              ctx.rotate(quarter * Math.PI / 2);
+              ctx.drawImage(bitmap, 0, 0, src, src,
+                -TILE / 2, -TILE / 2, TILE, TILE);
+              ctx.restore();
+            } else {
+              ctx.drawImage(bitmap, 0, 0, src, src,
+                col * TILE, row * TILE, TILE, TILE);
+            }
+            // 红石火把等灰色资源统一染红（中继器本身已是红色，保持原图）
+            if (lookup.indexOf('redstone') >= 0) {
               ctx.globalCompositeOperation = 'source-atop';
               ctx.fillStyle = 'rgba(214, 44, 38, 0.92)';
               ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
@@ -428,22 +547,22 @@
           } catch (err) { /* 忽略个别坏图 */ }
         };
         if (cached) {
-          return cached.then(draw).catch(() => draw(_colorTile(key)));
+          return cached.then(draw).catch(() => draw(_colorTile(lookup)));
         }
-        const promise = fetch('/api/texture?block=' + encodeURIComponent(key), {
+        const promise = fetch('/api/texture?block=' + encodeURIComponent(lookup), {
           headers: { 'X-Miau-Token': token },
         }).then((response) => {
           if (!response.ok) throw new Error('texture ' + response.status);
           return response.blob();
         }).then((blob) => createImageBitmap(blob))
           .then((bitmap) => {
-            bitmapCache.set(key, Promise.resolve(bitmap));
+            bitmapCache.set(lookup, Promise.resolve(bitmap));
             draw(bitmap);
             return null;
           })
           .catch(() => {
-            bitmapCache.set(key, Promise.reject(new Error('missing')));
-            draw(_colorTile(key));
+            bitmapCache.set(lookup, Promise.reject(new Error('missing')));
+            draw(_colorTile(lookup));
           });
         return promise;
       });
@@ -478,12 +597,13 @@
       const data = new Float32Array(this.markers.length * 6);
       this.markers.forEach((marker, index) => {
         const o = index * 6;
+        const scale = Array.isArray(marker.scale) ? marker.scale : [size, size, size];
         data[o] = marker.x + 0.5;
         data[o + 1] = marker.y + 0.5;
         data[o + 2] = marker.z + 0.5;
-        data[o + 3] = size;
-        data[o + 4] = size;
-        data[o + 5] = size;
+        data[o + 3] = scale[0];
+        data[o + 4] = scale[1];
+        data[o + 5] = scale[2];
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, this.markerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
@@ -495,6 +615,7 @@
       marker.y = position.y;
       marker.z = position.side;
       marker.side = position.side;
+      if (Array.isArray(position.scale)) marker.scale = position.scale;
       this._buildMarkerInstances();
       this.needsRender = true;
     }
@@ -531,17 +652,74 @@
     }
 
     _viewProj() {
-      const { eye } = this._basis();
-      const camera = this.camera;
       const width = this.canvas.width || 1;
       const height = this.canvas.height || 1;
+      if (this.cameraMode === 'first' && this.first) {
+        // 第一人称：以玩家眼睛为视点，鼠标控制 yaw / pitch
+        const first = this.first;
+        const cp = Math.cos(first.pitch);
+        const view = [cp * Math.sin(first.yaw), Math.sin(first.pitch),
+                      cp * Math.cos(first.yaw)];
+        const eye = first.pos;
+        const center = [eye[0] + view[0], eye[1] + view[1], eye[2] + view[2]];
+        const proj = perspective(70 * Math.PI / 180, width / height, 0.05, 800);
+        return multiply(proj, lookAt(eye, center, [0, 1, 0]));
+      }
+      const { eye } = this._basis();
+      const camera = this.camera;
       const radius = Math.max(
         Math.hypot(this.bounds.size[0], this.bounds.size[1], this.bounds.size[2]) / 2, 1);
+      // 远平面收紧到「刚好包住场景」，提高深度精度，
+      // 避免薄片方块（红石粉）与邻块共面/近面深度冲突而消失
       const near = Math.max(0.2, camera.distance * 0.01);
-      const far = camera.distance * 6 + radius * 10;
+      const far = camera.distance * 1.6 + radius * 2 + 30;
       const proj = perspective(50 * Math.PI / 180, width / height, near, far);
       const view = lookAt(eye, camera.target, [0, 1, 0]);
       return multiply(proj, view);
+    }
+
+    setCameraMode(mode) {
+      if (!this.supported) return;
+      if (mode !== 'first') mode = 'orbit';
+      if (mode === this.cameraMode) return;
+      if (mode === 'first') {
+        // 从当前环绕视角无缝接入：视点放在原相机位置，朝向场景中心
+        this._syncFirstFromOrbit();
+        this.keys.clear();
+      } else if (document.pointerLockElement === this.canvas) {
+        document.exitPointerLock();
+      }
+      this.cameraMode = mode;
+      this.needsRender = true;
+    }
+
+    _updateFirst(dt) {
+      const first = this.first;
+      if (!first) return;
+      const speed = this.moveSpeed * dt;
+      const fx = Math.sin(first.yaw);
+      const fz = Math.cos(first.yaw);
+      const rx = -fz;
+      const rz = fx;
+      let mx = 0;
+      let mz = 0;
+      if (this.keys.has('KeyW')) { mx += fx; mz += fz; }
+      if (this.keys.has('KeyS')) { mx -= fx; mz -= fz; }
+      if (this.keys.has('KeyA')) { mx -= rx; mz -= rz; }
+      if (this.keys.has('KeyD')) { mx += rx; mz += rz; }
+      let moved = false;
+      const len = Math.hypot(mx, mz);
+      if (len > 0) {
+        first.pos[0] += mx / len * speed;
+        first.pos[2] += mz / len * speed;
+        moved = true;
+      }
+      if (this.keys.has('Space')) { first.pos[1] += speed; moved = true; }
+      if (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) {
+        first.pos[1] -= speed;
+        moved = true;
+      }
+      if (moved) this.needsRender = true;
     }
 
     resetCamera() {
@@ -557,7 +735,7 @@
         // 编辑器：把镜头对准轨道开头，保证起始标记清晰可见
         const ys = this.markers.map((item) => item.y);
         const zs = this.markers.map((item) => item.z);
-        const xs = this.markers.map((item) => item.x);
+        const xs = this.markers.map((item) => (item.focusX != null ? item.focusX : item.x));
         const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
         const midZ = (Math.min(...zs) + Math.max(...zs)) / 2;
         const spread = Math.max(Math.max(...ys) - Math.min(...ys),
@@ -574,6 +752,7 @@
       this.camera.yaw = -0.72;
       this.camera.pitch = 0.52;
       this._userMovedCamera = false;
+      if (this.cameraMode === 'first') this._syncFirstFromOrbit();
       this.needsRender = true;
     }
 
@@ -584,17 +763,69 @@
       if (mode === 'side') { camera.yaw = -Math.PI / 2; camera.pitch = 0.12; }
       if (mode === 'iso') { camera.yaw = -0.72; camera.pitch = 0.52; }
       this._userMovedCamera = true;
+      // 第一人称下切换预设视角＝把视点重新对准场景
+      if (this.cameraMode === 'first') this._syncFirstFromOrbit();
       this.needsRender = true;
+    }
+
+    _syncFirstFromOrbit() {
+      const basis = this._basis();
+      const dir = basis.dir;
+      this.first = {
+        pos: basis.eye.slice(),
+        yaw: Math.atan2(-dir[0], -dir[2]),
+        pitch: Math.max(-1.5, Math.min(1.5, Math.asin(-dir[1]))),
+      };
     }
 
     focusMarker(gid) {
       const marker = this.markers.find((item) => item.gid === gid);
       if (!marker) return;
-      this.camera.target = [marker.x + 0.5, marker.y + 0.5, marker.z + 0.5];
+      const focusX = marker.focusX != null ? marker.focusX : marker.x;
+      this.camera.target = [focusX + 0.5, marker.y + 0.5, marker.z + 0.5];
       this.camera.distance = Math.min(this.camera.distance, 26);
       this.selected = gid;
       this._buildMarkerInstances();
       this.needsRender = true;
+    }
+
+    focusPoint(x, y, z) {
+      if (!this.supported) return;
+      this.camera.target = [x + 0.5, y + 0.5, z + 0.5];
+      this.camera.distance = Math.min(this.camera.distance, 20);
+      this._userMovedCamera = true;
+      if (this.cameraMode === 'first' && this.first) {
+        // 第一人称下把视点移到目标斜上方，并朝向目标
+        const eye = [x + 0.5, y + 5.5, z + 8.5];
+        const dx = x + 0.5 - eye[0];
+        const dy = y + 0.5 - eye[1];
+        const dz = z + 0.5 - eye[2];
+        this.first.pos = eye;
+        this.first.yaw = Math.atan2(dx, dz);
+        this.first.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      }
+      this.highlight = {
+        x: x + 0.5, y: y + 0.5, z: z + 0.5,
+        until: performance.now() + 2800,
+      };
+      this._buildHighlightInstance();
+      this.needsRender = true;
+    }
+
+    _buildHighlightInstance() {
+      const data = new Float32Array(6);
+      if (this.highlight) {
+        const size = 1.65;
+        data[0] = this.highlight.x;
+        data[1] = this.highlight.y;
+        data[2] = this.highlight.z;
+        data[3] = size;
+        data[4] = size;
+        data[5] = size;
+      }
+      const gl = this.gl;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.highlightBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     }
 
     setSpin(value) {
@@ -624,6 +855,7 @@
       const gl = this.gl;
       gl.deleteBuffer(this.instanceBuffer);
       gl.deleteBuffer(this.markerBuffer);
+      gl.deleteBuffer(this.highlightBuffer);
       gl.deleteBuffer(this.indexBuffer);
       gl.deleteTexture(this.atlasTexture);
       gl.deleteProgram(this.cubeProgram);
@@ -634,9 +866,18 @@
       this.__raf = requestAnimationFrame(this._loop);
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
+      this._now = now;
       if (document.hidden) return;
       if (this.spin) {
         this.camera.yaw += dt * 0.32;
+        this.needsRender = true;
+      }
+      if (this.cameraMode === 'first') this._updateFirst(dt);
+      if (this.highlight) {
+        if (now >= this.highlight.until) {
+          this.highlight = null;
+          this._buildHighlightInstance();
+        }
         this.needsRender = true;
       }
       if (!this.needsRender) return;
@@ -673,10 +914,30 @@
           const offset = index * 24;
           gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, offset);
           gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 24, offset + 12);
-          gl.uniform4f(this.markerUniforms.color,
-            1, active ? 0.88 : 0.58, active ? 0.42 : 0.26, active ? 0.99 : 0.92);
+          const color = marker.color || [1, active ? 0.88 : 0.58, active ? 0.42 : 0.26];
+          const alpha = marker.alpha != null ? marker.alpha : (active ? 0.99 : 0.92);
+          // 半透明的歌词范围体积不写深度，避免把内部的结构和手柄挡掉
+          gl.depthMask(alpha >= 0.5);
+          gl.uniform4f(this.markerUniforms.color, color[0], color[1], color[2],
+            active ? Math.min(1, alpha + 0.12) : alpha);
           gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, 1);
+          gl.depthMask(true);
         });
+      }
+
+      if (this.highlight) {
+        // 问题定位：在目标方块外画一个呼吸发光的半透明外壳，
+        // 叠加混合让它在任何材质上都醒目；最后 0.4 秒淡出。
+        const remain = Math.max(0, this.highlight.until - this._now);
+        const fade = Math.min(1, remain / 400);
+        const pulse = 0.32 + 0.4 * Math.abs(Math.sin(this._now * 0.007));
+        gl.useProgram(this.markerProgram);
+        gl.uniformMatrix4fv(this.markerUniforms.viewProj, false, vp);
+        gl.bindVertexArray(this.highlightVao);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.uniform4f(this.markerUniforms.color, 1.0, 0.8, 0.22, pulse * fade);
+        gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, 1);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       }
       gl.bindVertexArray(null);
     }
@@ -699,6 +960,15 @@
       });
       canvas.addEventListener('wheel', (event) => {
         event.preventDefault();
+        if (this.cameraMode === 'first') {
+          // 第一人称：滚轮调整移动速度，而不是缩放（相机距离已不参与视图）
+          const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+          this.moveSpeed = Math.max(1, Math.min(120,
+            this.moveSpeed * Math.exp(-delta * 0.0012)));
+          if (this.options.onSpeedChange) this.options.onSpeedChange(this.moveSpeed);
+          this.needsRender = true;
+          return;
+        }
         this._userMovedCamera = true;
         const factor = Math.exp((event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY) * 0.0009);
         this.camera.distance = Math.min(2000, Math.max(2,
@@ -710,7 +980,41 @@
       canvas.addEventListener('pointermove', (event) => this._pointerMove(event));
       canvas.addEventListener('pointerup', (event) => this._pointerUp(event));
       canvas.addEventListener('pointercancel', (event) => this._pointerUp(event));
-      canvas.addEventListener('dblclick', () => this.resetCamera());
+      canvas.addEventListener('dblclick', () => {
+        if (this.cameraMode === 'first') return;
+        this.resetCamera();
+      });
+
+      // 第一人称：点击画布锁定鼠标，移动鼠标控制视角，WASD 移动
+      canvas.addEventListener('click', () => {
+        if (this.cameraMode === 'first'
+            && document.pointerLockElement !== canvas) {
+          canvas.requestPointerLock && canvas.requestPointerLock();
+        }
+      });
+      document.addEventListener('mousemove', (event) => {
+        if (this.cameraMode !== 'first' || document.pointerLockElement !== canvas) return;
+        const first = this.first;
+        if (!first) return;
+        first.yaw -= (event.movementX || 0) * 0.0022;
+        first.pitch = Math.max(-1.5, Math.min(1.5,
+          first.pitch - (event.movementY || 0) * 0.0022));
+        this.needsRender = true;
+      });
+      window.addEventListener('keydown', (event) => {
+        if (this.cameraMode !== 'first') return;
+        this.keys.add(event.code);
+        if (event.code === 'Space' || event.code.indexOf('Arrow') === 0) {
+          event.preventDefault();
+        }
+      });
+      window.addEventListener('keyup', (event) => {
+        this.keys.delete(event.code);
+      });
+      window.addEventListener('blur', () => this.keys.clear());
+      document.addEventListener('pointerlockchange', () => {
+        if (document.pointerLockElement !== canvas) this.keys.clear();
+      });
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(this.wrap);
@@ -745,6 +1049,7 @@
     }
 
     _pointerDown(event) {
+      if (this.cameraMode === 'first') return; // 第一人称由 click + mousemove 驱动
       this.canvas.setPointerCapture(event.pointerId);
       this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       this._userMovedCamera = true;
@@ -782,6 +1087,7 @@
     }
 
     _pointerMove(event) {
+      if (this.cameraMode === 'first') return;
       if (!this.pointers.has(event.pointerId)) return;
       this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 

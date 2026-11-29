@@ -34,7 +34,7 @@ from miaunoteblock.generation import (
     generate_schematic_from_commands,
     note_to_pitch,
 )
-from miaunoteblock.simulate import (
+from miaunoteblock.verifier import (
     Simulator,
     check_crossing,
     check_dust_endpoints,
@@ -43,6 +43,7 @@ from miaunoteblock.simulate import (
     compare,
     format_report,
     load_schem,
+    verify_commands,
     world_from_commands,
 )
 from miaunoteblock.volume import (
@@ -591,15 +592,15 @@ def test_master_lamp_and_command_side():
             relative, target = _resolve(position, text)
             chk.ok(relative, f"{side}: tp 必须用相对坐标 {text}")
             chk.ok(abs(target[1] - player_y) < 1e-6
-                   and abs(target[2] - 0.0) < 1e-6,
-                   f"{side}: tp 没有落在走廊 y/z：{target}")
+                   and abs(target[2] - 0.5) < 1e-6,
+                   f"{side}: tp 没有落在走廊中心 y/base_z+0.5：{target}")
         for position, text in summon_items:
             relative, target = _resolve(position, text)
             chk.ok(relative, f"{side}: summon 必须用相对坐标 {text}")
             chk.ok(abs(target[0] - 1.5) < 1e-6
                    and abs(target[1] - player_y) < 1e-6
-                   and abs(target[2] - 0.0) < 1e-6,
-                   f"{side}: summon 没有落在走廊：{target}")
+                   and abs(target[2] - 0.5) < 1e-6,
+                   f"{side}: summon 没有落在走廊中心：{target}")
     return chk.report("lamp")
 
 
@@ -659,15 +660,16 @@ def test_trim_seconds_and_support():
     chk.ok(meta["trimmed"] >= 1, "没有裁剪开头")
     chk.ok(meta["trim_aborted"] == 0, "裁剪被回退，说明桥没有搭起来")
     chk.ok(meta["bridge_ok"] >= 1, "没有生成唤醒桥")
-    # 被删掉的是「空音符方块 + 它下面的支撑」，桥只保留细线
+    # 被删掉的是「空音符方块 + 它下面的支撑」；直线桥现在也用空音符方块
+    # 续链（与主轨 ABAB 一致），所以块数与被裁剪的段相当，只要求不重复堆积。
     plain_world = world_from_commands(plain)
     trim_world = world_from_commands(trimmed)
     pad = "oak_planks"
     plain_pads = sum(1 for block in plain_world.values() if block["id"] == pad)
     trim_pads = sum(1 for block in trim_world.values() if block["id"] == pad)
     chk.ok(plain_pads > 100, f"对照组空音符方块太少：{plain_pads}")
-    chk.ok(trim_pads < plain_pads * 0.2,
-           f"空音符方块没有删除：{trim_pads} / {plain_pads}")
+    chk.ok(trim_pads <= plain_pads * 1.1,
+           f"空音符方块异常堆积：{trim_pads} / {plain_pads}")
     return chk.report("seconds")
 
 
@@ -1085,6 +1087,361 @@ def test_broken_chain_is_detected():
     return chk.report("broken-chain")
 
 
+# ── 测试 20：双盒公式（同音高 / 不同音高） ────────────────
+
+def test_dual_note_formula():
+    print("测试 20：双音符盒距离公式（同音高 V/2、不同音高 V/√2）")
+    chk = Checks()
+    import math as _math
+    chk.ok(abs(dual_distance(1.0, same_pitch=True) - 24.0) < 1e-9,
+           "同音高满音量不是 24 格")
+    chk.ok(abs(dual_distance(0.5, same_pitch=True) - 36.0) < 1e-9,
+           "同音高 50% 不是 36 格")
+    expected = SOUND_RANGE * (1.0 - 1.0 / _math.sqrt(2.0))
+    chk.ok(abs(dual_distance(1.0, same_pitch=False) - expected) < 1e-9,
+           f"不同音高满音量不是 {expected:.3f} 格")
+    expected_half = SOUND_RANGE * (1.0 - 0.5 / _math.sqrt(2.0))
+    chk.ok(abs(dual_distance(0.5, same_pitch=False) - expected_half) < 1e-9,
+           "不同音高 50% 距离公式错误")
+    return chk.report("dual-formula")
+
+
+# ── 测试 21：满音量可达性（不再误报） ──────────────────────
+
+def test_max_volume_reachable():
+    print("测试 21：满音量可达性（听者眼睛 1.62 / 音符盒方块中心）")
+    chk = Checks()
+    notes = [FakeNote(0, 0, key=45, instrument=0, velocity=100),
+             FakeNote(4, 0, key=52, instrument=0, velocity=100)]
+    layers = [{"vid": 0, "original_id": 0, "side": None, "notes": notes,
+               "inst": 0, "cat": "钢琴"}]
+    config = base_config()
+    commands, activations, meta = build_curve_commands(
+        layers, {0: 0}, (0, 64, 0), 4, config)
+    plan = meta["plan"]
+    chk.ok(plan["unreachable"] == 0,
+           f"单条满音量轨道被误报 {plan['unreachable']} 个不可达")
+    for key, nodes in plan["lanes"].items():
+        for node in nodes:
+            if node is None:
+                continue
+            chk.ok(abs(node["y"] + 0.5 - plan["eye_y"]) <= 24.9,
+                   f"{key} 轨道垂直差过大：{node['y']}")
+
+    simulation = _simulate(commands, meta, 4)
+    result = compare(plan, simulation, sound_range=plan["sound_range"])
+    stats = result["stats"]
+    chk.ok(stats["passed"], f"缺音/多音：{stats['missing_ticks']}")
+    chk.ok(stats["timbre_ok"], "音色复核不一致")
+    chk.ok(stats["pitch_ok"], "音高复核不一致")
+    chk.ok(stats["heard_max_error"] < 0.06,
+           f"满音量还原误差过大：{stats['heard_max_error']:.3f}")
+
+    # 左右对称：同一 tick、同一音高，左右两侧声源到听者的距离必须相同
+    heard = {}
+    for event in result["events"]:
+        if event["distance"] is None:
+            continue
+        heard.setdefault((event["song_tick"], event["pitch"]), []).append(
+            event["distance"])
+    for tick, distances in heard.items():
+        if len(distances) >= 2:
+            chk.ok(max(distances) - min(distances) < 1e-6,
+                   f"tick {tick}: 左右声源距离不对称 {distances}")
+    return chk.report("max-volume")
+
+
+# ── 测试 22：真实 NBS 样本（强音量变化） ──────────────────
+#
+# 样本不写死在代码里：设置环境变量后在目录中自动发现歌曲。
+#   MIAU_VERIFY_SAMPLES=样本目录
+#   MIAU_VERIFY_SONGS=歌曲1.nbs,歌曲2.nbs   （可选，默认取目录里前 2 个）
+#   MIAU_VERIFY_TICKS=120                   （可选，单曲验证长度）
+# 未设置 MIAU_VERIFY_SAMPLES 时相关测试自动跳过。
+
+def sample_dir() -> str:
+    return os.environ.get("MIAU_VERIFY_SAMPLES", "")
+
+
+def sample_cases(default_ticks: int = 120) -> list:
+    """返回 [(完整路径, tick 上限)]，来自环境变量而不是硬编码。"""
+    root = sample_dir()
+    if not root or not os.path.isdir(root):
+        return []
+    wanted = [name.strip() for name in
+              os.environ.get("MIAU_VERIFY_SONGS", "").split(",") if name.strip()]
+    if not wanted:
+        wanted = sorted(name for name in os.listdir(root)
+                        if name.lower().endswith(".nbs"))[:2]
+    limit = int(os.environ.get("MIAU_VERIFY_TICKS", default_ticks))
+    return [(os.path.join(root, name), limit) for name in wanted
+            if os.path.exists(os.path.join(root, name))]
+
+
+def test_real_nbs_samples():
+    print("测试 22：真实 NBS 样本（强音量变化 / 播放信息与音色复核）")
+    chk = Checks()
+    cases = sample_cases(120)
+    if not cases:
+        print("  跳过：未设置 MIAU_VERIFY_SAMPLES 或目录中没有 .nbs")
+        return True
+    from miaunoteblock import app as miau_app
+
+    for path, max_tick in cases:
+        name = os.path.basename(path)
+        if not os.path.exists(path):
+            print(f"  跳过：缺少 {name}")
+            continue
+        song = miau_app.nbs_read(path)
+        layers = miau_app.build_virtual_layers(song, [])
+        mapping = {layer["vid"]: index for index, layer in enumerate(layers)}
+        config = base_config(curve_dual_track=True, curve_trim_silent=True,
+                             curve_trim_seconds=1.0)
+        commands, activations, meta = build_curve_commands(
+            layers, mapping, (0, 64, 0), max_tick, config, song=song)
+        plan = meta["plan"]
+        chk.ok(plan["unreachable"] == 0,
+               f"{name}: 仍有 {plan['unreachable']} 个不可达音符")
+        chk.ok(meta["chain_gaps"] == 0,
+               f"{name}: 链路断点 {meta['chain_gap_items'][:2]}")
+        simulation = _simulate(commands, meta, max_tick)
+        stats = compare(plan, simulation,
+                        sound_range=plan["sound_range"])["stats"]
+        chk.ok(stats["passed"],
+               f"{name}: 缺音 {stats['missing_ticks'][:5]} / 多音 {stats['extra_ticks'][:5]}")
+        chk.ok(stats["timbre_ok"], f"{name}: 音色不符 {stats['timbre_mismatch_ticks']} tick")
+        chk.ok(stats["pitch_ok"], f"{name}: 音高不符 {stats['pitch_mismatch_ticks']} tick")
+        chk.ok(stats["stray_events"] == 0,
+               f"{name}: {stats['stray_events']} 个音符落在非计划位置")
+        chk.ok(stats["heard_max_error"] < 0.12,
+               f"{name}: 叠加音量最大误差 {stats['heard_max_error']:.3f}")
+    return chk.report("real-nbs")
+
+
+# ── 测试 23：音符盒上方遮挡 → 闷音不发声 ──────────────────
+
+def test_muted_note_block():
+    print("测试 23：音符盒上方遮挡必须判定为不发声（muted）")
+    chk = Checks()
+    muted = [
+        "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
+        "setblock 1 64 0 minecraft:note_block[note=0]",
+        "setblock 1 65 0 minecraft:stone",
+    ]
+    events = Simulator(world_from_commands(muted)).run(
+        [(-1, 64, 0)], max_ticks=10)["events"]
+    chk.ok(len(events) == 0, f"上方有方块时应闷音，实际 {len(events)} 个事件")
+    clear = [
+        "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
+        "setblock 1 64 0 minecraft:note_block[note=0]",
+    ]
+    events = Simulator(world_from_commands(clear)).run(
+        [(-1, 64, 0)], max_ticks=10)["events"]
+    chk.ok(len(events) == 1, f"无遮挡时应发声，实际 {len(events)} 个事件")
+    return chk.report("muted")
+
+
+# ── 测试 24：15 格限制下把音量跨度分摊给相邻音符 ──────────
+
+def test_volume_smoothing_projection():
+    print("测试 24：连续音符大跳变时把跨度分摊（而不是只砍一个音符）")
+    chk = Checks()
+    notes = [FakeNote(tick, 0, key=45, instrument=0,
+                      velocity=100 if tick % 2 == 0 else 0)
+             for tick in range(12)]
+    layers = [{"vid": 0, "original_id": 0, "side": None, "notes": notes,
+               "inst": 0, "cat": "钢琴"}]
+    commands, activations, meta = build_curve_commands(
+        layers, {0: 0}, (0, 64, 0), 11, base_config())
+    plan = meta["plan"]
+    chk.ok(plan["smoothed"] >= 2,
+           f"连续大跳变没有被识别为需要平滑：{plan['smoothed']}")
+    chk.ok(plan["volume_shifted"] >= 2,
+           f"没有把平滑后的音量写回曲谱：{plan['volume_shifted']}")
+    chk.ok(plan["volume_shift_max"] > 0.0, "平滑改动量为 0")
+
+    for key, nodes in plan["lanes"].items():
+        for index in range(1, len(nodes)):
+            delta = abs(nodes[index]["z"] - nodes[index - 1]["z"])
+            chk.ok(delta <= MAX_LATERAL_STEP,
+                   f"{key} tick {index}: 横向位移 {delta} 超过红石线上限")
+
+    # 每个音符写回的音量必须等于它实际位置能还原的左右叠加音量
+    for entry in plan["notes"]:
+        if entry.get("master"):
+            continue
+        expected = min(1.0, 2.0 * volume_from_distance(
+            entry["distance"], SOUND_RANGE))
+        chk.ok(abs(entry["volume_nbs"] - expected) < 1e-9,
+               f"tick {entry['tick']}: volume_nbs 没有按实际位置写回")
+
+    simulation = _simulate(commands, meta, 11)
+    stats = compare(plan, simulation, sound_range=plan["sound_range"])["stats"]
+    chk.ok(stats["passed"], f"缺音/多音：{stats['missing_ticks'][:6]}")
+    chk.ok(stats["timbre_ok"], "音色复核不一致")
+    chk.ok(stats["pitch_ok"], "音高复核不一致")
+    chk.ok(stats["stray_events"] == 0, f"串线误触发 {stats['stray_events']}")
+    return chk.report("smooth-project")
+
+
+# ── 测试 25：重点真实样本（雨爱 / 潮汐） ──────────────────
+
+def test_target_samples():
+    print("测试 25：重点样本（强音量变化 + 静音裁剪 + 双轨）")
+    chk = Checks()
+    cases = sample_cases(120)
+    if not cases:
+        print("  跳过：未设置 MIAU_VERIFY_SAMPLES 或目录中没有 .nbs")
+        return True
+    from miaunoteblock import app as miau_app
+    for path, max_tick in cases:
+        name = os.path.basename(path)
+        song = miau_app.nbs_read(path)
+        layers = miau_app.build_virtual_layers(song, [])
+        mapping = {layer["vid"]: index for index, layer in enumerate(layers)}
+        config = base_config(curve_master_layers=[0, 1],
+                             curve_trim_silent=True, curve_trim_seconds=1.0,
+                             curve_dual_track=True)
+        commands, activations, meta = build_curve_commands(
+            layers, mapping, (0, 64, 0), max_tick, config, song=song)
+        plan = meta["plan"]
+        chk.ok(meta["covered_notes"] == 0,
+               f"{name}: 有 {meta['covered_notes']} 个音符盒被遮挡（会闷音）")
+        chk.ok(meta["chain_gaps"] == 0,
+               f"{name}: 链路断点 {meta['chain_gap_items'][:2]}")
+        chk.ok(meta["floating_parts"] == 0,
+               f"{name}: 悬空红石元件 {meta['floating_parts']}")
+        chk.ok(meta["unpowered_dust"] == 0,
+               f"{name}: 无电源红石粉 {meta['unpowered_dust_items'][:2]}")
+        world = world_from_commands(commands)
+        simulator = Simulator(world)
+        chk.ok(len(simulator.muted) == 0,
+               f"{name}: 模拟器发现 {len(simulator.muted)} 个被闷住的音符盒")
+        simulation = simulator.run(
+            list(activations.values()), max_ticks=2 * (max_tick + 2) + 8,
+            initial_player=(meta["player"]["x0"] + 0.5,
+                            meta["player"]["y"], meta["player"]["z"]))
+        stats = compare(plan, simulation,
+                        sound_range=plan["sound_range"])["stats"]
+        chk.ok(stats["passed"],
+               f"{name}: 缺音 {stats['missing_ticks'][:5]} / 多音 {stats['extra_ticks'][:5]}")
+        chk.ok(stats["timbre_ok"], f"{name}: 音色不符 {stats['timbre_mismatch_ticks']} tick")
+        chk.ok(stats["pitch_ok"], f"{name}: 音高不符 {stats['pitch_mismatch_ticks']} tick")
+        chk.ok(stats["stray_events"] == 0,
+               f"{name}: {stats['stray_events']} 个音符落在非计划位置")
+        chk.ok(stats["heard_max_error"] < 0.12,
+               f"{name}: 叠加音量最大误差 {stats['heard_max_error']:.3f}")
+    return chk.report("target-samples")
+
+
+# ── 测试 26：副音轨中间的静音段不能被整段删掉 ──────────────
+
+def test_dual_track_trim_keeps_lane():
+    print("测试 26：副音轨 + 中间静音裁剪后，整条线路必须完整存在")
+    chk = Checks()
+    # 低音量段（外扩到副轨）→ 长静音 → 高音量段
+    notes = ([FakeNote(tick, 0, key=45 + tick, instrument=0, velocity=20)
+              for tick in range(0, 5)]
+             + [FakeNote(tick, 0, key=50 + tick - 40, instrument=0, velocity=100)
+                for tick in range(40, 45)])
+    virtual_layers = [{"vid": 0, "original_id": 0, "side": None, "notes": notes,
+                       "inst": 0, "cat": "钢琴"}]
+    config = base_config(curve_dual_track=True, curve_trim_silent=True,
+                         curve_trim_seconds=0.5)
+    commands, activations, meta = build_curve_commands(
+        virtual_layers, {0: 0}, (0, 64, 0), 44, config)
+    plan = meta["plan"]
+    world = world_from_commands(commands)
+
+    aux_keys = [key for key in plan["lanes"] if len(key) > 3 and key[3] == 1]
+    chk.ok(bool(aux_keys), f"没有生成副音轨：{list(plan['lanes'])}")
+    chk.ok(meta["trimmed"] > 0, "中间静音段没有被裁剪，用例前提不成立")
+
+    # 不管是不是副音轨，凡是「有音符的 tick」都必须落到世界；相邻 tick 的
+    # 横向红石线只要两端中继器都生成了就必须齐全。这正是「无遮挡处整段
+    # 横向粉 + 桥一起消失」要抓的场景。
+    for key, nodes in plan["lanes"].items():
+        for tick, node in enumerate(nodes):
+            if node is None:
+                continue
+            relay = world.get((node["x"], node["y"], node["z"]))
+            if node["entries"]:
+                chk.ok(relay is not None and relay["id"] == "repeater",
+                       f"{key} tick {tick}: 有音符却缺中继器（整段被删）")
+                pad = world.get((node["x"] + 1, node["y"], node["z"]))
+                chk.ok(pad is not None and pad["id"] == "note_block",
+                       f"{key} tick {tick}: 音符盒缺失")
+        for tick in range(1, len(nodes)):
+            prev, cur = nodes[tick - 1], nodes[tick]
+            if prev is None or cur is None or prev["z"] == cur["z"]:
+                continue
+            prev_relay = world.get((prev["x"], prev["y"], prev["z"]))
+            cur_relay = world.get((cur["x"], cur["y"], cur["z"]))
+            if not prev_relay or not cur_relay:
+                continue
+            step = 1 if cur["z"] > prev["z"] else -1
+            for wire_z in range(prev["z"] + step, cur["z"] + step, step):
+                block = world.get((cur["x"] - 1, cur["y"], wire_z))
+                chk.ok(block is not None and block["id"] == "redstone_wire",
+                       f"{key} tick {tick}: 横向红石线缺失 z={wire_z}")
+                chk.ok((cur["x"] - 1, cur["y"] - 1, wire_z) in world,
+                       f"{key} tick {tick}: 横向红石线悬空 z={wire_z}")
+
+    for key, tick in meta.get("bridged_starts") or []:
+        node = plan["lanes"][tuple(key)][tick]
+        relay = world.get((node["x"], node["y"], node["z"]))
+        chk.ok(relay is not None and relay["id"] == "repeater",
+               f"{key} tick {tick}: 桥接起点中继器不存在")
+
+    simulation = _simulate(commands, meta, 44)
+    stats = compare(plan, simulation, sound_range=plan["sound_range"])["stats"]
+    chk.ok(stats["passed"], f"缺音：{stats['missing_ticks'][:8]}")
+    chk.ok(stats["stray_events"] == 0, f"串线误触发：{stats['stray_events']}")
+    return chk.report("dual-trim")
+
+
+# ── 测试 27：验证器必须检出「横向红石线整段缺失」 ──────────
+
+def test_verifier_detects_missing_dust():
+    print("测试 27：验证器检出被删掉的横向红石线（整段消失）")
+    chk = Checks()
+    virtual_layers, layer_to_group = make_curve_layers()
+    config = base_config(curve_master_layers=[0])
+    commands, activations, meta = build_curve_commands(
+        virtual_layers, layer_to_group, (0, 64, 0), 8, config)
+    plan = meta["plan"]
+    world = world_from_commands(commands)
+
+    # 找一格横向红石线：它右边（同一列）是中继器
+    victim = None
+    for position, block in world.items():
+        if block["id"] != "redstone_wire":
+            continue
+        x, y, z = position
+        right = world.get((x + 1, y, z))
+        if right and right["id"] == "repeater":
+            victim = position
+            break
+    chk.ok(victim is not None, "结构里找不到可测试的横向红石线")
+    if victim is None:
+        return chk.report("verify-missing-dust")
+
+    prefix = f"setblock {victim[0]} {victim[1]} {victim[2]} "
+    tampered = [cmd for cmd in commands if not cmd.startswith(prefix)]
+    chk.ok(len(tampered) == len(commands) - 1,
+           "篡改命令时没有精确删除那一格")
+
+    result = verify_commands(tampered, activations=activations, plan=plan,
+                             meta=meta, max_tick=8, simulate=False)
+    titles = [item["title"] for item in result["issues"]]
+    chk.ok(result["placement"]["dust"] > 0,
+           f"放置复核没发现缺粉：{result['placement']}")
+    chk.ok(any("红石线" in title for title in titles),
+           f"问题清单里没有横向红石线缺失：{titles}")
+    chk.ok(not result["ok"], "缺粉后仍然判为通过")
+    return chk.report("verify-missing-dust")
+
+
 def main():
     results = [
         test_volume_model(),
@@ -1106,6 +1463,14 @@ def main():
         test_curve_particles(),
         test_stress_no_broken_chains(),
         test_broken_chain_is_detected(),
+        test_dual_note_formula(),
+        test_max_volume_reachable(),
+        test_real_nbs_samples(),
+        test_muted_note_block(),
+        test_volume_smoothing_projection(),
+        test_target_samples(),
+        test_dual_track_trim_keeps_lane(),
+        test_verifier_detects_missing_dust(),
     ]
     print()
     if all(results):

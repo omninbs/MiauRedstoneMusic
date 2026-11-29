@@ -30,8 +30,10 @@ from .generation import chain_valid_ticks, event_offsets
 DEFAULT_THRESHOLD = 4
 # 单句字数上限：达到这个字数也断句（0 = 不限）。与长音断句叠加生效。
 DEFAULT_MAX_CHARS = 18
-# 歌词相对音乐**提前**显示多少歌曲 tick（内部换算成游戏 tick，0 = 不提前）
-DEFAULT_START_LEAD = 4
+# 歌词相对音乐**提前**显示多少歌曲 tick（内部换算成游戏 tick）。
+# 逐字模式实测：字与音符本就同步，提前量会让每个字抢在音符之前蹦出
+# （默认 4 tick = 提前 0.4 秒，正好一个字间隔），破坏卡点感，故默认 0。
+DEFAULT_START_LEAD = 0
 DEFAULT_ENTER = 0          # 每个字的入场动画时长（tick），逐字模式下建议 0~2
 DEFAULT_EXIT = 3           # 每个字的退场动画时长（tick）
 DEFAULT_SCALE = 10.0
@@ -519,8 +521,12 @@ def build_lyrics_chain(
     base_side = start_z if side_axis == "z" else start_x
 
     y_off, side_off = _display_anchor(config, group_offset_dict)
-    display_y = start_y + y_off + _int_option(config, "lyrics_y_offset", DEFAULT_Y_OFFSET)
-    display_side = base_side + side_off + int(config.get("lyrics_side_offset") or 0)
+    lyric_y_offset = _int_option(config, "lyrics_y_offset", DEFAULT_Y_OFFSET)
+    lyric_side_offset = int(config.get("lyrics_side_offset") or 0)
+    display_y = start_y + y_off + lyric_y_offset
+    display_side = base_side + side_off + lyric_side_offset
+    base_display_y = display_y - lyric_y_offset
+    base_display_side = display_side - lyric_side_offset
 
     lead = _int_option(config, "lyrics_lead_distance", DEFAULT_LEAD_DISTANCE)
     jitter = (_float_option(config, "lyrics_jitter_x", 0.0),
@@ -530,27 +536,36 @@ def build_lyrics_chain(
         rng = random.Random()
 
     follow = config.get("lyrics_follow", True)
-    fixed_tick = origin_tick + (end_tick - origin_tick) // 2
 
     # 主音乐链的真实布局（受中继器模式影响），文字位置必须按它来定位
     layout = event_offsets(chain_valid_ticks(virtual_layers, max_tick),
                            config.get("uniform_repeater_mode", False))
     layout_ticks = [tick for tick, _ in layout]
 
+    def base_display_pos(tick: int) -> Tuple[float, float, float]:
+        """文字中心的世界坐标（不含随机抖动），用于编辑器里的范围可视化。
+
+        跟随模式：文字沿链条前进，位置 = 当前激活位置 + 保持距离。
+        固定模式：所有歌词固定在**结构开头**（链轴 0）再往前保持距离，
+        这样文字在起点前方、正面朝向起点一侧的玩家，站在起点就能读到。
+        """
+        if follow:
+            axis = (chain_axis_start
+                    + _axis_offset_at(layout, layout_ticks, tick) * step
+                    + lead * step)
+        else:
+            axis = chain_axis_start + lead * step
+        if side_axis == "z":
+            return (axis, display_y, display_side)
+        return (display_side, display_y, axis)
+
     def display_pos(tick: int) -> Tuple[float, float, float]:
         """文字中心的世界坐标 = 当前激活位置 + 保持距离 + 随机偏移。
 
         激活位置按真实链条布局查表（合并/均匀中继器模式都适用），
-        跟随模式随音乐沿链条前进，固定模式停在结构中点。
+        跟随模式随音乐沿链条前进，固定模式停在结构开头。
         """
-        anchor_tick = tick if follow else fixed_tick
-        axis = (chain_axis_start
-                + _axis_offset_at(layout, layout_ticks, anchor_tick) * step
-                + lead * step)
-        if side_axis == "z":
-            x, y, z = axis, display_y, display_side
-        else:
-            x, y, z = display_side, display_y, axis
+        x, y, z = base_display_pos(tick)
         return (x + _random_offset(jitter[0], rng),
                 y + _random_offset(jitter[1], rng),
                 z + _random_offset(jitter[2], rng))
@@ -562,7 +577,7 @@ def build_lyrics_chain(
 
     threshold = _int_option(config, "lyrics_char_threshold", DEFAULT_THRESHOLD, 0)
     max_chars = _int_option(config, "lyrics_max_chars", DEFAULT_MAX_CHARS, 0)
-    # 歌词比音乐慢一点，默认提前 4 个歌曲 tick（= 8 游戏 tick）显示
+    # 逐字卡点模式：字与音符同 tick 出现最准；提前量会让每个字抢拍（默认 0）
     advance = GAME_TICKS_PER_MUSIC_TICK * _int_option(
         config, "lyrics_start_lead_ticks", DEFAULT_START_LEAD, 0)
     segments = build_char_segments(entries, config)
@@ -571,6 +586,24 @@ def build_lyrics_chain(
         return None
     for segment in segments:
         segment["pos"] = display_pos(segment["tick"])
+
+    _, first_y, first_z = base_display_pos(segments[0]["tick"])
+    editor_geometry = {
+        # 编辑器范围框固定在结构开头（X=0），只用来调高度 / 侧向 / 随机范围
+        "x": 0.0,
+        "y": first_y,
+        "z": first_z,
+        "xStart": 0.0,
+        "xEnd": 0.0,
+        "baseY": base_display_y,
+        "baseSide": base_display_side,
+        "jitter": [float(jitter[0]), float(jitter[1]), float(jitter[2])],
+        "follow": bool(follow),
+        "firstTick": segments[0]["tick"],
+        "lastTick": segments[-1]["tick"],
+        "sentenceCount": len(segments),
+        "sideAxis": side_axis,
+    }
 
     options = _global_options(config, direction)
     overhead = len(f"/mpe text chain {CHAIN_ANCHOR} ") + len(options) + 48  # 留出 id= 的余量
@@ -651,7 +684,7 @@ def build_lyrics_chain(
                    f"断句阈值 {threshold} tick"
                    f"{'（含标点断句）' if config.get('lyrics_break_on_punctuation') else ''}"
                    f"{char_limit}；提前 {advance} 游戏 tick 显示；"
-                   f"位置：{'跟随前进' if follow else '固定在结构中点'}；"
+                   f"位置：{'跟随前进' if follow else '固定在结构开头'}；"
                    f"时间原点 tick {origin_tick}"))
     return {
         "commands": commands,
@@ -661,6 +694,7 @@ def build_lyrics_chain(
         "segments": segments,
         "batches": batch_count,
         "end_tick": end_tick,
+        "editor": editor_geometry,
     }
 
 
@@ -675,6 +709,8 @@ def _lyrics_status(config: dict) -> str:
     entries = imported_entries(config)
     if not entries:
         return Ansi.dim("未导入歌词（导入即启用歌词字幕）")
+    if not config.get("lyrics_enabled", True):
+        return (f"{len(entries)} 条歌词 · " + Ansi.dim("歌词功能已关闭（生成时会跳过）"))
     threshold = _int_option(config, "lyrics_char_threshold", DEFAULT_THRESHOLD, 0)
     punctuation = bool(config.get("lyrics_break_on_punctuation"))
     if validate_entries(entries):
@@ -722,6 +758,7 @@ def import_lyrics_json(config: dict) -> None:
         {"tick": tick, "text": text, "duration": duration}
         for tick, text, duration in entries
     ]
+    config["lyrics_enabled"] = True
     print(Ansi.success(f"已导入 {len(entries)} 条歌词（首条 tick {entries[0][0]}，"
                        f"末条 tick {entries[-1][0]}）"))
     threshold = _int_option(config, "lyrics_char_threshold", DEFAULT_THRESHOLD, 0)
@@ -809,7 +846,7 @@ def edit_lyrics_display_settings(config: dict) -> None:
         print(f"  保持距离 {config.get('lyrics_lead_distance')} · 高度 {config.get('lyrics_y_offset')} · "
               f"侧向偏移 {config.get('lyrics_side_offset') if config.get('lyrics_side_offset') is not None else '无'} · "
               f"随机 {_jitter_text(config)}")
-        print(f"  {'跟随前进' if config.get('lyrics_follow', True) else '固定在结构中点'} · "
+        print(f"  {'跟随前进' if config.get('lyrics_follow', True) else '固定在结构开头'} · "
               f"链层 -{config.get('lyrics_chain_y_offset')}")
         if style != "flat" and master is not None:
             print(Ansi.dim(f"  文字锚定在核心组（组{master + 1}）上方"))
@@ -834,7 +871,8 @@ def edit_lyrics_display_settings(config: dict) -> None:
             config["lyrics_exit"] = _ask(
                 "出场时长 exit", config.get("lyrics_exit"), int, 0)
             print(Ansi.dim("  提前量：歌词比音乐**早**多少显示（单位歌曲 tick，1 tick = 2 游戏 tick）；"
-                           "0 = 同时。"))
+                           "0 = 与音符同 tick 出现（最卡点）。>0 时每个字会抢在音符之前蹦出，"
+                           "破坏节奏感，建议保持 0。"))
             config["lyrics_start_lead_ticks"] = _ask(
                 "相对音乐提前（歌曲 tick）",
                 config.get("lyrics_start_lead_ticks"), int, 0)
@@ -899,9 +937,10 @@ def edit_lyrics_menu(config: dict) -> None:
     while True:
         print(Ansi.title("\n=== 歌词字幕（/mpe text chain 逐字）==="))
         print(f"  {_lyrics_status(config)}")
-        print("  [1] 导入歌词 JSON")
+        print(f"  [1] 导入歌词 JSON")
         print("  [2] 清空歌词")
         print("  [3] 显示参数")
+        print(f"  [4] {'关闭' if config.get('lyrics_enabled', True) else '开启'}歌词功能")
         print("  [0] 返回")
         choice = input(Ansi.prompt("选择: ")).strip()
         if choice == "1":
@@ -910,6 +949,13 @@ def edit_lyrics_menu(config: dict) -> None:
             clear_lyrics(config)
         elif choice == "3":
             edit_lyrics_display_settings(config)
+        elif choice == "4":
+            if not imported_entries(config):
+                print(Ansi.error("还没有导入歌词"))
+            else:
+                enabled = not config.get("lyrics_enabled", True)
+                config["lyrics_enabled"] = enabled
+                print(Ansi.success(f"歌词功能已{'开启' if enabled else '关闭'}"))
         elif choice in ("", "0", "q"):
             return
         else:
