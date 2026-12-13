@@ -13,6 +13,17 @@ deploy-web/
 venv/
 env/
 
+# Local runtime, test and debug output
+/cache/
+/out/
+/simulators/paper_verify/server/
+/simulators/paper_verify/.tools/
+*.log
+*.class
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Generated structures
 *.schem
 

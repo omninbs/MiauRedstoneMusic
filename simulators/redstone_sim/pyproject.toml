@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redstone-sim"
+version = "1.0.0"
+description = "独立的 Minecraft Java 红石结构模拟器与静态审计（逐游戏 tick 回放）"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+dependencies = []
+
+[project.optional-dependencies]
+schem = ["nbtlib>=2.0"]
+
+[project.scripts]
+redstone-sim = "redstone_sim.cli:main"
+
+[tool.setuptools]
+# 包目录就是子项目根目录：既能被主项目以源码方式直接 import，
+# 也能单独 `pip install .`。
+packages = ["redstone_sim"]
+package-dir = {redstone_sim = "."}
+include-package-data = false

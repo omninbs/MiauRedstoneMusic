@@ -1,129 +1,33 @@
 """静态结构审计：电源、端点、悬空、跨轨串线、断链。
 
 全部只读：输入 ``{坐标: 方块}``，返回可读的问题清单。
+世界分类、红石粉端点与连通分量分别由 :mod:`.world` / :mod:`.dust` 提供。
 """
 
-from collections import deque
 from typing import Dict, List, Optional
 
 from .common import (DUST_POWER_DIRS, FACING_VECTORS, FLOATING_IDS,
-                     HORIZONTAL, NEIGHBORS, REVERSE_INSTRUMENT, Coord,
-                     _is_redstone_component)
+                     HORIZONTAL, NEIGHBORS, Coord, add,
+                     is_redstone_component)
+from .dust import (dust_components, dust_power_faces,
+                   position_supports_dust, supports_dust)
+from .world import classify_world  # noqa: F401  兼容旧调用方
+
+__all__ = [
+    "classify_world",
+    "dust_components",
+    "dust_power_faces",
+    "check_crossing",
+    "check_dust_endpoints",
+    "check_power_paths",
+    "check_structure",
+    "repeater_outputs",
+]
 
 
-def dust_power_faces(world: Dict[Coord, dict]) -> Dict[Coord, set]:
-    """每条红石粉可用于「弱充能方块」的端点方向。
-
-    红石粉会自动连接相邻红石粉/红石元件，并把端点用在这些连接上。
-    只有剩下的端点（最多 2 个）才能正对普通方块并弱充能它。
-    因此：
-    * 一字形（左右/前后都是粉）→ 没有可用端点，侧面的音符盒收不到电；
-    * 拐角/L 形 → 两个端点都被连接占用；
-    * 只有末端/单点粉才可能把端点指向一个方块。
-    """
-    faces: Dict[Coord, set] = {}
-    for cell, block in world.items():
-        if block["id"] != "redstone_wire":
-            continue
-        dust_n = 0
-        comp_n = 0
-        solids: List[Tuple[int, int, int]] = []
-        for delta in HORIZONTAL:
-            neighbor = (cell[0] + delta[0], cell[1] + delta[1], cell[2] + delta[2])
-            other = world.get(neighbor)
-            if other is None:
-                continue
-            block_id = other["id"]
-            if block_id == "redstone_wire":
-                dust_n += 1
-            elif _is_redstone_component(block_id):
-                comp_n += 1
-            elif block_id not in ("air", "cave_air", "void_air", "water", "lava"):
-                solids.append(delta)
-        free = max(0, 2 - dust_n - comp_n)
-        faces[cell] = set(solids[:free]) if free else set()
-    return faces
-
-
-
-def classify_world(world: Dict[Coord, dict]) -> dict:
-    """一次遍历把世界按方块类型分类，供审计与模拟器共用。
-
-    旧实现里 check_crossing / check_power_paths / check_dust_endpoints /
-    悬空 / 遮挡检查、以及 Simulator 各自把百万方块扫一遍。这里合并成一次，
-    并把音符盒的音高/音色、中继器的朝向与延迟、命令方块文本一并提取。
-    """
-    from .blocks import _command_text
-
-    dust: set = set()
-    notes: Dict[Coord, dict] = {}
-    repeaters: Dict[Coord, dict] = {}
-    redstone_blocks: set = set()
-    solids: set = set()
-    commands: Dict[Coord, str] = {}
-    for position, block in world.items():
-        block_id = block["id"]
-        if block_id == "redstone_wire":
-            dust.add(position)
-        elif block_id == "note_block":
-            below = world.get((position[0], position[1] - 1, position[2]))
-            instrument = 0
-            if below is not None:
-                instrument = REVERSE_INSTRUMENT.get("minecraft:" + below["id"], 0)
-            notes[position] = {
-                "pitch": int(block["props"].get("note", 0) or 0),
-                "instrument": instrument,
-            }
-            solids.add(position)
-        elif block_id == "repeater":
-            repeaters[position] = block
-        elif block_id == "redstone_block":
-            redstone_blocks.add(position)
-        elif block_id in ("command_block", "chain_command_block",
-                          "repeating_command_block"):
-            solids.add(position)
-            text = _command_text(block.get("nbt"))
-            if text:
-                commands[position] = text
-        elif block_id not in ("air", "water", "lava"):
-            solids.add(position)
-    floating = [position for position in dust
-                if (position[0], position[1] - 1, position[2]) not in world]
-    floating.extend(position for position in repeaters
-                    if (position[0], position[1] - 1, position[2]) not in world)
-    muted = [position for position in notes
-             if (position[0], position[1] + 1, position[2]) in world]
-    return {
-        "dust": dust,
-        "notes": notes,
-        "repeaters": repeaters,
-        "redstone_blocks": redstone_blocks,
-        "solids": solids,
-        "commands": commands,
-        "floating": floating,
-        "muted": muted,
-    }
-
-
-def dust_components(dust: set) -> List[List[Coord]]:
-    """把红石粉按水平连通切成若干段（电源 / 串线检查共用一次结果）。"""
-    comps: List[List[Coord]] = []
-    seen: set = set()
-    for start in dust:
-        if start in seen:
-            continue
-        bucket: List[Coord] = []
-        queue = deque([start])
-        seen.add(start)
-        while queue:
-            cell = queue.popleft()
-            bucket.append(cell)
-            for neighbor in _four_neighbors(cell):
-                if neighbor in dust and neighbor not in seen:
-                    seen.add(neighbor)
-                    queue.append(neighbor)
-        comps.append(bucket)
-    return comps
+def _four_neighbors(position: Coord):
+    x, y, z = position
+    return ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1))
 
 
 def check_dust_endpoints(world: Dict[Coord, dict],
@@ -137,7 +41,7 @@ def check_dust_endpoints(world: Dict[Coord, dict],
     ``outputs`` / ``faces`` 可由调用方预先算好复用，避免重复遍历。
     """
     if outputs is None:
-        outputs = _repeater_outputs(world)
+        outputs = repeater_outputs(world)
     if faces is None:
         faces = dust_power_faces(world)
     issues: List[dict] = []
@@ -150,8 +54,7 @@ def check_dust_endpoints(world: Dict[Coord, dict],
             continue
         direct = False
         for delta in NEIGHBORS:
-            neighbor = (position[0] + delta[0], position[1] + delta[1],
-                        position[2] + delta[2])
+            neighbor = add(position, delta)
             other = world.get(neighbor)
             if other is None:
                 continue
@@ -163,8 +66,7 @@ def check_dust_endpoints(world: Dict[Coord, dict],
         dust_contact = False
         endpoint_contact = False
         for delta in HORIZONTAL:
-            neighbor = (position[0] + delta[0], position[1] + delta[1],
-                        position[2] + delta[2])
+            neighbor = add(position, delta)
             other = world.get(neighbor)
             if other is None or other["id"] != "redstone_wire":
                 continue
@@ -182,9 +84,8 @@ def check_dust_endpoints(world: Dict[Coord, dict],
     return {"count": len(issues), "items": issues[:20]}
 
 
-
-def _repeater_outputs(world: Dict[Coord, dict],
-                      repeaters: Optional[Dict[Coord, dict]] = None) -> set:
+def repeater_outputs(world: Dict[Coord, dict],
+                     repeaters: Optional[Dict[Coord, dict]] = None) -> set:
     """所有中继器的「强充能输出格」。"""
     outputs = set()
     items = repeaters.items() if repeaters is not None else (
@@ -198,6 +99,9 @@ def _repeater_outputs(world: Dict[Coord, dict],
     return outputs
 
 
+# 历史内部名称，保持兼容
+_repeater_outputs = repeater_outputs
+
 
 def check_power_paths(world: Dict[Coord, dict],
                       outputs: Optional[set] = None,
@@ -206,6 +110,7 @@ def check_power_paths(world: Dict[Coord, dict],
     """静态检查每条红石粉是否真的有合法电源。
 
     合法电源只有两种：
+
     * 红石粉本身就在中继器的输出格里（中继器直接向粉输出）；
     * 粉的水平相邻或正下方是「被中继器强充能的方块」，或红石块。
 
@@ -213,7 +118,7 @@ def check_power_paths(world: Dict[Coord, dict],
     完全找不到上述电源，就是必然不亮的错误结构。
     """
     if outputs is None:
-        outputs = _repeater_outputs(world)
+        outputs = repeater_outputs(world)
     if dust is None:
         dust = {pos for pos, block in world.items() if block["id"] == "redstone_wire"}
     if comps is None:
@@ -226,7 +131,7 @@ def check_power_paths(world: Dict[Coord, dict],
                 has_power = True
                 break
             for delta in DUST_POWER_DIRS:
-                neighbor = (cell[0] + delta[0], cell[1] + delta[1], cell[2] + delta[2])
+                neighbor = add(cell, delta)
                 block = world.get(neighbor)
                 if block is not None and block["id"] == "redstone_block":
                     has_power = True
@@ -244,13 +149,6 @@ def check_power_paths(world: Dict[Coord, dict],
         "dust": len(dust),
         "components": len(unpowered),
     }
-
-
-
-def _four_neighbors(position: Coord):
-    x, y, z = position
-    return ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1))
-
 
 
 def check_crossing(world: Dict[Coord, dict],
@@ -284,7 +182,7 @@ def check_crossing(world: Dict[Coord, dict],
 
     found: List[dict] = []
 
-    def add(kind: str, position: Coord, detail: str) -> None:
+    def add_issue(kind: str, position: Coord, detail: str) -> None:
         found.append({"kind": kind, "pos": position, "detail": detail})
 
     # ── 红石粉连通分量（可复用调用方预先算好的结果）─────────
@@ -294,16 +192,16 @@ def check_crossing(world: Dict[Coord, dict],
         xs = {cell[0] for cell in bucket}
         ys = {cell[1] for cell in bucket}
         if len(xs) > 1 or len(ys) > 1:
-            add("dust-component", min(bucket),
-                f"红石粉分量跨了 {len(xs)} 个 X / {len(ys)} 个 Y（疑似连到另一条轨道）")
+            add_issue("dust-component", min(bucket),
+                      f"红石粉分量跨了 {len(xs)} 个 X / {len(ys)} 个 Y（疑似连到另一条轨道）")
         attached = set()
         for cell in bucket:
             for neighbor in _four_neighbors(cell):
                 if neighbor in repeaters:
                     attached.add(neighbor)
         if len(attached) > 2:
-            add("dust-branch", min(bucket),
-                f"红石粉分量连接了 {len(attached)} 个中继器（可能旁路/串线）")
+            add_issue("dust-branch", min(bucket),
+                      f"红石粉分量连接了 {len(attached)} 个中继器（可能旁路/串线）")
         for cell in bucket:
             for neighbor in _four_neighbors(cell):
                 if neighbor in notes:
@@ -312,19 +210,18 @@ def check_crossing(world: Dict[Coord, dict],
                     # 跨轨道的红石粉一定在别的 Y 层（或别的 X 列）。
                     same_layer = cell[0] == neighbor[0] and cell[1] == neighbor[1]
                     if not same_layer:
-                        add("dust-note", cell, f"红石粉贴住音符盒 {neighbor}")
+                        add_issue("dust-note", cell, f"红石粉贴住音符盒 {neighbor}")
                 block = repeaters.get(neighbor)
                 if block is not None:
                     facing = block["props"].get("facing", "north")
                     vector = FACING_VECTORS.get(facing, (0, 0, 1))
-                    back = (neighbor[0] + vector[0], neighbor[1] + vector[1],
-                            neighbor[2] + vector[2])
+                    back = add(neighbor, vector)
                     front = (neighbor[0] - vector[0], neighbor[1] - vector[1],
                              neighbor[2] - vector[2])
                     # 输入端 / 输出端接红石粉都是正常接线；只有接在侧面才是误接线
                     if cell != back and cell != front:
-                        add("dust-repeater", cell,
-                            f"红石粉接在中继器 {neighbor} 的侧面")
+                        add_issue("dust-repeater", cell,
+                                  f"红石粉接在中继器 {neighbor} 的侧面")
 
     # ── 音符盒之间 ────────────────────────────────────────
     pairs: set = set()
@@ -341,8 +238,8 @@ def check_crossing(world: Dict[Coord, dict],
             dz = abs(position[2] - neighbor[2])
             if dx == 0 and dy == 0 and dz == 1:
                 continue          # 同一 tick 的并排音符盒（强充能传播路径）
-            add("note-note", position,
-                f"音符盒 {position} 与 {neighbor} 跨轨道相邻，会互相触发")
+            add_issue("note-note", position,
+                      f"音符盒 {position} 与 {neighbor} 跨轨道相邻，会互相触发")
 
     return {
         "count": len(found),
@@ -351,20 +248,28 @@ def check_crossing(world: Dict[Coord, dict],
     }
 
 
-
 def check_structure(world: Dict[Coord, dict]) -> List[str]:
-    """检查进游戏会出问题的方块（目前主要查悬空红石线）。
-
-    红石线必须放在实体方块上，否则粘贴后会直接掉成物品；
-    中继器/音符盒/命令方块允许悬空，但生成器仍会给它们垫底。
-    """
+    """检查进游戏会出问题的方块：支撑、悬空与火把附着。"""
     issues: List[str] = []
     for position, block in world.items():
-        if block["id"] not in FLOATING_IDS:
-            continue
-        below = world.get((position[0], position[1] - 1, position[2]))
-        if below is None or below["id"] in ("air", "cave_air", "void_air"):
-            issues.append(f"悬空红石线 @ {position}")
+        block_id = block["id"]
+        if block_id == "redstone_wire":
+            if not position_supports_dust(world, position):
+                issues.append(f"红石线缺少合法支撑 @ {position}")
+        elif block_id in ("repeater", "comparator"):
+            below = world.get((position[0], position[1] - 1, position[2]))
+            if below is None or not supports_dust(below):
+                issues.append(f"{block_id} 缺少合法支撑 @ {position}")
+        elif block_id in ("redstone_torch", "redstone_wall_torch"):
+            facing = block["props"].get("facing")
+            if block_id == "redstone_wall_torch" and facing:
+                vector = FACING_VECTORS.get(facing, (0, 0, 1))
+                attach = (position[0] - vector[0],
+                          position[1] - vector[1],
+                          position[2] - vector[2])
+            else:
+                attach = (position[0], position[1] - 1, position[2])
+            other = world.get(attach)
+            if other is None or other["id"] in ("air", "cave_air", "void_air"):
+                issues.append(f"红石火把附着方块不存在 @ {position}")
     return issues
-
-

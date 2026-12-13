@@ -1,11 +1,15 @@
-"""计划（plan）与模拟结果（simulation）的逐 tick 比对与文本报告。"""
+"""计划（plan）与模拟结果（simulation）的逐 tick 比对。
+
+这是模拟器对外的「验收」层：把游戏 tick 换算成歌曲 tick，逐 tick 对比
+音色/音高/位置，并按听者轨迹计算每个音符的实际音量。
+"""
 
 import bisect
 from collections import defaultdict
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from ..volume import LISTENER_EYE, distance_3d, volume_from_distance
 from .common import Coord
+from .volume import LISTENER_EYE, distance_3d, volume_from_distance
 
 
 def _note_key(note) -> int:
@@ -13,11 +17,9 @@ def _note_key(note) -> int:
 
 
 def _note_pitch(note) -> int:
-    """与 generation.note_to_pitch 等价，但避免导入生成器（连带 mcschematic）。
-
-    验证器应当独立于生成器，这一点也让命令行启动更快。
-    """
+    """与 generation.note_to_pitch 等价，但避免导入生成器（连带 mcschematic）。"""
     return (_note_key(note) - 33) % 25
+
 
 def _center(position: Coord) -> Tuple[float, float, float]:
     """音符盒的发声位置 = 方块中心（三个轴都取 +0.5）。
@@ -27,7 +29,6 @@ def _center(position: Coord) -> Tuple[float, float, float]:
     横向距离严格对称。
     """
     return (position[0] + 0.5, position[1] + 0.5, position[2] + 0.5)
-
 
 
 def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
@@ -68,7 +69,8 @@ def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
         if listener is not None:
             # 听者在耳朵高度，而不是脚底
             distance = distance_3d(center[0], center[1], center[2],
-                                   listener[0], listener[1] + LISTENER_EYE, listener[2])
+                                   listener[0], listener[1] + LISTENER_EYE,
+                                   listener[2])
             volume = volume_from_distance(distance, sound_range)
             side = 1 if center[2] > listener[2] else (-1 if center[2] < listener[2] else 0)
         events.append({
@@ -104,8 +106,10 @@ def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
     pitch_mismatch = 0
     max_tick = max(list(planned.keys()) + list(simulated.keys()), default=0)
     for tick in range(0, max_tick + 1):
-        expected = sorted((item["instrument"], item["pitch"]) for item in planned.get(tick, []))
-        actual = sorted((item["instrument"], item["pitch"]) for item in simulated.get(tick, []))
+        expected = sorted((item["instrument"], item["pitch"])
+                          for item in planned.get(tick, []))
+        actual = sorted((item["instrument"], item["pitch"])
+                        for item in simulated.get(tick, []))
         if expected != actual:
             if len(actual) < len(expected):
                 missing.append(tick)
@@ -153,14 +157,17 @@ def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
     heard_sim: Dict[Tuple[int, int, int], float] = defaultdict(float)
     for event in events:
         if event["volume"] is not None:
-            heard_sim[(event["song_tick"], event["instrument"], event["pitch"])] += event["volume"]
+            heard_sim[(event["song_tick"], event["instrument"],
+                       event["pitch"])] += event["volume"]
     heard_plan: Dict[Tuple[int, int, int], float] = defaultdict(float)
     for tick, items in planned.items():
         for item in items:
             if item.get("side", 0) < 0:
                 continue          # 左右成对的音符只计一次，避免重复累加
-            heard_plan[(tick, item["instrument"], item["pitch"])] += item.get("volume_nbs") or 0.0
-    heard_errors = [abs(heard_sim.get(key, 0.0) - value) for key, value in heard_plan.items()]
+            heard_plan[(tick, item["instrument"], item["pitch"])] += (
+                item.get("volume_nbs") or 0.0)
+    heard_errors = [abs(heard_sim.get(key, 0.0) - value)
+                    for key, value in heard_plan.items()]
 
     # 为了满足红石线 15 格限制而被改写的音量（相当于直接修改曲谱目标）。
     # 只统计一侧，避免左右镜像重复计数。
@@ -171,8 +178,10 @@ def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
     ]
 
     matched = sum(1 for tick in range(0, max_tick + 1)
-                  if sorted((i["instrument"], i["pitch"]) for i in planned.get(tick, []))
-                  == sorted((i["instrument"], i["pitch"]) for i in simulated.get(tick, [])))
+                  if sorted((i["instrument"], i["pitch"])
+                            for i in planned.get(tick, []))
+                  == sorted((i["instrument"], i["pitch"])
+                            for i in simulated.get(tick, [])))
     stats = {
         "ticks": max_tick + 1,
         "matched_ticks": matched,
@@ -197,38 +206,5 @@ def compare(plan: dict, simulation: dict, sound_range: float = 48.0,
     stats["timbre_ok"] = timbre_mismatch == 0
     stats["pitch_ok"] = pitch_mismatch == 0
     stats["passed"] = not missing and not extra
-    return {"events": events, "planned": planned, "simulated": simulated, "stats": stats}
-
-
-
-def format_report(result: dict) -> str:
-    stats = result["stats"]
-    lines = [
-        f"  歌曲 tick 数      : {stats['ticks']}",
-        f"  逐 tick 完全一致  : {stats['matched_ticks']}/{stats['ticks']}",
-        f"  模拟音符事件      : {stats['note_events']}（计划 {stats['planned_notes']}）",
-        f"  左右声道音符      : 左 {stats['left_notes']} / 右 {stats['right_notes']}",
-        f"  音量误差(单盒)    : 平均 {stats['volume_mean_error']:.4f}，最大 {stats['volume_max_error']:.4f}",
-        f"  音量误差(左右叠加): 平均 {stats['heard_mean_error']:.4f}，最大 {stats['heard_max_error']:.4f}",
-    ]
-    crossing_text = ("无" if stats.get("stray_events", 0) == 0
-                     else f"{stats['stray_events']} 个音符落在非计划位置（串线）")
-    lines.append(f"  串线 / 误触发      : {crossing_text}")
-    timbre_text = ("一致" if stats.get("timbre_ok") else
-                   f"{stats['timbre_mismatch_ticks']} 个 tick 音色不符")
-    lines.append(f"  音色复核          : {timbre_text}")
-    pitch_text = ("一致" if stats.get("pitch_ok") else
-                  f"{stats['pitch_mismatch_ticks']} 个 tick 音高不符")
-    lines.append(f"  音高复核          : {pitch_text}")
-    if stats.get("volume_shifted_notes"):
-        lines.append(
-            f"  音量平滑          : {stats['volume_shifted_notes']} 个音符为满足 15 格线路限制"
-            f"调整了音量（最大 {stats['volume_shift_max'] * 100:.1f}%）")
-    if stats.get("stray_ticks"):
-        lines.append(f"  串线所在 tick     : {stats['stray_ticks'][:10]}")
-    if stats["missing_ticks"]:
-        lines.append(f"  有缺失的 tick     : {stats['missing_ticks'][:10]}")
-    if stats["extra_ticks"]:
-        lines.append(f"  有多余的 tick     : {stats['extra_ticks'][:10]}")
-    lines.append(f"  结论              : {'通过' if stats['passed'] else '未通过'}")
-    return "\n".join(lines)
+    return {"events": events, "planned": planned, "simulated": simulated,
+            "stats": stats}

@@ -1,0 +1,78 @@
+[
+  {
+    "schem": "C:/Users/MSI/Desktop/MiauRedstoneMusic/paper_verify/samples\\x-cool_volume.schem",
+    "style": "curve",
+    "blocks": 519154,
+    "launch": 69,
+    "events": 6672,
+    "max_ticks": 800,
+    "first_event": {
+      "game_tick": 2,
+      "pos": [
+        1,
+        -23,
+        -2
+      ],
+      "pitch": 10,
+      "instrument": 0
+    },
+    "elapsed_seconds": 330.4
+  },
+  {
+    "schem": "C:/Users/MSI/Desktop/MiauRedstoneMusic/simulators/paper_verify/samples\\x-cool_volume.schem",
+    "style": "curve",
+    "blocks": 519154,
+    "launch": 69,
+    "events": 6672,
+    "max_ticks": 800,
+    "first_event": {
+      "game_tick": 2,
+      "pos": [
+        1,
+        -23,
+        -2
+      ],
+      "pitch": 10,
+      "instrument": 0
+    },
+    "elapsed_seconds": 403.3
+  },
+  {
+    "schem": "C:/Users/MSI/Desktop/MiauRedstoneMusic/simulators/paper_verify/samples\\someone_volume_supplement.schem",
+    "style": "curve",
+    "blocks": 63728,
+    "launch": 21,
+    "events": 2694,
+    "max_ticks": 800,
+    "first_event": {
+      "game_tick": 2,
+      "pos": [
+        1,
+        -11,
+        -31
+      ],
+      "pitch": 2,
+      "instrument": 5
+    },
+    "elapsed_seconds": 58.4
+  },
+  {
+    "schem": "C:/Users/MSI/Desktop/MiauRedstoneMusic/simulators/paper_verify/samples\\gouzhi_flat.schem",
+    "style": "flat",
+    "blocks": 177019,
+    "launch": 26,
+    "events": 683,
+    "max_ticks": 800,
+    "first_event": {
+      "game_tick": 2,
+      "pos": [
+        0,
+        0,
+        -38
+      ],
+      "pitch": 13,
+      "instrument": 15
+    },
+    "elapsed_seconds": 88.5
+  }
+]

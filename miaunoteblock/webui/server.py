@@ -147,6 +147,11 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int(ticks) if ticks not in (None, "") else None
                 self._json({"ok": True,
                             "preview": self.server.session.preview(limit)})
+            elif route == "/api/markers":
+                # 轻量接口：只返回各分组起始位置，供排版页的 2D 布局编辑器用，
+                # 不必生成整份结构。
+                self._json({"ok": True,
+                            "markers": self.server.session.markers()})
             elif route == "/api/selftest":
                 query = parse_qs(parsed.query)
                 ticks = query.get("ticks", [None])[0]

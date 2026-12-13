@@ -17,16 +17,12 @@
 """
 
 import gc
-import math
 from typing import Dict, List, Optional, Tuple
 
-from .audit import (check_crossing, check_dust_endpoints, check_power_paths,
-                    classify_world, dust_components, dust_power_faces,
-                    _repeater_outputs)
-from .blocks import world_from_commands
-from .common import NEIGHBORS
-from .compare import compare
-from .simulator import Simulator
+from simulators.redstone_sim import (Simulator, check_crossing, check_dust_endpoints,
+                          check_power_paths, classify_world, compare,
+                          dust_components, dust_power_faces,
+                          repeater_outputs, world_from_commands)
 
 # 历史遗留的模拟预算常量：网页端「自动测试」已改为不限预算（必须完整回放），
 # 仅保留给旧脚本引用；新代码请直接传 ``tick_budget=None``。
@@ -67,7 +63,7 @@ def audit_world(world: Dict[Tuple[int, int, int], dict],
     """
     if parts is None:
         parts = classify_world(world)
-    outputs = _repeater_outputs(world, repeaters=parts["repeaters"])
+    outputs = repeater_outputs(world, repeaters=parts["repeaters"])
     faces = dust_power_faces(world)
     comps = dust_components(parts["dust"])
     power = check_power_paths(world, outputs=outputs, dust=parts["dust"],

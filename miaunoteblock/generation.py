@@ -139,7 +139,25 @@ SETBLOCK_PATTERN = re.compile(r'^setblock\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(.+)')
 FILL_PATTERN = re.compile(r'^fill\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(.+)')
 
 
-def generate_schematic_from_commands(commands, output_path):
+SCHEM_DATA_VERSION = 4903  # Minecraft Java 26.2
+
+
+def _set_data_version(path: str, data_version: int) -> None:
+    """把 mcschematic 写出的旧 DataVersion 改成目标版本。
+
+    mcschematic 目前最高只到 1.21.5；目标游戏若是 26.2，需要用 4903。
+    """
+    try:
+        import nbtlib
+        root = nbtlib.load(path)
+        root["DataVersion"] = nbtlib.Int(data_version)
+        root.save(path, gzipped=True)
+    except Exception as exc:  # noqa: BLE001 - 保存后补丁失败不应破坏已有文件
+        print(Ansi.error(f"写入 DataVersion={data_version} 失败: {exc}"))
+
+
+def generate_schematic_from_commands(commands, output_path,
+                                     data_version=SCHEM_DATA_VERSION):
     # 生成前统一检查命令方块文本长度，超限时给出警告
     warn_oversized_commands(commands)
     schem = mcschematic.MCSchematic()
@@ -205,7 +223,12 @@ def generate_schematic_from_commands(commands, output_path):
     try:
         os.makedirs(dir_name, exist_ok=True)
         schem.save(dir_name, base_name, mcschematic.Version.JE_1_21)
-        print(Ansi.success(f"结构文件已保存: {os.path.join(dir_name, base_name + '.schem')}"))
+        if data_version:
+            _set_data_version(os.path.join(dir_name, base_name + ".schem"),
+                              int(data_version))
+        print(Ansi.success(
+            f"结构文件已保存: {os.path.join(dir_name, base_name + '.schem')}"
+            f"（DataVersion={data_version}）"))
         return True
     except Exception as e:
         print(Ansi.error(f"保存 schematic 失败: {e}"))
