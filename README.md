@@ -309,6 +309,10 @@ MiauParticleEffects 提供 `/mpe` 入口，并将文字渲染为基于粒子的�
 | `pm.bat` | 用于启动入口的 Windows 脚本。 |
 | `miaunoteblock/` | 存放生成器逻辑的 Python 包。`app.py` 包含交互流程与入口 `main()`；`constants.py`、`config.py`、`console.py`、`lyrics.py`、`particles.py`、`instruments.py`、`layout.py`、`generation.py` 为可复用模块；`webui/` 是网页工作台（本地服务、纹理提取与 `frontend/` 前端）。 |
 | `mpe_docs.md` | MiauParticleEffects 的命令与环境说明。 |
+| `miaunoteblock/fractal/` | 参考 `nbs-fractal` 的紧凑排版、铜灯时钟控制器、NBS 重采样与逐 tick 自测（默认 `linear`，实验 `compact`/`copper`）。 |
+| `redstone_sim/` | 独立子项目：红石结构模拟器与静态审计（逐游戏 tick 回放）。零主项目依赖，可单独 `pip install ./redstone_sim` 或 `python -m redstone_sim`；模块按世界分类、红石粉、元件、谓词、主循环、比对分层。 |
+| `miaunoteblock/verifier/` | 模拟器与主项目的适配层：保留端到端 `verify_commands`/`verify_layers`/`verify_nbs`，并重新导出 `redstone_sim` 的公共 API。 |
+| `docs/fractal-compact.md` | 紧凑/铜灯排版的实现状态、模拟器覆盖范围与数据集自测结果。 |
 | `configs/` | 运行期自动生成的每首歌配置文件（按歌曲路径区分，已在 `.gitignore` 中忽略）。 |
 | `README.md` | 英文文档。 |
 | `LICENSE` | Apache License 2.0。 |

@@ -2,7 +2,8 @@
 
 > 这份文档记录「音量控制（curve）」排版从 NBS 力度到红石结构的完整推导。
 > 代码实现以 `miaunoteblock/curve.py`、`miaunoteblock/volume.py`、
-> `miaunoteblock/verifier/` 为准；视觉/结构约束见 `docs/redstone-logic.md`。
+> 独立子项目 `redstone_sim/` 与适配层 `miaunoteblock/verifier/` 为准；
+> 视觉/结构约束见 `docs/redstone-logic.md`。
 
 ## 1. 声音系统事实
 
@@ -199,18 +200,25 @@ $$d = f_v(V) = 48 \times (1 - V)$$
 
 ## 9.5 验证器包（正式代码，与生成器隔离）
 
-模拟器不再是临时脚本，而是独立包 `miaunoteblock/verifier/`。生成器只产出
-「setblock 命令 + 计划元数据」，验证器只读这份数据，二者互不修改状态。
+模拟器不再是临时脚本，而是独立子项目 `redstone_sim/`。生成器只产出
+「setblock 命令 + 计划元数据」，模拟器只读这份数据，二者互不修改状态。
+主项目的 `miaunoteblock/verifier/` 只保留与生成器耦合的端到端流程，
+并重新导出模拟器的公共 API。
 
 | 文件 | 职责 |
 | --- | --- |
-| `common.py` | 坐标类型、方向常量、方块语义判断 |
-| `blocks.py` | setblock / `.schem` 解析，世界模型 `world_from_commands` |
-| `audit.py` | 静态审计：电源、红石粉端点、悬空、跨轨串线、断链 |
-| `simulator.py` | 逐游戏 tick 红石模拟（中继器延迟、衰减、强弱充能、上升沿） |
-| `compare.py` | 计划 vs 模拟的逐 tick 比对、文本报告 |
-| `songcheck.py` | 对外 API：`verify_commands` / `verify_layers` / `verify_nbs` |
-| `__main__.py` | 命令行入口 |
+| `redstone_sim/common.py` | 坐标类型、方向常量、方块语义判断 |
+| `redstone_sim/blocks.py` | setblock / `.schem` 解析，世界模型 `world_from_commands` |
+| `redstone_sim/world.py` | 一次遍历完成方块分类，供审计与模拟器复用 |
+| `redstone_sim/dust.py` | 红石粉端点、连通分量、逐 tick 电平传播 |
+| `redstone_sim/components.py` | 中继器/比较器/火把/铜灯等元件索引 |
+| `redstone_sim/mechanics.py` | 输入电平、比较器读取、机械元件激活谓词（含半连接性） |
+| `redstone_sim/storage.py` | 比较器可读的容器装载度、蛋糕、炼药锅、堆肥桶、讲台等 |
+| `redstone_sim/audit.py` | 静态审计：电源、红石粉端点、支撑、悬空、跨轨串线、断链 |
+| `redstone_sim/simulator.py` | 逐游戏 tick 红石模拟（中继器延迟、衰减、强弱充能、上升沿） |
+| `redstone_sim/compare.py` / `report.py` | 计划 vs 模拟的逐 tick 比对、文本报告 |
+| `miaunoteblock/verifier/songcheck.py` | 对外 API：`verify_commands` / `verify_layers` / `verify_nbs` |
+| `miaunoteblock/verifier/__main__.py` | 命令行入口 |
 
 常用 API：
 

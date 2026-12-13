@@ -1,0 +1,52 @@
+{
+  "reference_gap": {
+    "choice": "feedback4x2",
+    "blocks": {
+      "linear": 270,
+      "open4x2": 281,
+      "feedback4x2": 196
+    },
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "saved_blocks": 74
+  },
+  "four": {
+    "choice": "feedback4x4",
+    "blocks": {
+      "linear": 554,
+      "open4x4": 315,
+      "feedback4x4": 243
+    },
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "saved_blocks": 311
+  },
+  "eight": {
+    "choice": "feedback4x8",
+    "blocks": {
+      "linear": 2048,
+      "pair": 1162,
+      "open4x8": 585,
+      "feedback4x8": 386,
+      "open4x4": 823,
+      "feedback4x4": 639,
+      "open4x2": 1309,
+      "feedback4x2": 1192
+    },
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "saved_blocks": 1662
+  }
+}

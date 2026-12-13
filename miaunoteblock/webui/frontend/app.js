@@ -8,21 +8,32 @@
   const STEPS = [
     { n: 1, name: '歌曲', sub: '载入 .nbs' },
     { n: 2, name: '音轨', sub: '分组与主音轨' },
-    { n: 3, name: '排版', sub: '结构形态' },
-    { n: 4, name: '歌词', sub: '粒子字幕' },
+    { n: 3, name: '排版', sub: '形态与布局' },
+    {
+      n: 4, name: '特效', sub: '歌词 · 粒子（可选）',
+      children: [
+        { key: 'lyrics', name: '歌词字幕' },
+        { key: 'lyrics-range', name: '歌词范围' },
+        { key: 'particles', name: '粒子特效' },
+      ],
+    },
     { n: 5, name: '方块', sub: '自定义材质' },
-    { n: 6, name: '编辑', sub: '轨道起点' },
-    { n: 7, name: '预览', sub: '3D 检查' },
-    { n: 8, name: '导出', sub: '.schem' },
+    { n: 6, name: '预览', sub: '3D 检查' },
+    { n: 7, name: '导出', sub: '.schem' },
   ];
 
   const app = {
     state: null,
     step: 1,
+    effect: 'lyrics',
     preview: null,
     previewViewer: null,
     editorViewer: null,
     editor2d: null,
+    layout2d: null,
+    layoutMarkers: null,
+    layoutLocked: false,
+    layoutTimer: 0,
     editorMode: '3d',
     editorTarget: 'tracks',
     lyricDrag: null,
@@ -115,15 +126,29 @@
   // ── 导航 ─────────────────────────────────────────────────
   function renderRail() {
     const list = $('#rail-list');
-    list.innerHTML = STEPS.map((step) => (
-      '<li class="rail-item">' +
-      '<button class="rail-btn" type="button" data-step="' + step.n + '">' +
-      '<span class="rail-num"><span>' + String(step.n).padStart(2, '0') + '</span></span>' +
-      '<span class="rail-label"><span class="rail-name">' + step.name + '</span>' +
-      '<span class="rail-sub">' + step.sub + '</span></span>' +
-      '</button></li>'
-    )).join('');
+    list.innerHTML = STEPS.map((step) => {
+      const sub = step.children ? (
+        '<div class="rail-substeps">' + step.children.map((child) => (
+          '<button class="rail-sub-btn" type="button" data-step="' + step.n +
+          '" data-effect="' + child.key + '">' +
+          '<span class="rail-sub-name">' + child.name + '</span>' +
+          '<span class="rail-sub-tag">可选</span>' +
+          '</button>'
+        )).join('') + '</div>'
+      ) : '';
+      return '<li class="rail-item' + (step.children ? ' has-substeps' : '') + '">' +
+        '<button class="rail-btn" type="button" data-step="' + step.n + '">' +
+        '<span class="rail-num"><span>' + String(step.n).padStart(2, '0') + '</span></span>' +
+        '<span class="rail-label"><span class="rail-name">' + step.name + '</span>' +
+        '<span class="rail-sub">' + step.sub + '</span></span>' +
+        '</button>' + sub + '</li>';
+    }).join('');
     list.addEventListener('click', (event) => {
+      const sub = event.target.closest('.rail-sub-btn');
+      if (sub) {
+        go(Number(sub.dataset.step), sub.dataset.effect);
+        return;
+      }
       const button = event.target.closest('.rail-btn');
       if (button) go(Number(button.dataset.step));
     });
@@ -133,7 +158,7 @@
     return !!(app.state && app.state.song);
   }
 
-  function go(n) {
+  function go(n, effect) {
     if (typeof closePicker === 'function') closePicker();
     if (n > 1 && !songLoaded()) {
       toast('请先载入一首 NBS 歌曲', 'error');
@@ -149,19 +174,51 @@
       button.classList.toggle('is-done', value < n && (value === 1 ? songLoaded() : true));
       button.disabled = value > 1 && !songLoaded();
     });
-    $('#rail-count').textContent = String(n).padStart(2, '0') + ' / 8';
-    $('#rail-bar').style.width = Math.round((n / 8) * 100) + '%';
+    $$('.rail-sub-btn').forEach((button) => {
+      const same = Number(button.dataset.step) === n;
+      button.classList.toggle('is-active', same && !!effect && button.dataset.effect === effect);
+      button.classList.toggle('is-done', n > 4);
+    });
+    $('#rail-count').textContent = String(n).padStart(2, '0') + ' / ' + STEPS.length;
+    $('#rail-bar').style.width = Math.round((n / STEPS.length) * 100) + '%';
 
-    if (n === 6 || n === 7) {
+    if (n === 6) {
       mountPreviewViewer();
       ensurePreview(false).then(() => {
         if (app.previewViewer) app.previewViewer.resize();
         if (app.editorViewer) app.editorViewer.resize();
-        if (n === 7) scheduleSelfTest();
+        scheduleSelfTest();
       });
     }
-    if (n === 6) mountEditor();
-    if (n === 8) renderExportSummary();
+    if (n === 3) mountLayout2D();
+    if (n === 4) setEffect(effect || app.effect);
+    if (n === 7) renderExportSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setEffect(key) {
+    const allowed = ['lyrics', 'lyrics-range', 'particles'];
+    if (allowed.indexOf(key) < 0) key = 'lyrics';
+    app.effect = key;
+    $$('.effect-panel').forEach((panel) => {
+      panel.hidden = panel.dataset.effectPanel !== key;
+    });
+    $$('#effect-tabs [data-effect]').forEach((button) => {
+      const active = button.dataset.effect === key;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    $$('.rail-sub-btn').forEach((button) => {
+      button.classList.toggle('is-active',
+        Number(button.dataset.step) === 4 && button.dataset.effect === key);
+    });
+    if (key === 'lyrics-range') {
+      ensurePreview(false).then(() => {
+        if (app.editorViewer) app.editorViewer.resize();
+      });
+      mountEditor();
+    }
+    if (key === 'particles') renderParticles();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -228,6 +285,11 @@
       button.disabled = value > 1 && !songLoaded();
       button.classList.toggle('is-active', value === app.step);
     });
+    $$('.rail-sub-btn').forEach((button) => {
+      button.disabled = !songLoaded();
+      button.classList.toggle('is-active',
+        Number(button.dataset.step) === app.step && button.dataset.effect === app.effect);
+    });
   }
 
   // ── 音轨 ─────────────────────────────────────────────────
@@ -237,7 +299,6 @@
       board.innerHTML = '';
       $('#track-summary').textContent = '载入歌曲后显示音轨。';
       $('#group-count').textContent = '0 组';
-      $('#track-detail-card').hidden = true;
       return;
     }
     const tracks = app.state.tracks;
@@ -248,33 +309,41 @@
       app.selectedVid = tracks.length ? tracks[0].vid : null;
     }
     const selected = app.selectedVid == null ? null : byVid.get(app.selectedVid);
+    const masterGroup = app.state.config.master_group;
 
     board.innerHTML = groups.map((group) => {
       const members = group.vids.map((vid) => byVid.get(vid)).filter(Boolean);
       const chips = members.map((track) => (
-        '<button class="track-chip' +
+        '<div class="track-chip' +
         (track.vid === app.selectedVid ? ' is-selected' : '') +
         (track.master ? ' is-master' : '') +
-        '" type="button" draggable="true" data-vid="' + track.vid + '">' +
+        '" role="button" tabindex="0" draggable="true" data-vid="' + track.vid + '">' +
         '<span class="track-chip-dot"></span>' +
         '<span class="track-chip-body">' +
         '<strong>' + escapeHtml(track.name) + '</strong>' +
         '<span>' + escapeHtml(track.category || '普通音轨') + ' · ' + track.notes + ' 音符</span>' +
         '</span>' +
-        (track.master ? '<span class="track-badge">主</span>' : '') +
-        (track.stereo ? '<span class="track-badge is-stereo">立体</span>' : '') +
-        '</button>'
+        '<button class="chip-toggle' + (track.master ? ' is-on' : '') +
+        '" type="button" data-chip-toggle="master" title="主音轨：音量模式下固定满音量">主</button>' +
+        '<button class="chip-toggle is-stereo' + (track.stereo ? ' is-on' : '') +
+        '" type="button" data-chip-toggle="stereo" title="立体声：复制成左右两条对称轨道">立体</button>' +
+        '</div>'
       )).join('');
 
       const takeButton = selected && selected.group !== group.gid
         ? '<button class="group-take" type="button" data-take="' + group.gid + '">移入本组</button>'
         : '';
+      const masterButton = '<button class="group-master' +
+        (masterGroup === group.gid ? ' is-on' : '') +
+        '" type="button" data-master-group="' + group.gid +
+        '" title="设为核心组：普通排列里居中">★</button>';
 
-      return '<section class="group-card" data-gid="' + group.gid + '">' +
+      return '<section class="group-card' + (masterGroup === group.gid ? ' is-core' : '') +
+        '" data-gid="' + group.gid + '">' +
         '<header class="group-head">' +
         '<span class="group-index">组 ' + (group.gid + 1) + '</span>' +
         '<span class="group-meta">' + members.length + ' 条 · ' + group.noteCount + ' 音符</span>' +
-        takeButton +
+        masterButton + takeButton +
         '</header>' +
         '<div class="group-tracks">' + chips + '</div>' +
         '</section>';
@@ -287,15 +356,23 @@
     $('#group-count').textContent = groups.length + ' 组';
 
     bindGroupBoard();
-    renderTrackDetail();
   }
 
   function bindGroupBoard() {
     $$('#group-board [data-vid]').forEach((chip) => {
       const vid = Number(chip.dataset.vid);
-      chip.addEventListener('click', () => {
+      chip.addEventListener('click', (event) => {
+        if (event.target.closest('[data-chip-toggle]')) return;
         app.selectedVid = vid;
         renderTracks();
+      });
+      chip.addEventListener('keydown', (event) => {
+        if (event.target.closest('[data-chip-toggle]')) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          app.selectedVid = vid;
+          renderTracks();
+        }
       });
       chip.addEventListener('dragstart', (event) => {
         app.selectedVid = vid;
@@ -304,6 +381,15 @@
         chip.classList.add('is-dragging');
       });
       chip.addEventListener('dragend', () => chip.classList.remove('is-dragging'));
+    });
+
+    $$('#group-board [data-chip-toggle]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const vid = Number(button.closest('[data-vid]').dataset.vid);
+        if (button.dataset.chipToggle === 'master') toggleMaster(vid);
+        else toggleStereo(vid);
+      });
     });
 
     $$('#group-board .group-card').forEach((card) => {
@@ -321,6 +407,13 @@
       });
     });
 
+    $$('#group-board [data-master-group]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setMasterGroup(Number(button.dataset.masterGroup));
+      });
+    });
+
     $$('#group-board [data-take]').forEach((button) => {
       button.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -335,26 +428,65 @@
         const maxGid = Math.max(0, ...app.state.groups.map((group) => group.gid));
         moveTrackToGroup(app.selectedVid, maxGid + 1);
       });
+      newGroup.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        newGroup.classList.add('is-over');
+      });
+      newGroup.addEventListener('dragleave', () => newGroup.classList.remove('is-over'));
+      newGroup.addEventListener('drop', (event) => {
+        event.preventDefault();
+        newGroup.classList.remove('is-over');
+        const vid = Number(event.dataTransfer.getData('text/plain'));
+        if (Number.isNaN(vid)) return;
+        const maxGid = Math.max(0, ...app.state.groups.map((group) => group.gid));
+        moveTrackToGroup(vid, maxGid + 1);
+      });
     }
   }
 
-  function renderTrackDetail() {
-    const card = $('#track-detail-card');
-    if (!app.state || !app.state.song || app.selectedVid == null) {
-      card.hidden = true;
-      return;
+  async function toggleMaster(vid) {
+    const track = app.state.tracks.find((item) => item.vid === vid);
+    if (!track) return;
+    const ids = new Set(app.state.config.curve_master_layers || []);
+    if (track.master) ids.delete(track.id); else ids.add(track.id);
+    try {
+      const data = await api('/api/config', {
+        body: { patch: { curve_master_layers: Array.from(ids).sort((a, b) => a - b) } },
+      });
+      app.dirty = true;
+      applyState(data.state);
+    } catch (err) {
+      toast(err.message, 'error');
     }
-    const track = app.state.tracks.find((item) => item.vid === app.selectedVid);
-    if (!track) {
-      card.hidden = true;
-      return;
+  }
+
+  async function toggleStereo(vid) {
+    const track = app.state.tracks.find((item) => item.vid === vid);
+    if (!track) return;
+    const ids = new Set(app.state.config.stereo_layers || []);
+    if (track.stereo) ids.delete(track.id); else ids.add(track.id);
+    try {
+      const data = await api('/api/config', {
+        body: { patch: { stereo_layers: Array.from(ids).sort((a, b) => a - b) } },
+      });
+      app.dirty = true;
+      applyState(data.state);
+    } catch (err) {
+      toast(err.message, 'error');
     }
-    card.hidden = false;
-    $('#track-detail-title').textContent = track.name;
-    $('#track-detail-meta').textContent = (track.category || '普通音轨') + ' · 原音轨 ID ' +
-      track.id + ' · ' + track.notes + ' 音符 · 力度 ' + Math.round(track.volume) + '%';
-    $('#track-stereo').checked = !!track.stereo;
-    $('#track-master').checked = !!track.master;
+  }
+
+  async function setMasterGroup(gid) {
+    const current = app.state.config.master_group;
+    const value = current === gid ? null : gid;
+    try {
+      const data = await api('/api/config', { body: { patch: { master_group: value } } });
+      app.dirty = true;
+      applyState(data.state);
+      toast(value == null ? '已取消核心组' : ('组 ' + (gid + 1) + ' 设为核心组'), 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
   }
 
   async function moveTrackToGroup(vid, targetGid) {
@@ -383,74 +515,242 @@
     }
   }
 
-  async function moveSelectedToOwnGroup() {
-    if (app.selectedVid == null) return;
-    const maxGid = Math.max(0, ...app.state.groups.map((group) => group.gid));
-    await moveTrackToGroup(app.selectedVid, maxGid + 1);
-    toast('已拆成独立分组', 'ok');
-  }
-
   function escapeHtml(text) {
     return String(text == null ? '' : text)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
 
-  async function onStereoChange(event) {
-    const track = app.state.tracks.find((item) => item.vid === app.selectedVid);
-    if (!track) return;
-    const ids = new Set(app.state.tracks.filter((item) => item.stereo).map((item) => item.id));
-    if (event.target.checked) ids.add(track.id); else ids.delete(track.id);
-    try {
-      const data = await api('/api/config', {
-        body: { patch: { stereo_layers: Array.from(ids).sort((a, b) => a - b) } },
-      });
-      app.dirty = true;
-      applyState(data.state);
-    } catch (err) {
-      toast(err.message, 'error');
-      renderTracks();
-    }
-  }
-
-  async function onMasterChange(event) {
-    const track = app.state.tracks.find((item) => item.vid === app.selectedVid);
-    if (!track) return;
-    const ids = new Set(app.state.config.curve_master_layers || []);
-    if (event.target.checked) ids.add(track.id); else ids.delete(track.id);
-    try {
-      const data = await api('/api/config', {
-        body: { patch: { curve_master_layers: Array.from(ids).sort((a, b) => a - b) } },
-      });
-      app.dirty = true;
-      applyState(data.state);
-    } catch (err) {
-      toast(err.message, 'error');
-      renderTracks();
-    }
-  }
-
   // ── 排版 ─────────────────────────────────────────────────
+  const STYLE_CATEGORY_ORDER = ['linear', 'ring', 'open', 'nest'];
+
+  function renderStyleGroup(name, items, current) {
+    return '<div class="style-group">' +
+      '<span class="style-group-title">' + escapeHtml(name) + '</span>' +
+      '<div class="style-group-grid">' + items.map((style) => (
+        '<button class="style-card' + (style.id === current ? ' is-active' : '') +
+        '" type="button" data-style="' + style.id + '">' +
+        '<span class="style-top"><span class="style-name">' + style.name + '</span>' +
+        '<span class="style-tag">' + style.tag + '</span></span>' +
+        '<span class="style-desc">' + style.desc + '</span>' +
+        '<svg class="style-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round"><path d="M4 10.5l4 4 8-9"/></svg>' +
+        '</button>'
+      )).join('') + '</div></div>';
+  }
+
   function renderStyles() {
-    const grid = $('#style-grid');
-    if (!app.state) return;
+    const host = $('#style-sections');
+    if (!app.state || !app.state.song) {
+      if (host) host.innerHTML = '';
+      return;
+    }
+    const styles = app.state.styles;
     const current = app.state.config.layout_style;
-    grid.innerHTML = app.state.styles.map((style) => (
-      '<button class="style-card' + (style.id === current ? ' is-active' : '') +
-      '" type="button" data-style="' + style.id + '">' +
-      '<span class="style-top"><span class="style-name">' + style.name + '</span>' +
-      '<span class="style-tag">' + style.tag + '</span></span>' +
-      '<span class="style-desc">' + style.desc + '</span>' +
-      '<svg class="style-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round"><path d="M4 10.5l4 4 8-9"/></svg>' +
-      '</button>'
-    )).join('');
-    $$('#style-grid .style-card').forEach((card) => {
+    const meta = styles.find((item) => item.id === current) || styles[0];
+    const mode = meta && meta.mode === 'volume' ? 'volume' : 'normal';
+
+    $$('#layout-mode [data-layout-mode]').forEach((button) => {
+      button.classList.toggle('is-active', button.dataset.layoutMode === mode);
+    });
+    const hint = $('#layout-mode-hint');
+    if (hint) {
+      hint.textContent = mode === 'volume'
+        ? '盘曲型：按 NBS 力度决定音符盒离中心轴的距离，自动左右对称。'
+        : '普通模式：先选形状，再在右侧网格里拖动各组轨道。';
+    }
+
+    let html = '';
+    if (mode === 'volume') {
+      html = renderStyleGroup('音量排版', styles.filter((s) => s.mode === 'volume'), current);
+    } else {
+      const normal = styles.filter((s) => s.mode !== 'volume');
+      const cats = [];
+      normal.forEach((style) => {
+        const category = style.category || 'other';
+        if (cats.indexOf(category) < 0) cats.push(category);
+      });
+      cats.sort((a, b) => {
+        const ai = STYLE_CATEGORY_ORDER.indexOf(a);
+        const bi = STYLE_CATEGORY_ORDER.indexOf(b);
+        return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+      });
+      html = cats.map((category) => {
+        const items = normal.filter((s) => (s.category || 'other') === category);
+        return renderStyleGroup(items[0].categoryName || '其他', items, current);
+      }).join('');
+    }
+    if (host) host.innerHTML = html;
+
+    $$('#style-sections [data-style]').forEach((card) => {
       card.addEventListener('click', () => {
         if (card.dataset.style === app.state.config.layout_style) return;
         patchConfig({ layout_style: card.dataset.style });
       });
     });
+    updateLayoutEditorMode(mode);
+  }
+
+  function updateLayoutEditorMode(mode) {
+    app.layoutLocked = mode === 'volume';
+    const locked = $('#layout-locked');
+    const wrap = $('#layout-canvas');
+    if (locked) locked.hidden = !app.layoutLocked;
+    if (wrap) wrap.classList.toggle('is-locked', app.layoutLocked);
+    const reset = $('#layout-reset');
+    if (reset) reset.disabled = app.layoutLocked;
+    if (app.layout2d) app.layout2d.setLocked(app.layoutLocked);
+    if (app.layoutLocked) {
+      const list = $('#layout-list');
+      if (list) list.innerHTML = '<p class="field-hint">音量模式下轨道位置由公式决定，切到普通模式即可手动摆放。</p>';
+    }
+  }
+
+  // ── 2D 平面轨道布局 ──────────────────────────────────────
+  function mountLayout2D() {
+    if (!app.layout2d) {
+      const canvas = $('#layout-canvas');
+      if (!canvas) return;
+      app.layout2d = new window.MiauLayout2D(canvas, {
+        onSelect: (gid) => selectLayoutRow(gid),
+        onMove: onLayoutMarkerMove,
+      });
+    }
+    const meta = app.state && app.state.styles
+      ? app.state.styles.find((item) => item.id === app.state.config.layout_style)
+      : null;
+    updateLayoutEditorMode(meta && meta.mode === 'volume' ? 'volume' : 'normal');
+    app.layout2d.resize();
+    refreshLayoutMarkers();
+  }
+
+  let layoutMarkersToken = 0;
+
+  async function refreshLayoutMarkers() {
+    if (!app.state || !app.state.song) return;
+    const token = ++layoutMarkersToken;
+    try {
+      const data = await api('/api/markers');
+      if (token !== layoutMarkersToken) return;
+      app.layoutMarkers = data.markers;
+      const editable = !!data.markers.editable;
+      const list = $('#layout-list');
+      if (list) {
+        if (!editable) {
+          list.innerHTML = '<p class="field-hint">' +
+            escapeHtml(data.markers.reason || '当前排版不支持手动调整') + '</p>';
+        } else {
+          renderLayoutList();
+        }
+      }
+      if (app.layout2d) {
+        app.layout2d.setLocked(!editable);
+        app.layout2d.setMarkers(data.markers.items || []);
+      }
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function renderLayoutList() {
+    const host = $('#layout-list');
+    if (!host || !app.layoutMarkers || !app.layoutMarkers.editable) return;
+    host.innerHTML =
+      '<div class="layout-list-head"><span>分组</span><span>高度 Y</span><span>横向 Z</span></div>' +
+      app.layoutMarkers.items.map((marker) => (
+        '<div class="layout-row" data-gid="' + marker.gid + '">' +
+        '<span class="layout-row-name"><span class="layout-dot"></span>' +
+        '<span class="layout-row-label">' + escapeHtml(marker.label) +
+        '<em>' + escapeHtml((marker.names || []).join(' / ') || ((marker.tracks || []).length + ' 条轨道')) +
+        '</em></span></span>' +
+        '<input class="marker-input" data-field="y" type="number" step="1" value="' + marker.y + '" />' +
+        '<input class="marker-input" data-field="side" type="number" step="1" value="' + marker.side + '" />' +
+        '</div>'
+      )).join('');
+
+    $$('#layout-list .layout-row').forEach((row) => {
+      const gid = Number(row.dataset.gid);
+      row.addEventListener('click', (event) => {
+        if (event.target.tagName === 'INPUT') return;
+        selectLayoutRow(gid);
+      });
+      $$('input', row).forEach((input) => {
+        input.addEventListener('change', () => {
+          const marker = (app.layoutMarkers.items || []).find((item) => item.gid === gid);
+          if (!marker) return;
+          const y = clampInt($('[data-field="y"]', row).value, -24, 96, marker.y);
+          const side = clampInt($('[data-field="side"]', row).value, -128, 128, marker.side);
+          applyLayoutMarker(gid, { y: y, side: side }, true);
+        });
+      });
+    });
+  }
+
+  function selectLayoutRow(gid) {
+    if (app.layout2d) app.layout2d.setSelected(gid);
+    $$('#layout-list .layout-row').forEach((row) => {
+      row.classList.toggle('is-selected', Number(row.dataset.gid) === gid);
+    });
+    const marker = app.layoutMarkers && (app.layoutMarkers.items || []).find((item) => item.gid === gid);
+    if (marker) updateLayoutCoord(marker);
+  }
+
+  function updateLayoutCoord(marker) {
+    const coord = $('#layout-coord');
+    if (!coord) return;
+    const z = marker.side > 0 ? '+' + marker.side : String(marker.side);
+    coord.textContent = marker.label + ' · 中心轴 Z ' + z + ' · 高度 Y ' + marker.y;
+  }
+
+  function applyLayoutMarker(gid, position, final) {
+    if (!app.layoutMarkers) return;
+    const marker = (app.layoutMarkers.items || []).find((item) => item.gid === gid);
+    if (!marker) return;
+    marker.y = position.y;
+    marker.side = position.side;
+    marker.z = position.side;
+    if (app.layout2d) app.layout2d.updateMarker(gid, position);
+    const row = $('#layout-list .layout-row[data-gid="' + gid + '"]');
+    if (row) {
+      $('[data-field="y"]', row).value = position.y;
+      $('[data-field="side"]', row).value = position.side;
+      row.classList.add('is-selected');
+    }
+    updateLayoutCoord(marker);
+    if (final) saveLayoutOffsets();
+  }
+
+  function onLayoutMarkerMove(gid, position, final) {
+    applyLayoutMarker(gid, position, final);
+  }
+
+  const scheduleLayoutSave = debounce(() => saveLayoutOffsets(), 400);
+
+  async function saveLayoutOffsets() {
+    if (!app.layoutMarkers || !app.layoutMarkers.editable) return;
+    const offsets = {};
+    (app.layoutMarkers.items || []).forEach((marker) => {
+      offsets[marker.gid] = { y: marker.y, side: marker.side };
+    });
+    try {
+      await api('/api/offsets', { body: { offsets: offsets } });
+      app.dirty = true;
+      if (app.step === 6) schedulePreviewReload();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function resetLayoutOffsets() {
+    try {
+      const data = await api('/api/offsets/reset', { body: {} });
+      app.dirty = true;
+      applyState(data.state);
+      if (app.step === 3) refreshLayoutMarkers();
+      toast('轨道位置已恢复默认', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
   }
 
   function renderParams() {
@@ -471,14 +771,6 @@
 
     const html = [];
     keys.forEach((key) => {
-      if (key === 'curve_master_layers') {
-        const count = (state.config.curve_master_layers || []).length;
-        html.push(
-          '<div class="param param-toggle"><div><span class="param-name">主音轨</span>' +
-          '<p>在步骤 2 勾选；固定 100% 音量，排在走廊上下。</p></div>' +
-          '<span class="param-value">' + count + ' 条</span></div>');
-        return;
-      }
       if (key === 'curve_minecart') {
         html.push(
           '<div class="param param-toggle"><div><span class="param-name">隐形矿车跟随</span>' +
@@ -517,14 +809,6 @@
         return;
       }
       if (key === 'master_group') {
-        const options = ['<option value="">无核心组</option>'].concat(
-          state.groups.map((group) => '<option value="' + group.gid + '"' +
-            (state.config.master_group === group.gid ? ' selected' : '') +
-            '>组 ' + (group.gid + 1) + '</option>'));
-        html.push(
-          '<div class="param"><div class="param-head"><span class="param-name">核心组</span>' +
-          '<span class="param-value">居中</span></div>' +
-          '<select class="input" data-select="master_group">' + options.join('') + '</select></div>');
         return;
       }
       const spec = state.paramSpecs[key];
@@ -580,7 +864,8 @@
       const data = await api('/api/config', { body: { patch: partial } });
       app.dirty = true;
       applyState(data.state);
-      if (app.step === 6 || app.step === 7) {
+      if (app.step === 3) refreshLayoutMarkers();
+      if (app.step === 6 || (app.step === 4 && app.effect === 'lyrics-range')) {
         schedulePreviewReload();
       }
     } catch (err) {
@@ -589,7 +874,7 @@
   }
 
   const schedulePreviewReload = debounce(() => {
-    if (app.step === 6 || app.step === 7) ensurePreview(true);
+    if (app.step === 6 || (app.step === 4 && app.effect === 'lyrics-range')) ensurePreview(true);
   }, 700);
 
   const SCHEDULE_PRESETS = {
@@ -610,6 +895,11 @@
     const toggle = $('#particles-enabled');
     toggle.checked = enabled;
     $('#particles-body').classList.toggle('is-off', !enabled);
+    const tabState = $('#tab-particles-state');
+    if (tabState) {
+      tabState.textContent = enabled ? '已开启' : '关闭';
+      tabState.classList.toggle('is-on', enabled);
+    }
 
     const layers = $('#particle-layers');
     layers.innerHTML = tracks.length
@@ -789,6 +1079,11 @@
           ? imported + ' 条 · ' + (info.sentences || 0) + ' 句'
           : '已关闭 · ' + imported + ' 条')
         : '未导入';
+    }
+    const tabState = $('#tab-lyrics-state');
+    if (tabState) {
+      tabState.textContent = imported ? (enabled ? '已启用' : '已关闭') : '未导入';
+      tabState.classList.toggle('is-on', imported && enabled);
     }
 
     const status = $('#lyrics-status');
@@ -1253,7 +1548,7 @@
       applyState(data.state);
       toast(value ? '方块已更新为 ' + blockDisplayName(value) : '已恢复跟随空 tick 方块', 'ok');
       closePicker();
-      if (app.step === 6 || app.step === 7) schedulePreviewReload();
+      if (app.step === 6 || (app.step === 4 && app.effect === 'lyrics-range')) schedulePreviewReload();
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -1367,29 +1662,29 @@
       });
     }
     const preview = app.preview;
-    const editable = preview && preview.markers && preview.markers.editable;
     const hasLyrics = !!(preview && preview.markers && preview.markers.lyrics);
-    if (!hasLyrics && app.editorTarget === 'lyrics') app.editorTarget = 'tracks';
-    const targetHost = $('#editor-target');
-    if (targetHost) targetHost.hidden = !(editable && hasLyrics);
+    const editable = !!(preview && preview.markers && preview.markers.editable && hasLyrics);
+    app.editorTarget = editable ? 'lyrics' : 'tracks';
     $('#editor-layout').hidden = !editable;
     $('#editor-locked').hidden = !!editable;
-    $('#editor-mode-chip').className = 'chip ' + (editable ? 'is-ok' : 'is-off');
-    $('#editor-mode-chip').lastElementChild.textContent = editable ? '可编辑' : '只读';
-    if (editable) {
-      pushPreview(app.editorViewer);
-      app.editorViewer.setMarkers(editorMarkerList(), app.editorViewer.selected);
-      app.editor2d.setData(preview.bounds, preview.blocks, preview.palette);
-      app.editor2d.setMarkers(editorMarkerList(), app.editor2d.selected);
-      applyEditorTarget(app.editorTarget);
-      applyEditorMode(app.editorMode);
-      renderMarkerList();
-      renderLyricsRangePanel();
-      setTimeout(() => {
-        app.editorViewer.resize();
-        app.editor2d.resize();
-      }, 40);
+    const chip = $('#editor-mode-chip');
+    if (chip) {
+      chip.className = 'chip ' + (editable ? 'is-ok' : 'is-off');
+      chip.lastElementChild.textContent = editable ? '歌词可调' : '无可调项';
     }
+    const panel = $('#lyrics-range-panel');
+    if (panel) panel.hidden = !editable;
+    if (!editable) return;
+    pushPreview(app.editorViewer);
+    app.editorViewer.setMarkers(editorMarkerList(), app.editorViewer.selected);
+    app.editor2d.setData(preview.bounds, preview.blocks, preview.palette);
+    app.editor2d.setMarkers(editorMarkerList(), app.editor2d.selected);
+    applyEditorMode(app.editorMode);
+    renderLyricsRangePanel();
+    setTimeout(() => {
+      app.editorViewer.resize();
+      app.editor2d.resize();
+    }, 40);
   }
 
   // ── 歌词范围可视化 ───────────────────────────────────────
@@ -1454,20 +1749,6 @@
     }
   }
 
-  function applyEditorTarget(target) {
-    const hasLyrics = !!lyricInfo();
-    app.editorTarget = target === 'lyrics' && hasLyrics ? 'lyrics' : 'tracks';
-    $$('#editor-target [data-editor-target]').forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.editorTarget === app.editorTarget);
-    });
-    const isLyrics = app.editorTarget === 'lyrics';
-    $('#editor-tracks-panel').hidden = isLyrics;
-    $('#lyrics-range-panel').hidden = !isLyrics;
-    syncEditorMarkers();
-    renderLyricsRangePanel();
-    applyEditorMode(app.editorMode);
-  }
-
   function renderLyricsRangePanel() {
     const info = lyricInfo();
     if (!info || app.editorTarget !== 'lyrics') return;
@@ -1492,9 +1773,6 @@
   }
 
   function bindLyricRangePanel() {
-    $$('#editor-target [data-editor-target]').forEach((button) => {
-      button.addEventListener('click', () => applyEditorTarget(button.dataset.editorTarget));
-    });
     const commitNumber = (selector, key, transform) => {
       const input = $(selector);
       if (!input) return;
@@ -1620,7 +1898,7 @@
       app.preview = data.preview;
       app.dirty = false;
       pushPreview(app.previewViewer);
-      if (!lyricInfo() && app.editorTarget === 'lyrics') app.editorTarget = 'tracks';
+      app.editorTarget = lyricInfo() ? 'lyrics' : 'tracks';
       if (app.editorViewer) {
         pushPreview(app.editorViewer);
         app.editorViewer.setMarkers(editorMarkerList(), app.editorViewer.selected);
@@ -1630,8 +1908,7 @@
         app.editor2d.setMarkers(editorMarkerList(), app.editor2d.selected);
       }
       renderPreviewMeta();
-      if (app.step === 6) mountEditor();
-      else renderMarkerList();
+      if (app.step === 4 && app.effect === 'lyrics-range') mountEditor();
       scheduleSelfTest();
     } catch (err) {
       toast(err.message, 'error');
@@ -1934,6 +2211,7 @@
   // ── 编辑器 ───────────────────────────────────────────────
   function renderMarkerList() {
     const host = $('#marker-list');
+    if (!host) return;
     const preview = app.preview;
     if (!preview || !preview.markers.editable) {
       host.innerHTML = '<p class="field-hint">切换成可编辑排版后，这里会列出每个分组的起始方块。</p>';
@@ -2040,7 +2318,7 @@
     try {
       await api('/api/offsets', { body: { offsets: offsets } });
       app.dirty = true;
-      if (app.step === 6) {
+      if (app.step === 5) {
         // 重新计算结构，让方块跟随新的起点（静默刷新，避免遮罩打断拖拽）
         await ensurePreview(true, true);
       }
@@ -2192,6 +2470,28 @@
   }
 
   // ── 绑定 ─────────────────────────────────────────────────
+  function bindEffectTabs() {
+    $$('#effect-tabs [data-effect]').forEach((button) => {
+      button.addEventListener('click', () => setEffect(button.dataset.effect));
+    });
+  }
+
+  function bindLayoutControls() {
+    $$('#layout-mode [data-layout-mode]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const mode = button.dataset.layoutMode;
+        const styles = (app.state && app.state.styles) || [];
+        const current = app.state && app.state.config.layout_style;
+        const meta = styles.find((item) => item.id === current);
+        const currentMode = meta && meta.mode === 'volume' ? 'volume' : 'normal';
+        if (mode === currentMode) return;
+        patchConfig({ layout_style: mode === 'volume' ? 'curve' : 'flat' });
+      });
+    });
+    const reset = $('#layout-reset');
+    if (reset) reset.addEventListener('click', resetLayoutOffsets);
+  }
+
   function bindStatic() {
     bindPreviewControls();
     bindBlockPickers();
@@ -2224,7 +2524,7 @@
     });
     $('#btn-reload').addEventListener('click', () => location.reload());
     $('#chip-warnings').addEventListener('click', () => {
-      if (app.step !== 6) go(6);
+      if (app.step !== 7) go(7);
       setTimeout(() => {
         const target = $('#preview-warnings');
         if (target && target.firstElementChild) {
@@ -2232,11 +2532,9 @@
         }
       }, 140);
     });
-    $('#editor-reset-offsets').addEventListener('click', resetOffsets);
     bindLyricRangePanel();
-    $('#track-stereo').addEventListener('change', onStereoChange);
-    $('#track-master').addEventListener('change', onMasterChange);
-    $('#track-split').addEventListener('click', moveSelectedToOwnGroup);
+    bindLayoutControls();
+    bindEffectTabs();
 
     $$('#auto-group .seg').forEach((button) => {
       button.addEventListener('click', async () => {

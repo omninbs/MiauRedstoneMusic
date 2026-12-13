@@ -842,13 +842,18 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
         return False
     planned: List[Tuple[str, Tuple[int, int, int]]] = []
     y = donor_y
+    rise = target_y - donor_y
     # 爬升段放在捐赠轨道旁边一列，避免把桥的实心方块压在捐赠轨道
     # 自己的红石粉正上方（那会形成「强充能方块→弱充能方块→红石粉」的错误链路）。
     climb_z = donor_z
     if target_z != donor_z:
         climb_z = donor_z + (1 if target_z > donor_z else -1)
+    elif rise > 0 and steps > rise:
+        # 目标轨道在捐赠轨道「正上方」：爬升段整体侧移一格，避免桥的
+        # 方块 / 红石粉 / 支撑一路压在捐赠轨道自己的音符盒正上方（闷音），
+        # 或把中继器叠在捐赠中继器头顶（游戏里没有实体支撑 → 浮空）。
+        climb_z = donor_z + 1
     z = climb_z
-    rise = target_y - donor_y
 
     # ── 爬升段（先爬升，避免在捐赠音符盒所在格铺粉）──────────
     for t in range(rise):
@@ -902,6 +907,23 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
     if z != target_z or y != target_y:
         return False
 
+    # 支撑方块也纳入预检：它可能正好落在某个音符盒的正上方（闷音），
+    # 旧实现是在落笔阶段懒补支撑、完全没做检查，这就是「桥压过音符盒
+    # 上方导致闷音」的根源。这里先把所有缺失的支撑补进 planned，
+    # 让下面的冲突检查统一覆盖。
+    solid_planned = {position for kind, position in planned
+                     if kind in ("block", "pad")}
+    supports: List[Tuple[str, Tuple[int, int, int]]] = []
+    for kind, position in planned:
+        if kind not in ("dust", "repeater", "pad"):
+            continue
+        below = (position[0], position[1] - 1, position[2])
+        if below in writer.blocks or below in solid_planned:
+            continue
+        solid_planned.add(below)
+        supports.append(("support", below))
+    planned.extend(supports)
+
     # 先整体检查冲突，再落笔，避免只写一半
     for kind, position in planned:
         if protected is not None and position in protected:
@@ -918,6 +940,13 @@ def _build_bridge(writer: BlockWriter, label: str, base_x: int,
         below_block = writer.blocks.get(below)
         # 音符盒正上方不能有任何方块（包括红石粉 / 中继器 / 支撑）
         if below_block is not None and below_block.startswith("minecraft:note_block"):
+            return False
+        # 红石粉 / 中继器必须落在实心方块上：下方已经是红石粉或中继器
+        # 时既不能直接叠（游戏里没有实体支撑 → 浮空掉落），也没法再垫
+        # 支撑，只能放弃这条桥、换下一个候选或回退完整轨道。
+        if kind in ("dust", "repeater") and below_block is not None and (
+                below_block == DUST or "repeater" in below_block
+                or "comparator" in below_block):
             return False
         existing = writer.blocks.get(position)
         if existing is None:
@@ -1609,8 +1638,8 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
     if run_audit:
         # 用几何规则独立复核一次串线（含线路桥），作为最后一道保险
         try:
-            from .verifier import (check_crossing, check_dust_endpoints,
-                                   check_power_paths, world_from_commands)
+            from simulators.redstone_sim import (check_crossing, check_dust_endpoints,
+                                      check_power_paths, world_from_commands)
             world = world_from_commands(commands)
             crossing_info = check_crossing(world)
             meta["world_crossing"] = crossing_info["count"]
@@ -1641,7 +1670,7 @@ def build_curve_commands(virtual_layers: List[dict], layer_to_group: Dict[int, i
     else:
         # 验证路径：不做生成期自检，直接把最终结构交给验证器统一审计一次，
         # 省掉「解析命令字符串 → 再审计 → 再解析一次」的重复开销。
-        from .verifier.blocks import parse_block
+        from simulators.redstone_sim import parse_block
         meta["world"] = {position: parse_block(text)
                          for position, text in writer.blocks.items()}
         meta["world_crossing"] = 0

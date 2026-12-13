@@ -1,0 +1,110 @@
+[16:44:55] [ServerMain/INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.4+7-LTS; Azul Systems, Inc. Zulu25.36+15-CA) on Windows 11 10.0 (amd64)
+[16:44:55] [ServerMain/INFO]: [bootstrap] Loading Paper 26.2-135-ver/26.2@e4d6dfd (2026-10-25T11:18:00Z) for Minecraft 26.2
+[16:44:55] [ServerMain/INFO]: [PluginInitializerManager] Initializing plugins...
+[16:44:55] [CrashReport preload thread/WARN]: [oshi.util.platform.windows.WmiQueryHandler] COM exception querying Win32_Processor, which might not be on your system. Will not attempt to query it again. Error was -2147217405: (HRESULT: 80041003)
+[16:44:55] [CrashReport preload thread/WARN]: [oshi.util.platform.windows.WmiQueryHandler] COM exception querying Win32_Processor, which might not be on your system. Will not attempt to query it again. Error was -2147217405: (HRESULT: 80041003)
+[16:44:55] [ServerMain/INFO]: [PluginInitializerManager] Initialized 1 plugin
+[16:44:55] [ServerMain/INFO]: [PluginInitializerManager] Bukkit plugins (1):
+ - PaperVerify (0.1)
+[16:44:55] [CrashReport preload thread/WARN]: [oshi.util.platform.windows.WmiQueryHandler] COM exception querying Win32_PhysicalMemory, which might not be on your system. Will not attempt to query it again. Error was -2147217405: (HRESULT: 80041003)
+[16:44:56] [CrashReport preload thread/WARN]: [oshi.util.platform.windows.WmiQueryHandler] COM exception querying Win32_OperatingSystem, which might not be on your system. Will not attempt to query it again. Error was -2147217405: (HRESULT: 80041003)
+[16:44:58] [DataConverter MCTypeRegistry init thread/INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Initialising converters for DataConverter...
+[16:44:58] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[16:44:58] [DataConverter MCTypeRegistry init thread/INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Finished initialising converters for DataConverter in 407.2ms
+[16:45:00] [ServerMain/INFO]: Loaded 1585 recipes
+[16:45:00] [ServerMain/INFO]: Loaded 1688 advancements
+[16:45:00] [Server thread/INFO]: Starting minecraft server version 26.2
+[16:45:00] [Server thread/INFO]: Loading properties
+[16:45:00] [Server thread/INFO]: This server is running Paper version 26.2-135-ver/26.2@e4d6dfd (2026-10-25T11:18:00Z) (Implementing API version 26.2.build.135-stable)
+[16:45:00] [Server thread/INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[16:45:00] [Server thread/INFO]: Using 4 threads for Netty based IO
+[16:45:00] [Server thread/INFO]: Server Ping Player Sample Count: 12
+[16:45:01] [Server thread/INFO]: [MoonriseCommon] Paper is using 5 worker threads, 1 I/O threads
+[16:45:01] [Server thread/INFO]: Default game type: CREATIVE
+[16:45:01] [Server thread/INFO]: Generating keypair
+[16:45:01] [Server thread/INFO]: Starting Minecraft server on *:25566
+[16:45:01] [Server thread/INFO]: Paper: Using Java compression from Velocity.
+[16:45:01] [Server thread/INFO]: Paper: Using Java cipher from Velocity.
+[16:45:01] [Server thread/INFO]: [PaperVerify] Loading server plugin PaperVerify v0.1
+[16:45:01] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:45:01] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:45:01] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:45:01] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:45:01] [Server thread/INFO]: Preparing level "verify"
+[16:45:02] [Server thread/INFO]: Loading 4234 persistent chunks for level 'minecraft:overworld'...
+[16:45:02] [Server thread/INFO]: Preparing spawn area: 0%
+[16:45:03] [Server thread/INFO]: Preparing spawn area: 0%
+[16:45:03] [Server thread/INFO]: Preparing spawn area: 0%
+[16:45:04] [Server thread/INFO]: Preparing spawn area: 0%
+[16:45:04] [Server thread/INFO]: Preparing spawn area: 0%
+[16:45:05] [Server thread/INFO]: Preparing spawn area: 5%
+[16:45:05] [Server thread/INFO]: Preparing spawn area: 99%
+[16:45:05] [Server thread/INFO]: Prepared spawn area in 3016 ms
+[16:45:05] [Server thread/INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[16:45:05] [Server thread/INFO]: Prepared spawn area in 14 ms
+[16:45:05] [Server thread/INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[16:45:05] [Server thread/INFO]: Prepared spawn area in 15 ms
+[16:45:05] [Server thread/INFO]: Done preparing level "verify" (3.857s)
+[16:45:05] [Server thread/INFO]: [PaperVerify] Enabling PaperVerify v0.1
+[16:45:05] [Server thread/INFO]: [spark] The spark profiler will not be enabled because it is currently disabled in the configuration.
+[16:45:05] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:overworld
+[16:45:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:the_nether
+[16:45:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:the_end
+[16:45:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:45:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:45:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:45:06] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:45:06] [Server thread/INFO]: Running delayed init tasks
+[16:45:06] [Server thread/INFO]: Done (11.644s)! For help, type "help"
+[16:45:07] [Server thread/INFO]: [PaperVerify] 结构解析：方块=592 音符=5 中继器=131 铜灯=6
+[16:45:07] [Server thread/INFO]: [PaperVerify] 结构贴地：origin=(8512,-59,512)，地表 y=-61
+[16:45:08] [Server thread/INFO]: [PaperVerify] 已 force-load 结构涉及区块
+[16:45:08] [Server thread/INFO]: [PaperVerify] 已对 137 个红石元件做一次方块更新
+[16:45:08] [Server thread/INFO]: [PaperVerify] 粘贴 592 个方块，用时 396 ms
+[16:45:08] [Server thread/INFO]: [PaperVerify] 开始采集，起始 tick 19，目标 2562 tick
+[16:45:08] [Server thread/INFO]: [PaperVerify] 打开拉杆 8488,-55,512
+[16:45:08] [Server thread/INFO]: [PaperVerify] 打开拉杆 8488,-55,576
+[16:45:08] [Server thread/INFO]: [PaperVerify] 打开拉杆 8488,-59,640
+[16:45:10] [Server thread/INFO]: [PaperVerify] 关闭拉杆 8488,-55,512
+[16:45:10] [Server thread/INFO]: [PaperVerify] 关闭拉杆 8488,-55,576
+[16:45:10] [Server thread/INFO]: [PaperVerify] 关闭拉杆 8488,-59,640
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: *************************************************************************************
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: You are running the latest build for your Minecraft version (26.2)
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: However, you are 2 releases behind the latest stable release (26.3)!
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: It is recommended that you update as soon as possible
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: https://papermc.io/downloads/paper
+[16:45:10] [Paper Async Task Handler Thread - 0/WARN]: *************************************************************************************
+[16:45:11] [Server thread/INFO]: [PaperVerify] 采集结束，通电上升沿 20，NotePlayEvent 20，取消 0，自定义头颅 0，拉杆操作 6，停服
+[16:45:11] [Server thread/INFO]: Stopping server
+[16:45:11] [Server thread/INFO]: [PaperVerify] Disabling PaperVerify v0.1
+[16:45:11] [Server thread/INFO]: Saving players
+[16:45:11] [Server thread/INFO]: Saving worlds
+[16:45:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:overworld
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Saved 1012 block chunks, 98 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.28s
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[16:45:11] [Server thread/INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[16:45:12] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:the_nether
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[16:45:12] [Server thread/INFO]: Saving chunks for level 'ServerLevel[verify]'/minecraft:the_end
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[16:45:12] [Server thread/INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[16:45:12] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:45:12] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:45:12] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:45:12] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:45:12] [Server thread/INFO]: Waiting for all RegionFile I/O tasks to complete...
+[16:45:12] [Server thread/INFO]: All RegionFile I/O tasks to complete
+[16:45:12] [Server thread/INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[16:45:12] [Server thread/INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...

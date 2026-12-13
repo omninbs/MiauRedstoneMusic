@@ -415,7 +415,7 @@ def test_crossing_detector():
 # ── 测试 8：红石充能方向 ───────────────────────────────────
 
 def test_redstone_charging():
-    print("测试 8：红石充能方向（强充能方块上方红石粉有电，下方没电）")
+    print("测试 8：红石充能方向（强充能方块上方/下方粉都有电）")
     chk = Checks()
     up = [
         "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
@@ -442,22 +442,21 @@ def test_redstone_charging():
         "setblock 6 63 0 minecraft:note_block[note=0]",
     ]
     downward = Simulator(world_from_commands(down)).run([(-1, 64, 0)], max_ticks=20)
-    chk.ok(len(downward["events"]) == 0,
-           f"强充能方块下方的红石粉不应导通，实际事件 {len(downward['events'])}")
+    chk.ok(len(downward["events"]) == 1,
+           f"强充能方块下方的红石粉应导通，实际事件 {len(downward['events'])}")
 
-    # 弱充能方块可以作为中继器输入：音符盒被强充能后，水平相邻的
-    # 空音符（导体）变成弱充能方块，再接下一级中继器的背面。
+    # 充能方块可以作为中继器输入：音符盒被强充能后，下一级中继器
+    # 直接把它当作“被充能方块”捕获（AGNETS §3.2）。
     weak = [
         "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
         "setblock 1 64 0 minecraft:note_block[note=0]",
-        "setblock 1 64 1 minecraft:oak_planks",
-        "setblock 2 64 1 minecraft:repeater[facing=west,delay=1]",
-        "setblock 3 64 1 minecraft:note_block[note=1]",
+        "setblock 2 64 0 minecraft:repeater[facing=west,delay=1]",
+        "setblock 3 64 0 minecraft:note_block[note=1]",
     ]
     weak_sim = Simulator(world_from_commands(weak)).run([(-1, 64, 0)], max_ticks=20)
-    # 第一个音符盒被 R1 强充能发声，第二个靠弱充能方块续链发声
+    # 第一个音符盒被 R1 强充能发声，第二个靠这个充能方块供能中继器发声
     chk.ok(len(weak_sim["events"]) == 2,
-           f"弱充能方块应能给中继器输入端供能，实际事件 {len(weak_sim['events'])}")
+           f"充能方块应能给中继器输入端供能，实际事件 {len(weak_sim['events'])}")
     return chk.report("redstone")
 
 
@@ -882,7 +881,7 @@ def test_dust_endpoint_rules():
     chk.ok(len(events) == 1 and events[0]["pitch"] == 0,
            f"弱充能应只激活相邻音符盒，实际 {events}")
 
-    # D. 强充能方块：上方粉有电、下方粉没电
+    # D. 强充能方块：上方粉、下方粉都有电（AGNETS §2/§5）
     charging = [
         "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
         "setblock 1 64 0 minecraft:stone",
@@ -894,16 +893,17 @@ def test_dust_endpoint_rules():
         "setblock 3 63 0 minecraft:note_block[note=2]",
     ]
     events = _sim(charging, [(-1, 64, 0)])["events"]
-    chk.ok(len(events) == 1 and events[0]["pos"][1] == 65,
-           f"只应有上方音符盒发声，实际 {events}")
+    chk.ok(len(events) == 2 and {entry["pos"][1] for entry in events} == {65, 63},
+           f"强充能方块上方和下方的粉都应有电，实际 {events}")
 
-    # E. 中继器输入端可以捕获弱充能方块
+    # E. 中继器输入端可以捕获被粉端点弱充能的方块
     weak_input = [
         "setblock 0 64 0 minecraft:repeater[facing=west,delay=1]",
-        "setblock 1 64 0 minecraft:stone",
-        "setblock 1 64 1 minecraft:stone",
-        "setblock 2 64 1 minecraft:repeater[facing=west,delay=1]",
-        "setblock 3 64 1 minecraft:note_block[note=0]",
+        "setblock 1 64 0 minecraft:redstone_wire",
+        "setblock 2 64 0 minecraft:redstone_wire",
+        "setblock 3 64 0 minecraft:stone",
+        "setblock 4 64 0 minecraft:repeater[facing=west,delay=1]",
+        "setblock 5 64 0 minecraft:note_block[note=0]",
     ]
     events = _sim(weak_input, [(-1, 64, 0)])["events"]
     chk.ok(len(events) == 1, f"弱充能方块应能供能中继器输入端，实际 {len(events)}")

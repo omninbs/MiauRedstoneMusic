@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Montagem_Miau.nbs",
+    "previous": 1073,
+    "changed_layer": 455,
+    "verified": true,
+    "seconds": 0.086,
+    "notes": 2784,
+    "saved_notes": 1195,
+    "voice_plans": 20,
+    "saved_voice_notes": 329,
+    "saved_ratio": 0.4292
+  },
+  {
+    "name": "Someone_in_the_crowd.nbs",
+    "previous": 956,
+    "changed_layer": 393,
+    "verified": true,
+    "seconds": 0.06,
+    "notes": 2199,
+    "saved_notes": 1152,
+    "voice_plans": 36,
+    "saved_voice_notes": 472,
+    "saved_ratio": 0.5239
+  },
+  {
+    "name": "We Never精简.nbs",
+    "previous": 1743,
+    "changed_layer": 552,
+    "verified": true,
+    "seconds": 0.226,
+    "notes": 3756,
+    "saved_notes": 1919,
+    "voice_plans": 60,
+    "saved_voice_notes": 668,
+    "saved_ratio": 0.5109
+  },
+  {
+    "name": "勾指起誓.nbs",
+    "previous": 1502,
+    "changed_layer": 55,
+    "verified": true,
+    "seconds": 0.32,
+    "notes": 4092,
+    "saved_notes": 1644,
+    "voice_plans": 45,
+    "saved_voice_notes": 677,
+    "saved_ratio": 0.4018
+  },
+  {
+    "name": "失眠.nbs",
+    "previous": 1044,
+    "changed_layer": 526,
+    "verified": true,
+    "seconds": 0.41,
+    "notes": 3368,
+    "saved_notes": 1207,
+    "voice_plans": 61,
+    "saved_voice_notes": 606,
+    "saved_ratio": 0.3584
+  }
+]

@@ -1,0 +1,863 @@
+{
+  "song": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Someone_in_the_crowd.nbs",
+  "ticks": 479,
+  "notes": 2199,
+  "loops": [
+    {
+      "tone": [
+        5,
+        35
+      ],
+      "start": 20,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 8,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        0,
+        35
+      ],
+      "start": 20,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 9,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        35
+      ],
+      "start": 20,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        0,
+        37
+      ],
+      "start": 60,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 8,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        5,
+        37
+      ],
+      "start": 60,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 9,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        37
+      ],
+      "start": 100,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 7,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        42
+      ],
+      "start": 100,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        37
+      ],
+      "start": 260,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 7,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        42
+      ],
+      "start": 260,
+      "notes": 20,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 19
+    },
+    {
+      "tone": [
+        6,
+        37
+      ],
+      "start": 60,
+      "notes": 15,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 14
+    },
+    {
+      "tone": [
+        0,
+        42
+      ],
+      "start": 100,
+      "notes": 15,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 8,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 14
+    },
+    {
+      "tone": [
+        5,
+        42
+      ],
+      "start": 100,
+      "notes": 15,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 9,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 14
+    },
+    {
+      "tone": [
+        6,
+        39
+      ],
+      "start": 20,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 78,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        41
+      ],
+      "start": 60,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        46
+      ],
+      "start": 100,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        41
+      ],
+      "start": 220,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        37
+      ],
+      "start": 220,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        46
+      ],
+      "start": 260,
+      "notes": 8,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 7
+    },
+    {
+      "tone": [
+        6,
+        41
+      ],
+      "start": 28,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 78,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        42
+      ],
+      "start": 68,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        49
+      ],
+      "start": 108,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        46
+      ],
+      "start": 148,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        37
+      ],
+      "start": 188,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        41
+      ],
+      "start": 188,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        42
+      ],
+      "start": 228,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 6,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        39
+      ],
+      "start": 228,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        49
+      ],
+      "start": 268,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    },
+    {
+      "tone": [
+        6,
+        46
+      ],
+      "start": 308,
+      "notes": 7,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        1
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 5,
+      "velocity": 62,
+      "panning": 100,
+      "saved_notes": 6
+    }
+  ],
+  "branches": [
+    {
+      "a": 280,
+      "b": 300,
+      "length": 5,
+      "prefix_start": 280,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        280,
+        300,
+        315
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 112,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 56
+    },
+    {
+      "a": 240,
+      "b": 250,
+      "length": 8,
+      "prefix_start": 240,
+      "prefix_length": 8,
+      "shared_ticks": 8,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        240,
+        250
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 94,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 47
+    },
+    {
+      "a": 200,
+      "b": 210,
+      "length": 8,
+      "prefix_start": 200,
+      "prefix_length": 8,
+      "shared_ticks": 8,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        200,
+        210
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 76,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 38
+    },
+    {
+      "a": 40,
+      "b": 50,
+      "length": 5,
+      "prefix_start": 40,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        40,
+        50
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 72,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 36
+    },
+    {
+      "a": 120,
+      "b": 130,
+      "length": 5,
+      "prefix_start": 120,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        120,
+        130
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 72,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 36
+    },
+    {
+      "a": 140,
+      "b": 155,
+      "length": 5,
+      "prefix_start": 140,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        140,
+        155
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 72,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 36
+    },
+    {
+      "a": 160,
+      "b": 180,
+      "length": 5,
+      "prefix_start": 160,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        160,
+        180
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 56,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 28
+    },
+    {
+      "a": 320,
+      "b": 400,
+      "length": 5,
+      "prefix_start": 320,
+      "prefix_length": 5,
+      "shared_ticks": 5,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        320,
+        400
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 40,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 20
+    },
+    {
+      "a": 375,
+      "b": 445,
+      "length": 4,
+      "prefix_start": 375,
+      "prefix_length": 4,
+      "shared_ticks": 4,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        375,
+        445
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 32,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 16
+    },
+    {
+      "a": 383,
+      "b": 393,
+      "length": 6,
+      "prefix_start": 383,
+      "prefix_length": 6,
+      "shared_ticks": 6,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        383,
+        393
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 18,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 9
+    }
+  ],
+  "loop_runs": 28,
+  "branch_plans": 10,
+  "exact_branch_plans": 10,
+  "similar_branch_plans": 0,
+  "saved_loop_notes": 315,
+  "saved_branch_notes": 322,
+  "saved_notes": 637,
+  "net_blocks": 1050,
+  "saved_ratio": 0.2897,
+  "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Someone_in_the_crowd.nbs",
+  "optimized_nbs": "C:\\Users\\MSI\\Desktop\\MiauRedstoneMusic\\out\\lr_sample_check_01\\Someone_in_the_crowd_optimized.nbs",
+  "decompose_json": "C:\\Users\\MSI\\Desktop\\MiauRedstoneMusic\\out\\lr_sample_check_01\\Someone_in_the_crowd_decompose.json",
+  "written_notes": 1562,
+  "folded_notes": 637,
+  "optimized_ratio": 0.7103
+}

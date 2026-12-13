@@ -540,4 +540,322 @@
   }
 
   window.MiauEditor2D = MiauEditor2D;
+
+  /* ── 2D 平面轨道布局编辑器 ───────────────────────────────
+   * 视角：站在轨道末端沿 -X 看，看到的是 Z-Y 截面。
+   *   横向 = 侧向 Z（结构中心轴 Z=0 为原点，向右为正）
+   *   纵向 = 高度 Y（地面 Y=0 为原点，向上为正）
+   * 每个分组画成一个可拖动的方块；拖动只改 (Y, Z)，X 仍由歌曲 tick 决定。
+   */
+  class MiauLayout2D {
+    constructor(canvas, options) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.options = options || {};
+      this.markers = [];
+      this.selected = null;
+      this.locked = false;
+      this.scale = 18;
+      this.tx = 260;
+      this.ty = 260;
+      this.width = 600;
+      this.height = 400;
+      this.drag = null;
+      this.pan = null;
+      this._userMoved = false;
+      this._bind();
+      this.resize();
+    }
+
+    _bind() {
+      const canvas = this.canvas;
+      canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+      canvas.addEventListener('pointerdown', (event) => this._pointerDown(event));
+      canvas.addEventListener('pointermove', (event) => this._pointerMove(event));
+      canvas.addEventListener('pointerup', (event) => this._pointerUp(event));
+      canvas.addEventListener('pointercancel', (event) => this._pointerUp(event));
+      canvas.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        this._zoomAt(event.clientX - rect.left, event.clientY - rect.top,
+          Math.exp(-event.deltaY * 0.0016));
+      }, { passive: false });
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = this.canvas.clientWidth || 600;
+      const height = this.canvas.clientHeight || 400;
+      this.canvas.width = Math.round(width * dpr);
+      this.canvas.height = Math.round(height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.width = width;
+      this.height = height;
+      if (!this._userMoved) this.fit();
+      else this.draw();
+    }
+
+    setLocked(locked) {
+      this.locked = !!locked;
+      this.draw();
+    }
+
+    setMarkers(items, selected) {
+      this.markers = items || [];
+      if (selected !== undefined) this.selected = selected;
+      if (!this._userMoved) this.fit();
+      else this.draw();
+    }
+
+    setSelected(gid) {
+      this.selected = gid;
+      this.draw();
+    }
+
+    updateMarker(gid, position) {
+      const marker = this.markers.find((item) => item.gid === gid);
+      if (!marker) return;
+      if (position.y !== undefined) marker.y = position.y;
+      if (position.side !== undefined) {
+        marker.side = position.side;
+        marker.z = position.side;
+      }
+      this.draw();
+    }
+
+    fit() {
+      if (!this.width || !this.height) return;
+      let minSide = 0;
+      let maxSide = 0;
+      let minY = 0;
+      let maxY = 0;
+      this.markers.forEach((item) => {
+        minSide = Math.min(minSide, item.side);
+        maxSide = Math.max(maxSide, item.side);
+        minY = Math.min(minY, item.y);
+        maxY = Math.max(maxY, item.y);
+      });
+      // 以中心轴对称留白，保证原点居中可读
+      const halfSpan = Math.max(8, Math.abs(minSide), Math.abs(maxSide)) + 4;
+      minSide = -halfSpan;
+      maxSide = halfSpan;
+      minY = Math.min(minY - 3, -2);
+      maxY = Math.max(maxY + 4, 10);
+      const sx = (this.width - 70) / (maxSide - minSide);
+      const sy = (this.height - 60) / (maxY - minY);
+      this.scale = clamp(Math.min(sx, sy), 8, 56);
+      this.tx = this.width / 2;
+      this.ty = this.height - 30 + minY * this.scale;
+      // 若内容偏上，重新垂直居中
+      const contentMid = (minY + maxY) / 2;
+      this.ty = this.height / 2 + contentMid * this.scale;
+      this._userMoved = false;
+      this.draw();
+    }
+
+    zoomBy(factor) {
+      this._zoomAt(this.width / 2, this.height / 2, factor);
+    }
+
+    _zoomAt(sx, sy, factor) {
+      const next = clamp(this.scale * factor, 8, 56);
+      if (next === this.scale) return;
+      const wz = (sx - this.tx) / this.scale;
+      const wy = (this.ty - sy) / this.scale;
+      this.scale = next;
+      this.tx = sx - wz * next;
+      this.ty = sy + wy * next;
+      this._userMoved = true;
+      this.draw();
+    }
+
+    _rectOf(marker) {
+      const halfW = 1.6 * this.scale;
+      const halfH = 0.6 * this.scale;
+      const cx = this.tx + marker.side * this.scale;
+      const cy = this.ty - marker.y * this.scale;
+      return { x0: cx - halfW, x1: cx + halfW, y0: cy - halfH, y1: cy + halfH };
+    }
+
+    _hit(px, py) {
+      for (let i = this.markers.length - 1; i >= 0; i -= 1) {
+        const rect = this._rectOf(this.markers[i]);
+        if (px >= rect.x0 && px <= rect.x1 && py >= rect.y0 && py <= rect.y1) {
+          return this.markers[i];
+        }
+      }
+      return null;
+    }
+
+    _pointerDown(event) {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = event.clientX - rect.left;
+      const py = event.clientY - rect.top;
+      const marker = this._hit(px, py);
+      if (marker && !this.locked) {
+        this.selected = marker.gid;
+        this.drag = {
+          gid: marker.gid,
+          dx: (px - this.tx) / this.scale - marker.side,
+          dy: (this.ty - py) / this.scale - marker.y,
+        };
+        this.canvas.setPointerCapture(event.pointerId);
+        this.options.onSelect && this.options.onSelect(marker.gid);
+        this.draw();
+        return;
+      }
+      if (marker) {
+        this.selected = marker.gid;
+        this.options.onSelect && this.options.onSelect(marker.gid);
+        this.draw();
+      }
+      this.pan = { px: px, py: py, tx: this.tx, ty: this.ty };
+      this.canvas.setPointerCapture(event.pointerId);
+    }
+
+    _pointerMove(event) {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = event.clientX - rect.left;
+      const py = event.clientY - rect.top;
+      if (this.drag) {
+        const marker = this.markers.find((item) => item.gid === this.drag.gid);
+        if (!marker) return;
+        const side = clamp(Math.round((px - this.tx) / this.scale - this.drag.dx), -128, 128);
+        const y = clamp(Math.round((this.ty - py) / this.scale - this.drag.dy), -24, 96);
+        marker.side = side;
+        marker.z = side;
+        marker.y = y;
+        this.options.onMove && this.options.onMove(marker.gid, { y: y, side: side }, false);
+        this.draw();
+        return;
+      }
+      if (this.pan) {
+        this.tx = this.pan.tx + (px - this.pan.px);
+        this.ty = this.pan.ty + (py - this.pan.py);
+        this._userMoved = true;
+        this.draw();
+      }
+    }
+
+    _pointerUp(event) {
+      if (event && event.pointerId !== undefined && this.canvas.hasPointerCapture &&
+          this.canvas.hasPointerCapture(event.pointerId)) {
+        this.canvas.releasePointerCapture(event.pointerId);
+      }
+      if (this.drag) {
+        const marker = this.markers.find((item) => item.gid === this.drag.gid);
+        const gid = this.drag.gid;
+        this.drag = null;
+        if (marker) {
+          this.options.onMove && this.options.onMove(gid, { y: marker.y, side: marker.side }, true);
+        }
+      }
+      this.pan = null;
+    }
+
+    draw() {
+      const ctx = this.ctx;
+      const width = this.width;
+      const height = this.height;
+      ctx.clearRect(0, 0, width, height);
+      this._drawGrid(ctx, width, height);
+      this._drawAxes(ctx, width, height);
+      this.markers.forEach((marker) => this._drawMarker(ctx, marker));
+    }
+
+    _drawGrid(ctx, width, height) {
+      const step = this.scale;
+      if (step < 4) return;
+      const startZ = Math.floor((-this.tx) / step);
+      const endZ = Math.ceil((width - this.tx) / step);
+      const startY = Math.floor((this.ty - height) / step);
+      const endY = Math.ceil(this.ty / step);
+      ctx.lineWidth = 1;
+      for (let z = startZ; z <= endZ; z += 1) {
+        const px = Math.round(this.tx + z * step) + 0.5;
+        ctx.strokeStyle = z === 0 ? 'rgba(111,216,255,0.35)'
+          : (z % 5 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.035)');
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+        ctx.stroke();
+      }
+      for (let y = startY; y <= endY; y += 1) {
+        const py = Math.round(this.ty - y * step) + 0.5;
+        ctx.strokeStyle = y === 0 ? 'rgba(255,139,61,0.32)'
+          : (y % 5 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.035)');
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(width, py);
+        ctx.stroke();
+      }
+    }
+
+    _drawAxes(ctx, width, height) {
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.font = '400 9px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const step = this.scale;
+      for (let z = Math.floor((-this.tx) / step); z <= Math.ceil((width - this.tx) / step); z += 1) {
+        if (z % 5 !== 0) continue;
+        const px = Math.round(this.tx + z * step) + 0.5;
+        ctx.fillRect(px, height - 8, 1, 5);
+        ctx.fillText(String(z), px, height - 20);
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let y = Math.floor((this.ty - height) / step); y <= Math.ceil(this.ty / step); y += 1) {
+        if (y % 5 !== 0) continue;
+        const py = Math.round(this.ty - y * step) + 0.5;
+        ctx.fillRect(26, py, 5, 1);
+        ctx.fillText(String(y), 23, py);
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(111,216,255,0.75)';
+      ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+      ctx.fillText('中心轴 Z → / 高度 Y ↑', 10, 10);
+    }
+
+    _drawMarker(ctx, marker) {
+      const rect = this._rectOf(marker);
+      const selected = marker.gid === this.selected;
+      const master = !!marker.master;
+      ctx.save();
+      ctx.beginPath();
+      const r = 4;
+      const w = rect.x1 - rect.x0;
+      const h = rect.y1 - rect.y0;
+      ctx.moveTo(rect.x0 + r, rect.y0);
+      ctx.arcTo(rect.x1, rect.y0, rect.x1, rect.y1, r);
+      ctx.arcTo(rect.x1, rect.y1, rect.x0, rect.y1, r);
+      ctx.arcTo(rect.x0, rect.y1, rect.x0, rect.y0, r);
+      ctx.arcTo(rect.x0, rect.y0, rect.x1, rect.y0, r);
+      ctx.closePath();
+      if (master) {
+        ctx.fillStyle = selected ? 'rgba(255,139,61,0.34)' : 'rgba(255,139,61,0.2)';
+        ctx.strokeStyle = selected ? '#ffb173' : 'rgba(255,139,61,0.7)';
+      } else {
+        ctx.fillStyle = selected ? 'rgba(111,216,255,0.3)' : 'rgba(111,216,255,0.16)';
+        ctx.strokeStyle = selected ? '#a9ecff' : 'rgba(111,216,255,0.62)';
+      }
+      ctx.fill();
+      ctx.lineWidth = selected ? 2 : 1.2;
+      ctx.stroke();
+      ctx.fillStyle = selected ? '#ffffff' : 'rgba(238,240,244,0.9)';
+      ctx.font = '600 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(marker.label || ('组 ' + (marker.gid + 1)), (rect.x0 + rect.x1) / 2,
+        (rect.y0 + rect.y1) / 2);
+      ctx.restore();
+    }
+
+    dispose() {
+      this.markers = [];
+    }
+  }
+
+  window.MiauLayout2D = MiauLayout2D;
 })();
