@@ -21,12 +21,12 @@ def check(condition: bool, message: str) -> None:
 def test_available() -> None:
     print("测试 1：全部 LR 参考件可加载")
     names = available()
-    check(len(names) == 11, f"应加载 11 个模板，实际 {len(names)}")
+    check(len(names) == 19, f"应加载 19 个模板，实际 {len(names)}")
     expect = {
-        "LR1": (40, (15, 1, 5), 27),
-        "LR-Loop-11gt": (15, (4, 1, 6), 2),
-        "LR-Loop-14gt": (18, (7, 1, 8), 2),
-        "LR-2jz": (20, (11, 1, 4), 0),
+        "LR1": (43, (16, 1, 8), 27),
+        "LR-Loop-11gt": (18, (9, 1, 10), 2),
+        "LR-Loop-14gt": (17, (8, 1, 8), 2),
+        "LR-2jz": (22, (13, 1, 8), 0),
     }
     for name, (blocks, size, notes) in expect.items():
         t = get(name)
@@ -50,9 +50,10 @@ def test_overrides() -> None:
     print("测试 3：overrides 只改属性")
     t = get("LR-Loop-11gt")
     world = {}
-    place(world, t, overrides={(0, 0, 2): {"delay": "3"}})
-    check("delay=3" in world[(0, 0, 2)], "delay 应被覆盖为 3")
-    check(world[(0, 0, 3)].startswith("minecraft:repeater"),
+    place(world, t, overrides={(2, 0, 3): {"delay": "3"}})
+    check("delay=3" in world[(2, 0, 3)], "delay 应被覆盖为 3")
+    check("delay=4" in t.blocks[(2, 0, 3)], "修改后缓存的模板应不变")
+    check(world[(3, 0, 3)] == t.blocks[(3, 0, 3)],
           "未覆盖的坐标应保持原样")
 
 

@@ -6,14 +6,15 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from miaunoteblock.fractal.logic.native_lr import compile_native
+from miaunoteblock.fractal.logic.native_lr import select_native
+from miaunoteblock.fractal.logic.rule90 import transitions
 from miaunoteblock.fractal.render import save_schem
 from simulators.paper_verify import driver, structure
 from simulators.paper_verify.oracle import actual_events
 from simulators.paper_verify.score20 import compare20
 import pynbs
 
-OUT = Path('cache/out/native')
+OUT = Path('cache/out/lr5')
 CASES = [('Crowd','Someone_in_the_crowd',52), ('Montagem','Montagem_Miau',44),
          ('WeNever','We Never精简',50), ('Gouzhi','勾指起誓',62), ('Shimian','失眠',50)]
 
@@ -27,10 +28,10 @@ def build(reuse=False):
     OUT.mkdir(exist_ok=True, parents=True)
     world, args, info = {}, [], {}
     for j,(short,ref,width) in enumerate(CASES):
-        name = 'MiauLR3_'+short
+        name = 'MiauLR5_'+short
         path = OUT/(name+'.schem')
         source = json.loads((Path('cache/out/lr_sample_check_04')/(ref+'_decompose.json')).read_bytes())['song']
-        w, m = compile_native(source,width)
+        w, m = select_native(source)
         if not reuse:
             save_schem(w,str(path))
         raw = structure.load_structure(str(path))
@@ -68,18 +69,18 @@ def measure(origin,mode,repeat=2,reuse=False):
 
 
 def check_bulbs(trace, origin, y0, z0, launches, m):
-    # Mirrored LSB and branch bulb toggle 1 rt after master. The carry
-    # toggles 1 rt later, only when the LSB became lit.
     wanted = Counter()
     for launch in launches:
-        for slot in range(4):
-            t = launch + m['master_gt'] + 2*slot*m['period'] + 2
-            lit = 'true' if slot % 2 == 0 else 'false'
-            for dx,dz in [(1,2),(-2,1)]:
-                wanted[f'{t}:{origin+dx},{y0},{z0+dz}={lit}'] += 1
-            if slot % 2 == 0:
-                carry = 'true' if slot == 0 else 'false'
-                wanted[f'{t+2}:{origin+3},{y0},{z0+2}={carry}'] += 1
+        for slot,bit,lit in transitions(2,4):
+            t = launch + m['master_gt'] + 2*(slot-1)*m['period']
+            wanted[f'{t}:{origin+2*bit-1},{y0},{z0+2}={str(bool(lit)).lower()}'] += 1
+            if bit == 1:
+                wanted[f'{t+2}:{origin-2},{y0},{z0+1}={str(bool(lit)).lower()}'] += 1
+        if m['inline']:
+            x,y,z=m['inline']['bulb']
+            for j in range(4):
+                t=launch+m['master_gt']+2*(j*m['period']+m['inline']['tap_rt'])
+                wanted[f'{t}:{origin+x},{y0+y},{z0+z}={str(j%2==0).lower()}']+=1
     seen = Counter(e for e in trace if abs(int(e.split('=')[0].split(',')[-1])-z0) < 48)
     return dict(expected=wanted.total(), actual=seen.total(), matched=(wanted & seen).total(),
                 missing=list(wanted-seen)[:2], extra=list(seen-wanted)[:2])
@@ -122,13 +123,17 @@ def check(r,info,origin,start,step,repeat):
             for e in observed:
                 x,y,z = e['pos']
                 positions[x-origin,y-y0,z-512-96*j].append(e['tick'])
+            inline={tuple(p[:3]):p[3] for p in m['inline'].get('sites',[])}
+            for x,y,z,bank,beat in m['inline'].get('sites',[]):
+                slots=[0,2] if bank=='A' else range(4)
+                assert positions[x,y,z]==[l+lead+2*(m['loop_start']+beat+j*m['period']) for l in launches for j in slots], (name,x,y,z,positions[x,y,z])
             for bank,slots in [('Main',[0]),('A',[0,2]),('B',[1,3]),('Loop',[0,1,2,3])]:
-                sites = [times for (_,y,z),times in positions.items()
-                         if ('Main' if y>=m['level'] else m['rows'][z])==bank]
+                sites = [times for (x,y,z),times in positions.items()
+                         if ('Main' if y>=m['level'] else inline.get((x,y,z),m['rows'].get(z)))==bank]
                 wrong = 0
                 for times in sites:
                     t0 = times[0]-launches[0]-lead
-                    if (bank!='Main' and not 0<=t0-slots[0]*2*m['period']<2*m['period']) or times != [
+                    if (bank!='Main' and not 0<=t0-2*m['loop_start']-slots[0]*2*m['period']<2*m['period']) or times != [
                             l+lead+t0+2*(slot-slots[0])*m['period'] for l in launches for slot in slots]:
                         wrong += 1
                 report['by_bank'][bank] = [len(sites),wrong]

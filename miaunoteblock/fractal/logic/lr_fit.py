@@ -28,6 +28,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import pynbs
 
 from ..nbs import NotePoint, Song, load_song, _round_half_up
+from .module_plan import plan_modules
 from .voices import voice_copies, voice_plans
 from .similar import (Segment, canonical_song, find_exact_segments, find_similar_segments,
                       song_columns)
@@ -591,7 +592,7 @@ def replay_lr(kept: Song, report: dict) -> Song:
 
 def analyze_lr(song: Song, min_loop: int = LOOP_MIN_NOTES, min_prefix: int = 4,
                min_similar: int = 6, tolerance: float = 0.2, *, tick_rate: float = 10.0,
-               cross_layer: bool = True, max_depth: int = 3) -> dict:
+               cross_layer: bool = True, max_depth: int = 3, module_source=None) -> dict:
     """外层先选大段，再从保留的源段与残余音中抽取子模块。深度 1 为原单层模式。
 
     nested 按折叠顺序存放；每层的分项统计只描述本层，顶层 saved_notes、
@@ -626,23 +627,30 @@ def analyze_lr(song: Song, min_loop: int = LOOP_MIN_NOTES, min_prefix: int = 4,
     root['saved_notes'] += root['saved_nested_notes']
     root['net_blocks'] += sum(v['net_blocks'] - v['link_cost'] for v in nested)
     root['saved_ratio'] = round(root['saved_notes'] / root['notes'], 4) if root['notes'] else 0.0
+    # 模块分解独立于旧折叠树，收益不重复累计。异网格时只使用原谱候选。
+    seeds = [(b['activation_ticks'], b['length']) for b in root['branches']]
+    if module_source is not None and tick_rate != song.tempo:
+        seeds = []
+    root['module_plan'] = plan_modules(song if module_source is None else module_source,
+                                       seeds=seeds)
     return root
 
 
 def optimize_song(path: str, out_dir: Optional[str] = None,
                   min_loop: int = LOOP_MIN_NOTES, min_prefix: int = 4,
                   min_similar: int = 6, tolerance: float = 0.2,
-                  tick_rate: float = 10.0, *, max_depth: int = 3) -> dict:
-    """生成优化后 NBS + 分解 JSON，返回报告（含输出路径）。
+                  tick_rate: Optional[float] = None, *, max_depth: int = 3) -> dict:
+    """默认按原谱分解。显式 tick_rate 仅对旧折叠树使用重采样。
 
-    分析在重采样网格上做（每 tick = 2gt，正好对应 LR-Loop 的脉冲间隔），
-    写回 NBS 时用原始网格音符，按读取时相同的半入规则映射折叠。
+    module_plan 始终基于未过滤的原始 NBS，独立验证全部音符和附属属性。
     """
-    song = load_song(path, tick_rate=tick_rate)
+    path = os.fspath(path)
     raw = load_song(path, native_ticks=True)
-    scale = tick_rate / float(song.tempo or 10.0)
+    song = raw if tick_rate is None else load_song(path, tick_rate=tick_rate)
+    rate = raw.tempo if tick_rate is None else tick_rate
+    scale = rate / raw.tempo
     report = analyze_lr(song, min_loop, min_prefix, min_similar, tolerance,
-                        tick_rate=tick_rate, max_depth=max_depth)
+                        tick_rate=rate, max_depth=max_depth, module_source=pynbs.read(path))
     columns = song_columns(song, detailed=True)
     folded = _fold_map(report, columns)
     kept: List[NotePoint] = []
@@ -705,12 +713,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
     out_dir = argv[1] if len(argv) > 1 else None
     report = optimize_song(argv[0], out_dir)
-    print(json.dumps({k: report[k] for k in (
+    summary = {k: report[k] for k in (
         "ticks", "notes", "loop_runs", "branch_plans",
         "exact_branch_plans", "similar_branch_plans", "saved_loop_notes",
         "saved_branch_notes", "saved_notes", "saved_ratio", "written_notes",
-        "voice_plans", "saved_voice_notes", "folded_notes", "optimized_nbs", "decompose_json")},
-        ensure_ascii=False, indent=2))
+        "voice_plans", "saved_voice_notes", "folded_notes", "optimized_nbs", "decompose_json")}
+    modules = report['module_plan']
+    summary['module_plan'] = {k: modules[k] for k in (
+        'clock', 'ticks', 'notes', 'candidate_status', 'saved_notes',
+        'estimated_net_blocks', 'filter_delay_gt', 'minimum_lead_gt', 'verification')}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 
 

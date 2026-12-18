@@ -46,7 +46,7 @@ def _rep(side, delay=1):
 def loop_pair(first=(0, 33), second=(0, 38)):
     """LR10, one lever change per playback; retain the observer's output conductor."""
     w = {}
-    for p, state in get('LR10').blocks.items():
+    for p, state in get('LR-循环触发-双循环衔接').blocks.items():
         x, _, z = p
         if p in ((0, 0, 0), (14, 0, 11), (8, 0, 4)) or 'snow' in state:
             continue

@@ -12,7 +12,7 @@ def _sub():
     return _comp('east').replace('compare,', 'subtract,')
 
 
-def ring(period=128):
+def ring(period=128, scheduler='rule90'):
     # Two unlit bits: 00 -> 11 -> 01 -> 10 -> 00 (lit flags LSB first).
     # Only the final 00 powers the side inhibit torch during the return pulse.
     w = {(0,0,0): STONE, (0,0,1): _rep('north'), (0,0,2): STONE,
@@ -47,6 +47,22 @@ def ring(period=128):
         d = min(3,extra)
         w[x,0,z] = _rep(side,1+d)
         extra -= d
+    if scheduler == 'rule90':
+        # Strong master -> dust -> raised common bus -> weakly powered
+        # supports next to both bulbs. Wait for the comparator before release.
+        w[0,0,1] = 'minecraft:redstone_wire[north=none,south=side,east=none,west=up,power=0]'
+        for x in (-1,-2,-3):
+            w[x,0,1] = STONE
+            w[x,1,1] = 'minecraft:redstone_wire[north=none,south=none,east=side,west=side,power=0]'
+        w[0,0,2] = _rep('north')
+        # Keep the return pulse high through the 2 gt comparator update.
+        last = path[-1]
+        if w[last[0],0,last[1]] == _rep('west'):
+            w[last[0],0,last[1]] = _rep('west',2)
+            # Move one tick from the gate approach to the return line.
+            w[0,0,8] = _rep('north')
+    elif scheduler != 'ripple':
+        raise ValueError('unknown scheduler')
     # A takes the odd rises of the LR2 bulb; B subtracts the same state
     # from a delayed copy of each master pulse. Neither path idles high.
     w[1,0,0] = _rep('west')
@@ -69,8 +85,10 @@ PORTS = {'A': (5,3,4,1), 'B': (6,0,10,-1), 'Loop': (2,-3,3,-1)}
 COLORS = {'A':'orange', 'B':'light_blue', 'Loop':'lime'}
 
 
-def split(events, period):
-    parts = [Counter((t%period,i,k) for t,i,k in events if t//period == j) for j in range(4)]
+def split(events, period, start=0):
+    if type(start) is not int or start < 0 or type(period) is not int or period <= 0:
+        raise ValueError('invalid loop window')
+    parts = [Counter(((t-start)%period,i,k) for t,i,k in events if (t-start)//period == j) for j in range(4)]
     a,b = parts[0]&parts[2], parts[1]&parts[3]
     common = a&b
     score = {'A':a-common, 'B':b-common, 'Loop':common}
@@ -87,7 +105,7 @@ def split(events, period):
     rest = Counter(events)
     for j in range(4):
         for (t,i,k),n in (score['B' if j%2 else 'A'] + common).items():
-            rest[t+j*period,i,k] -= n
+            rest[start+t+j*period,i,k] -= n
     if any(v < 0 for v in rest.values()):
         raise ValueError('overdrawn score')
     score['Main'] = +rest
@@ -123,8 +141,8 @@ def lay(w, track, x, z, delay):
         delay = -t
 
 
-def branch_layer(tracks, width, period):
-    w = ring(period)
+def branch_layer(tracks, width, period, scheduler, start, fixed=None):
+    w = ring(period, scheduler)
     ports = dict(PORTS)
     # Run the shared clock past all B tracks, keeping two air-separated rows.
     n = len(tracks['B'])
@@ -132,7 +150,7 @@ def branch_layer(tracks, width, period):
         w[2,0,-4-2*j] = _rep('south')
         w[2,0,-5-2*j] = STONE
     ports['Loop'] = (2,-3-2*n,3+n,-1)
-    lead = max(1, max(ports[name][2]+j+1-r[0][0] for name in ports for j,r in enumerate(tracks[name])))
+    lead = fixed or max(1, max(ports[name][2]+j+1-r[0][0] for name in ports for j,r in enumerate(tracks[name])))
     rows = {}
     for name,(x,z,base,sign) in ports.items():
         for j,r in enumerate(tracks[name]):
@@ -141,13 +159,13 @@ def branch_layer(tracks, width, period):
                 _put(w,(x,0,row-sign),_rep('north' if sign>0 else 'south'))
                 _put(w,(x,0,row),STONE)
             w[x,0,row] = 'minecraft:'+COLORS[name]+'_concrete'
-            lay(w,r,x,row,lead-base-j)
+            lay(w,r,x,row,lead-base-j+start)
             rows[row] = name
     folded,_ = fold_rows(_support(w),width)
     return folded,lead,rows
 
 
-def route_ring(w, level):
+def route_ring(w, level, scheduler):
     # The north fan conductor drives a westbound downslope. Return on z=-4.
     y = level
     u = 1
@@ -176,39 +194,53 @@ def route_ring(w, level):
             w[-a,0,-4] = 'minecraft:redstone_wire[east=side,west=side,north=none,south=none,power=0]'
     for z in (-3,-2,-1):
         w[0,0,z] = _rep('north')
+    if scheduler == 'rule90':
+        w[0,0,-1] = _rep('north',2)
+        return repeaters+6
     return repeaters+5
 
 
-def compile_native(path, width=52, period=128):
-    song = pynbs.read(str(path))
+def compile_native(path, width=52, period=128, *, start=0, scheduler='rule90'):
+    return _compile(pynbs.read(str(path)), width, period, start, scheduler)
+
+
+def _compile(song, width, period, start, scheduler):
     events = [(n.tick,n.instrument,n.key) for n in song.notes]
     if not events or width < 12 or (period is not None and period < 32):
         raise ValueError('expected notes, width >= 12 and period >= 32')
-    top = {(0,0,0):STONE,(0,0,-1):_rep('south'),(0,0,-2):STONE}
+    from .packed_main import build_main
+    inline = {}
     if period is None:
         score = {'Main':Counter(events)}
-        main = balance(score['Main'])
+
         w,level,rows = {},0,{}
-        lead = max(2, max(j//2+2-r[0][0] for j,r in enumerate(main)))
+        lead = None
     else:
-        score = split(events,period)
+        score = split(events,period,start)
         if not any(score[name] for name in PORTS):
             raise ValueError('no repeated motif at selected period')
         tracks = {name:balance(s) if s else [] for name,s in score.items()}
-        main = tracks['Main']
-        w,base,rows = branch_layer(tracks,width,period)
+        w,base,rows = branch_layer(tracks,width,period,scheduler,start)
+        if scheduler=='rule90' and period>=64 and score['Loop'] and score['A']:
+            from .music_ring import insert
+            remaining = {k:v.copy() for k,v in score.items()}
+            core=ring(period,scheduler)
+            base=max(base,15)
+            inline=insert(core,remaining,base+start,period)
+            if inline:
+                tracks={k:balance(+v) if +v else [] for k,v in remaining.items()}
+                w,base,rows=branch_layer(tracks,width,period,scheduler,start,base)
+                for pos in ring(period,scheduler):
+                    del w[pos]
+                    w.pop((pos[0],-1,pos[2]),None)
+                for pos,state in _support(core).items():
+                    _put(w,pos,state)
+            else:
+                w,base,rows = branch_layer(tracks,width,period,scheduler,start)
         level = max(p[1] for p in w)+4
-        ring_delay = route_ring(w,level)
+        ring_delay = route_ring(w,level,scheduler)
         lead = base+ring_delay
-    for j,r in enumerate(main):
-        side = 1 if j%2 else -1
-        branch = j//2+1
-        z = 2*side*branch
-        if branch>1 or side==1:
-            _put(top,(0,0,z-side),_rep('north' if side>0 else 'south'))
-            _put(top,(0,0,z),STONE)
-        lay(top,r,0,z,lead-branch)
-    top,_ = fold_rows(_support(top),width)
+    top,lead,packed=build_main(score['Main'],width,lead)
     for (x,y,z),state in top.items():
         _put(w,(x,y+level,z),state)
     from .phase20 import _central_launch
@@ -238,6 +270,7 @@ def compile_native(path, width=52, period=128):
         if score['Loop']:
             circuits.append('Loop')
     return world, dict(lever=(2-x,h+level,0),level=level,rows=rows,period=period,
+                       inline=inline,packed=packed,loop_start=start,scheduler=scheduler if period else None,
                        master_gt=entry+2*ring_delay if period else None,
                        ear=(1-x,h+level+1.12,0),
                        sound_lead_gt=entry+2*lead-1,width=width,blocks=len(w),
@@ -257,24 +290,46 @@ def select_native(path, widths=range(44,67,2), periods=(128,96,80,64,48,32)):
     for t,i,k in events:
         if not (0 <= i < 16 and 33 <= k <= 57):
             raise ValueError(f'unsupported tone at tick {t}: {i}/{k}')
+    # Keep one best window per spacing. A long initial rest costs at least
+    # ceil(start/4) extra repeaters on each reused row.
     candidates = []
+    end = max(events)[0]+1
     for period in periods:
-        score = split(events,period)
-        if score['Loop'] or (score['A'] and score['B']):
-            candidates.append((sum(s.total() for s in score.values()),period))
+        if type(period) is not int or period < 32:
+            continue
+        best = None
+        for start in range(0,max(1,end-3*period),max(1,period//4)):
+            score = split(events,period,start)
+            if not any(score[k] for k in PORTS):
+                continue
+            rows = sum(len(balance(score[k])) for k in PORTS if score[k])
+            cost = sum(s.total() for s in score.values()) + rows*((start+3)//4)
+            key = cost,period,start
+            if best is None or key < best:
+                best = key
+        if best:
+            candidates.append(best)
     widths = tuple(widths)
-    for _,period in sorted(candidates)+[(len(events),None)]:
+    placed = []
+    for _,period,start in sorted(candidates)+[(len(events),None,0)]:
         best = None
         for width in widths:
             try:
-                world,m = compile_native(path,width,period)
+                world,m = _compile(raw,width,period,start,'rule90')
             except ValueError as exc:
-                if str(exc) == 'missing isolation delay':
+                if str(exc) == 'missing isolation delay' or str(exc).startswith('overlap at'):
                     continue
                 raise
             cost = (m['radius'],m['blocks'])
             if best is None or cost < best[0]:
                 best = cost,world,m
         if best and best[2]['radius'] < 46:
-            return best[1:]
+            m = best[2]
+            placed.append((m['blocks'],m['radius'],best))
+            if len(placed) == 2 or period is None:
+                break
+    if placed:
+        _,world,m = min(placed,key=lambda item:(not item[2][2]['inline'],*item[:2]))[2]
+        m['alternatives'] = [(v[2][2]['period'],v[2][2]['loop_start'],v[0],v[1]) for v in placed]
+        return world,m
     raise ValueError('full song exceeds listening radius; no automatic clipping')

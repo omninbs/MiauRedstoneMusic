@@ -6,9 +6,9 @@ class NativeLRGenerator:
     name = 'native-lr'
 
     def build(self, song, options=None):
-        from ..logic.native_lr import select_native
+        from ..logic.decks import select_decks
         try:
-            world, meta = select_native(song.path)
+            world, meta = select_decks(song.path)
         except ValueError as exc:
             return GenerationResult(self.name, {}, meta={'error': str(exc)})
         return GenerationResult(self.name, world, [meta['lever']], meta)

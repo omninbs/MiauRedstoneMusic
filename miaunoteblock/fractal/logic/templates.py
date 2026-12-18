@@ -2,8 +2,8 @@
 
 两类东西放在一起，拼装器只认这里的接口：
 
-1. **LR 参考件**（`docs/schem/LR/LR*.schem`）—— `LR1`…`LR8`、`LR-Loop-11gt/14gt`、
-   `LR-2jz`。运行时从 schem 读取并缓存，``place()`` 时可按坐标覆盖
+1. **LR 参考件**（`docs/schem/LR/LR*.schem`）—— 以文件名为准，旧名按用途兼容。
+   运行时从 schem 读取并缓存，``place()`` 时可按坐标覆盖
    （delay / facing / note 等），不必改 schem 本身。
 2. **自有结构**（`note_column` / `choice` / `sustain` / `timeline` / `folded`）
    —— 已经在项目里验证过的单元，``build_structure()`` 统一分发。
@@ -14,7 +14,7 @@
 
     world = {}
     place(world, LR["LR-Loop-11gt"], origin=(0, 0, 0),
-          overrides={(0, 0, 2): {"delay": "3"}})
+          overrides={(2, 0, 3): {"delay": "3"}})
 
 ``overrides`` 是「坐标 → 属性补丁」，坐标是模板归一化后的局部坐标；
 拼装器改 delay、换音高都走这一条路，不用复制一份模板。
@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -35,9 +36,42 @@ Coord = Tuple[int, int, int]
 #: 仓库根下的参考件目录
 SCHEM_DIR = Path(__file__).resolve().parents[3] / "docs" / "schem" / "LR"
 
-#: 会被注册的 LR 参考件
-LR_NAMES = ("LR1", "LR2", "LR3", "LR4", "LR5", "LR6", "LR7", "LR8",
-            "LR9", "LR10", "LR-Loop-11gt", "LR-Loop-14gt", "LR-2jz", "成品2")
+# 旧名按电路用途匹配，不承诺旧版局部坐标或档位。详见 docs/LR-modules.md。
+LR_ALIASES = {
+    'LR1': 'LR-逻辑分支-后端分支-并列3',
+    'LR2': 'LR-选择触发分支-并列3',
+    'LR3': 'LR-自闭链-前端分支-并列3',
+    'LR4': 'LR-逻辑分支-中端分支-插入替换-并列2',
+    'LR5': 'LR-逻辑分支-多重中端分支-插入替换-并列1',
+    'LR6': 'LR-并轨附加-并列3-2',
+    'LR7': 'LR-并轨附加-并列2',
+    'LR8': 'LR-并轨附加-并列3-1',
+    'LR9': 'LR-逻辑分支-中端分支-并列3-2',
+    'LR10': 'LR-循环触发-双循环衔接',
+    'LR-Loop-11gt': 'LR-循环触发-奇数时长',
+    'LR-Loop-14gt': 'LR-循环触发-偶数时长',
+    'LR-2jz': 'LR-调度器-带延迟的二进制递增器',
+    '成品2': 'LR-成品',
+}
+
+
+def _resolve(directory: Path, name: str) -> Path:
+    # 自定义目录可能仍使用老文件；精确文件名始终优先。
+    path = directory / f'{name}.schem'
+    if path.is_file():
+        return path
+    alternate = LR_ALIASES.get(name) or next(
+        (old for old, new in LR_ALIASES.items() if new == name), None)
+    if alternate:
+        return directory / f'{alternate}.schem'
+    return path
+
+
+def parallel_capacity(name: str) -> Optional[int]:
+    """文件名「并列N」是最窄位一次触发容量；尾部变体号与容量无关。"""
+    stem = Path(name).stem
+    match = re.search(r'(?:^|-)并列([1-9][0-9]*)(?:-|$)', LR_ALIASES.get(stem, stem))
+    return int(match[1]) if match else None
 
 
 @dataclass(frozen=True)
@@ -49,8 +83,13 @@ class Template:
     size: Coord
     notes: Tuple[Coord, ...] = ()      # 音符盒局部坐标（按 x,y,z 排序）
 
+    @property
+    def parallel_capacity(self) -> Optional[int]:
+        return parallel_capacity(self.name)
+
     def report(self) -> dict:
-        return {"name": self.name, "blocks": len(self.blocks),
+        return {"name": self.name, "parallel_capacity": self.parallel_capacity,
+                "blocks": len(self.blocks),
                 "size": list(self.size), "notes": len(self.notes)}
 
 
@@ -84,8 +123,8 @@ def load_template(name: str, schem_dir: Optional[str] = None
                   ) -> Template:
     """读取并缓存一个 schem 模板（归一化到原点）。"""
     directory = Path(schem_dir) if schem_dir else SCHEM_DIR
-    path = directory / f"{name}.schem"
-    if not path.exists():
+    path = _resolve(directory, name)
+    if not path.is_file():
         raise FileNotFoundError(f"模板不存在: {path}")
     raw = load_schem(str(path))
     blocks = {pos: _block_string(block) for pos, block in raw.items()}
@@ -96,9 +135,13 @@ def load_template(name: str, schem_dir: Optional[str] = None
 
 
 def available(schem_dir: Optional[str] = None) -> List[str]:
-    """列出可加载的 LR 参考件。"""
+    """列出目录内实际 LR 文件名（不含后缀），不重复枚举虚拟别名。"""
     directory = Path(schem_dir) if schem_dir else SCHEM_DIR
-    return [name for name in LR_NAMES if (directory / f"{name}.schem").exists()]
+    return sorted(p.stem for p in directory.glob('*.schem')
+                  if p.is_file() and (p.stem.startswith('LR') or p.stem in LR_ALIASES))
+
+
+LR_NAMES = tuple(available())
 
 
 def get(name: str, schem_dir: Optional[str] = None) -> Template:
@@ -208,7 +251,9 @@ class _LazyRegistry:
         return get(name)
 
     def __contains__(self, name: str) -> bool:
-        return name in LR_NAMES
+        if not isinstance(name, str) or Path(name).name != name:
+            return False
+        return _resolve(SCHEM_DIR, name).stem in available()
 
     def keys(self) -> Iterable[str]:
         return available()
