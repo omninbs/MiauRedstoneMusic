@@ -1,0 +1,814 @@
+{
+  "Miau20_Crowd": {
+    "lever": [
+      -30,
+      20,
+      0
+    ],
+    "ear": [
+      -31,
+      21.12,
+      0
+    ],
+    "radius": 43.16,
+    "width": 54,
+    "lead_gt": 32,
+    "sound_lead_gt": 31,
+    "banks": {
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 10
+          }
+        ],
+        "base_rt": 10,
+        "turns": 49,
+        "lags_rt": [],
+        "blocks": 6364,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      },
+      "1": {
+        "routes": [
+          {
+            "address": "shared_0",
+            "starts": [
+              0,
+              10
+            ],
+            "tracks": 4,
+            "cap_rt": 4,
+            "bulb": [
+              2,
+              0,
+              3
+            ],
+            "spine_rt": 0,
+            "delay_rt": 1,
+            "fan_rt": 4
+          },
+          {
+            "address": "residual",
+            "starts": [
+              20
+            ],
+            "tracks": 8,
+            "cap_rt": 4,
+            "bulb": [
+              6,
+              0,
+              17
+            ],
+            "spine_rt": 7,
+            "delay_rt": 17,
+            "fan_rt": 1
+          }
+        ],
+        "base_rt": 8,
+        "turns": 34,
+        "lags_rt": [
+          10
+        ],
+        "blocks": 4640,
+        "origin": [
+          -1,
+          1,
+          3
+        ],
+        "sign": 1
+      }
+    },
+    "blocks": 11078,
+    "note_blocks": 1826,
+    "size": [
+      63,
+      48,
+      60
+    ],
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Someone_in_the_crowd.nbs",
+    "start": 0,
+    "stop": null,
+    "loss": {
+      "tempo": 16.0,
+      "notes": 2199,
+      "raw_onsets": 608,
+      "raw_tones": 2120,
+      "tps10": {
+        "onsets": 392,
+        "merged_onsets": 216,
+        "tones": 1483,
+        "merged_tones": 637,
+        "max_error_ms": 50.0
+      },
+      "tps20": {
+        "onsets": 608,
+        "merged_onsets": 0,
+        "tones": 2120,
+        "merged_tones": 0,
+        "max_error_ms": 25.0
+      }
+    },
+    "sha256": "d5d7be26e3e0e7de45b0c6a0e523a512435dac582c036c6e531d0f49815547f2",
+    "note_events": {
+      "expected": 4398,
+      "actual": 4398,
+      "matched": 4398,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 170,
+      "first_actual_gt": 170,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 4398,
+      "actual": 4398,
+      "matched": 4398,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 171,
+      "first_actual_gt": 171,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  },
+  "Miau20_Montagem": {
+    "lever": [
+      -24,
+      16,
+      0
+    ],
+    "ear": [
+      -25,
+      17.12,
+      0
+    ],
+    "radius": 44.493,
+    "width": 46,
+    "lead_gt": 28,
+    "sound_lead_gt": 27,
+    "banks": {
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 19
+          }
+        ],
+        "base_rt": 9,
+        "turns": 104,
+        "lags_rt": [],
+        "blocks": 11531,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      },
+      "1": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 18
+          }
+        ],
+        "base_rt": 6,
+        "turns": 97,
+        "lags_rt": [],
+        "blocks": 10642,
+        "origin": [
+          -1,
+          1,
+          3
+        ],
+        "sign": 1
+      }
+    },
+    "blocks": 22235,
+    "note_blocks": 2784,
+    "size": [
+      51,
+      52,
+      81
+    ],
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Montagem_Miau.nbs",
+    "start": 0,
+    "stop": null,
+    "loss": {
+      "tempo": 18.0,
+      "notes": 2784,
+      "raw_onsets": 481,
+      "raw_tones": 2600,
+      "tps10": {
+        "onsets": 438,
+        "merged_onsets": 43,
+        "tones": 2597,
+        "merged_tones": 3,
+        "max_error_ms": 44.44444444444444
+      },
+      "tps20": {
+        "onsets": 481,
+        "merged_onsets": 0,
+        "tones": 2600,
+        "merged_tones": 0,
+        "max_error_ms": 22.22222222222222
+      }
+    },
+    "sha256": "c893192e2d81b31002aa77fff3776daf3547235f1f3c9f469f7b50eeeb1f6451",
+    "note_events": {
+      "expected": 5568,
+      "actual": 5568,
+      "matched": 5568,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 166,
+      "first_actual_gt": 166,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 5568,
+      "actual": 5568,
+      "matched": 5568,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 167,
+      "first_actual_gt": 167,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  },
+  "Miau20_WeNever": {
+    "lever": [
+      -18,
+      6,
+      0
+    ],
+    "ear": [
+      -19,
+      7.12,
+      0
+    ],
+    "radius": 34.168,
+    "width": 32,
+    "lead_gt": 26,
+    "sound_lead_gt": 25,
+    "banks": {
+      "1": {
+        "routes": [
+          {
+            "address": "shared_0",
+            "starts": [
+              0,
+              8
+            ],
+            "tracks": 2,
+            "cap_rt": 3,
+            "bulb": [
+              3,
+              0,
+              3
+            ],
+            "spine_rt": 0,
+            "delay_rt": 4,
+            "fan_rt": 1
+          },
+          {
+            "address": "residual",
+            "starts": [
+              2
+            ],
+            "tracks": 7,
+            "cap_rt": 4,
+            "bulb": [
+              2,
+              0,
+              13
+            ],
+            "spine_rt": 5,
+            "delay_rt": 1,
+            "fan_rt": 1
+          }
+        ],
+        "base_rt": 8,
+        "turns": 12,
+        "lags_rt": [
+          8
+        ],
+        "blocks": 1250,
+        "origin": [
+          -1,
+          1,
+          3
+        ],
+        "sign": 1
+      },
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 9
+          }
+        ],
+        "base_rt": 3,
+        "turns": 6,
+        "lags_rt": [],
+        "blocks": 819,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      }
+    },
+    "blocks": 2119,
+    "note_blocks": 271,
+    "size": [
+      38,
+      16,
+      52
+    ],
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\We Never精简.nbs",
+    "start": 1722,
+    "stop": 1968,
+    "loss": {
+      "tempo": 15.0,
+      "notes": 337,
+      "raw_onsets": 184,
+      "raw_tones": 328,
+      "tps10": {
+        "onsets": 123,
+        "merged_onsets": 61,
+        "tones": 267,
+        "merged_tones": 61,
+        "max_error_ms": 33.333333333333336
+      },
+      "tps20": {
+        "onsets": 184,
+        "merged_onsets": 0,
+        "tones": 328,
+        "merged_tones": 0,
+        "max_error_ms": 16.666666666666668
+      }
+    },
+    "sha256": "ae5942aa4926f65dd4b1b10a8d004f62c17a8d0fb7903bf35777dd326ba42cfa",
+    "note_events": {
+      "expected": 674,
+      "actual": 674,
+      "matched": 674,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 165,
+      "first_actual_gt": 165,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 674,
+      "actual": 674,
+      "matched": 674,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 166,
+      "first_actual_gt": 166,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  },
+  "Miau20_Gouzhi": {
+    "lever": [
+      -17,
+      6,
+      0
+    ],
+    "ear": [
+      -18,
+      7.12,
+      0
+    ],
+    "radius": 28.451,
+    "width": 32,
+    "lead_gt": 32,
+    "sound_lead_gt": 31,
+    "banks": {
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 12
+          }
+        ],
+        "base_rt": 9,
+        "turns": 20,
+        "lags_rt": [],
+        "blocks": 2036,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      },
+      "1": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 10
+          }
+        ],
+        "base_rt": 12,
+        "turns": 22,
+        "lags_rt": [],
+        "blocks": 1958,
+        "origin": [
+          -1,
+          1,
+          3
+        ],
+        "sign": 1
+      }
+    },
+    "blocks": 4042,
+    "note_blocks": 508,
+    "size": [
+      37,
+      16,
+      51
+    ],
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\勾指起誓.nbs",
+    "start": 1416,
+    "stop": 1824,
+    "loss": {
+      "tempo": 11.0,
+      "notes": 508,
+      "raw_onsets": 92,
+      "raw_tones": 407,
+      "tps10": {
+        "onsets": 92,
+        "merged_onsets": 0,
+        "tones": 407,
+        "merged_tones": 0,
+        "max_error_ms": 45.45454545454545
+      },
+      "tps20": {
+        "onsets": 92,
+        "merged_onsets": 0,
+        "tones": 407,
+        "merged_tones": 0,
+        "max_error_ms": 22.727272727272727
+      }
+    },
+    "sha256": "dd8d0fbbe990e80e6344786e58a5c43f649546c56a0563e72cb5d59b92b1c86a",
+    "note_events": {
+      "expected": 1016,
+      "actual": 1016,
+      "matched": 1016,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 172,
+      "first_actual_gt": 172,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 1016,
+      "actual": 1016,
+      "matched": 1016,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 173,
+      "first_actual_gt": 173,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  },
+  "Miau20_Shimian": {
+    "lever": [
+      -14,
+      8,
+      0
+    ],
+    "ear": [
+      -15,
+      9.120000000000001,
+      0
+    ],
+    "radius": 34.201,
+    "width": 26,
+    "lead_gt": 30,
+    "sound_lead_gt": 29,
+    "banks": {
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 16
+          }
+        ],
+        "base_rt": 11,
+        "turns": 36,
+        "lags_rt": [],
+        "blocks": 2824,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      },
+      "1": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 13
+          }
+        ],
+        "base_rt": 5,
+        "turns": 24,
+        "lags_rt": [],
+        "blocks": 1890,
+        "origin": [
+          -1,
+          1,
+          4
+        ],
+        "sign": 1
+      }
+    },
+    "blocks": 4758,
+    "note_blocks": 471,
+    "size": [
+      31,
+      20,
+      66
+    ],
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\失眠.nbs",
+    "start": 960,
+    "stop": 1344,
+    "loss": {
+      "tempo": 9.0,
+      "notes": 471,
+      "raw_onsets": 87,
+      "raw_tones": 391,
+      "tps10": {
+        "onsets": 87,
+        "merged_onsets": 0,
+        "tones": 391,
+        "merged_tones": 0,
+        "max_error_ms": 44.44444444444444
+      },
+      "tps20": {
+        "onsets": 87,
+        "merged_onsets": 0,
+        "tones": 391,
+        "merged_tones": 0,
+        "max_error_ms": 22.22222222222222
+      }
+    },
+    "sha256": "dd67e9ca4a0fd4c8fc229947247e56c796521db09843da12b3ae9801d1d9c4f2",
+    "note_events": {
+      "expected": 942,
+      "actual": 942,
+      "matched": 942,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 168,
+      "first_actual_gt": 168,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 942,
+      "actual": 942,
+      "matched": 942,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 169,
+      "first_actual_gt": 169,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  },
+  "Miau20_Intro": {
+    "lever": [
+      -11,
+      0,
+      0
+    ],
+    "ear": [
+      -12,
+      1.12,
+      0
+    ],
+    "radius": 10.817,
+    "width": 20,
+    "lead_gt": 14,
+    "sound_lead_gt": 13,
+    "banks": {
+      "1": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 1
+          }
+        ],
+        "base_rt": 3,
+        "turns": 0,
+        "lags_rt": [],
+        "blocks": 45,
+        "origin": [
+          -1,
+          1,
+          3
+        ],
+        "sign": 1
+      },
+      "0": {
+        "routes": [
+          {
+            "address": "direct",
+            "tracks": 1
+          }
+        ],
+        "base_rt": 3,
+        "turns": 0,
+        "lags_rt": [],
+        "blocks": 41,
+        "origin": [
+          -2,
+          0,
+          -3
+        ],
+        "sign": -1
+      }
+    },
+    "blocks": 122,
+    "note_blocks": 19,
+    "size": [
+      21,
+      4,
+      11
+    ],
+    "source": "out\\lr20\\Intro.nbs",
+    "start": 0,
+    "stop": null,
+    "loss": {
+      "tempo": 20.0,
+      "notes": 19,
+      "raw_onsets": 19,
+      "raw_tones": 19,
+      "tps10": {
+        "onsets": 10,
+        "merged_onsets": 9,
+        "tones": 19,
+        "merged_tones": 0,
+        "max_error_ms": 50.0
+      },
+      "tps20": {
+        "onsets": 19,
+        "merged_onsets": 0,
+        "tones": 19,
+        "merged_tones": 0,
+        "max_error_ms": 0.0
+      }
+    },
+    "sha256": "f94570a02e3aef5fc479f85dfc746d752b64f78dbfbe1a33eaf153952465412d",
+    "note_events": {
+      "expected": 38,
+      "actual": 38,
+      "matched": 38,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 157,
+      "first_actual_gt": 157,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    },
+    "notes": {
+      "expected": 38,
+      "actual": 38,
+      "matched": 38,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 158,
+      "first_actual_gt": 158,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "starts": [
+        139,
+        1700
+      ],
+      "first_deltas": [
+        0,
+        0
+      ]
+    }
+  }
+}

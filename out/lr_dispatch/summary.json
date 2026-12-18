@@ -1,0 +1,172 @@
+{
+  "single": {
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "blocks": 189,
+    "feedback": true,
+    "cycle_rt": 96,
+    "rounds": 1,
+    "starts_gt": [
+      0,
+      48,
+      192,
+      240
+    ],
+    "notes": 16,
+    "periods_rt": [
+      24
+    ],
+    "verified_events": 48,
+    "first_offset_gt": 0
+  },
+  "reference_gap": {
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "blocks": 196,
+    "feedback": true,
+    "cycle_rt": 96,
+    "rounds": 2,
+    "starts_gt": [
+      0,
+      48,
+      192,
+      240,
+      384,
+      432,
+      576,
+      624
+    ],
+    "notes": 32,
+    "periods_rt": [
+      24
+    ],
+    "verified_events": 96,
+    "first_offset_gt": 0
+  },
+  "open": {
+    "lever": [
+      -14,
+      0,
+      0
+    ],
+    "lead_gt": 22,
+    "blocks": 281,
+    "feedback": false,
+    "cycle_rt": 96,
+    "rounds": 2,
+    "starts_gt": [
+      0,
+      48,
+      192,
+      240,
+      384,
+      432,
+      576,
+      624
+    ],
+    "notes": 32,
+    "periods_rt": [
+      192,
+      96,
+      24
+    ],
+    "verified_events": 96,
+    "first_offset_gt": 0
+  },
+  "four": {
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "blocks": 243,
+    "feedback": true,
+    "cycle_rt": 32,
+    "rounds": 4,
+    "starts_gt": [
+      0,
+      18,
+      64,
+      82,
+      128,
+      146,
+      192,
+      210,
+      256,
+      274,
+      320,
+      338,
+      384,
+      402,
+      448,
+      466
+    ],
+    "notes": 128,
+    "periods_rt": [
+      9
+    ],
+    "verified_events": 384,
+    "first_offset_gt": 0
+  },
+  "eight": {
+    "lever": [
+      -6,
+      0,
+      -2
+    ],
+    "lead_gt": 16,
+    "blocks": 386,
+    "feedback": true,
+    "cycle_rt": 32,
+    "rounds": 8,
+    "starts_gt": [
+      0,
+      32,
+      64,
+      96,
+      128,
+      160,
+      192,
+      224,
+      256,
+      288,
+      320,
+      352,
+      384,
+      416,
+      448,
+      480,
+      512,
+      544,
+      576,
+      608,
+      640,
+      672,
+      704,
+      736,
+      768,
+      800,
+      832,
+      864,
+      896,
+      928,
+      960,
+      992
+    ],
+    "notes": 512,
+    "periods_rt": [
+      16
+    ],
+    "verified_events": 1536,
+    "first_offset_gt": 0
+  }
+}

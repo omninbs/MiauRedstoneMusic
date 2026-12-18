@@ -1,0 +1,270 @@
+{
+  "irregular": {
+    "lever": [
+      -2,
+      0,
+      0
+    ],
+    "lead_gt": 10,
+    "notes": 123,
+    "blocks": 551,
+    "routes": [
+      {
+        "address": "A",
+        "starts": [
+          0,
+          36,
+          73
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          2,
+          0,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 1,
+        "fan_rt": 0
+      },
+      {
+        "address": "B",
+        "starts": [
+          16,
+          117
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          0,
+          11
+        ],
+        "spine_rt": 4,
+        "delay_rt": 13,
+        "fan_rt": 0
+      },
+      {
+        "address": "C",
+        "starts": [
+          56,
+          136
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          14,
+          0,
+          19
+        ],
+        "spine_rt": 8,
+        "delay_rt": 49,
+        "fan_rt": 0
+      },
+      {
+        "address": "D",
+        "starts": [
+          95
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          22,
+          0,
+          27
+        ],
+        "spine_rt": 12,
+        "delay_rt": 84,
+        "fan_rt": 0
+      }
+    ],
+    "calls": [
+      [
+        0,
+        "A"
+      ],
+      [
+        16,
+        "B"
+      ],
+      [
+        36,
+        "A"
+      ],
+      [
+        56,
+        "C"
+      ],
+      [
+        73,
+        "A"
+      ],
+      [
+        95,
+        "D"
+      ],
+      [
+        117,
+        "B"
+      ],
+      [
+        136,
+        "C"
+      ]
+    ],
+    "source_tick": null,
+    "turns": 1,
+    "width": 32,
+    "size": [
+      57,
+      6,
+      31
+    ],
+    "verified_events": 369,
+    "missing": 0,
+    "extra": 0
+  },
+  "Montagem_Miau_full": {
+    "lever": [
+      -2,
+      0,
+      0
+    ],
+    "lead_gt": 60,
+    "notes": 786,
+    "blocks": 3948,
+    "routes": [
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 18,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          0,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 14,
+        "fan_rt": 12
+      },
+      {
+        "address": "shared",
+        "starts": [
+          4,
+          40
+        ],
+        "tracks": 8,
+        "cap_rt": 4,
+        "bulb": [
+          2,
+          0,
+          45
+        ],
+        "spine_rt": 21,
+        "delay_rt": 1,
+        "fan_rt": 8
+      }
+    ],
+    "choice": "lag_36",
+    "costs": {
+      "linear": 3607,
+      "lag_13": 4167,
+      "lag_18": 3626,
+      "lag_35": 3716,
+      "lag_36": 3548,
+      "lag_40": 3616,
+      "lag_53": 3670,
+      "lag_71": 3621,
+      "lag_89": 3643,
+      "lag_142": 3658,
+      "lag_160": 3666
+    },
+    "saved_blocks": 59,
+    "interval": [
+      347,
+      550
+    ],
+    "turns": 40,
+    "width": 32,
+    "size": [
+      45,
+      30,
+      63
+    ],
+    "verified_events": 2358,
+    "missing": 0,
+    "extra": 0
+  },
+  "We Never精简_full": {
+    "lever": [
+      -2,
+      0,
+      0
+    ],
+    "lead_gt": 28,
+    "notes": 342,
+    "blocks": 1631,
+    "routes": [
+      {
+        "address": "shared",
+        "starts": [
+          0,
+          8
+        ],
+        "tracks": 3,
+        "cap_rt": 3,
+        "bulb": [
+          4,
+          0,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 7,
+        "fan_rt": 3
+      },
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 7,
+        "cap_rt": 4,
+        "bulb": [
+          2,
+          0,
+          15
+        ],
+        "spine_rt": 6,
+        "delay_rt": 1,
+        "fan_rt": 3
+      }
+    ],
+    "choice": "lag_8",
+    "costs": {
+      "linear": 1718,
+      "lag_8": 1491,
+      "lag_80": 1537,
+      "lag_85": 1640,
+      "lag_86": 1627,
+      "lag_88": 1608
+    },
+    "saved_blocks": 227,
+    "interval": [
+      861,
+      984
+    ],
+    "turns": 14,
+    "width": 32,
+    "size": [
+      46,
+      19,
+      31
+    ],
+    "verified_events": 1026,
+    "missing": 0,
+    "extra": 0
+  }
+}

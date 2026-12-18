@@ -1,0 +1,585 @@
+{
+  "MiauLR_01_Crowd": {
+    "lever": [
+      0,
+      1,
+      0
+    ],
+    "lead_gt": 38,
+    "notes": 2199,
+    "blocks": 8837,
+    "routes": [
+      {
+        "address": "shared_0",
+        "starts": [
+          0,
+          160
+        ],
+        "tracks": 10,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          1,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 7,
+        "fan_rt": 8
+      },
+      {
+        "address": "residual",
+        "starts": [
+          3
+        ],
+        "tracks": 9,
+        "cap_rt": 4,
+        "bulb": [
+          4,
+          1,
+          29
+        ],
+        "spine_rt": 13,
+        "delay_rt": 1,
+        "fan_rt": 4
+      }
+    ],
+    "turns": 66,
+    "width": 52,
+    "size": [
+      60,
+      38,
+      49
+    ],
+    "choice": "160",
+    "flat_size": [
+      502,
+      2,
+      49
+    ],
+    "flat_blocks": 8177,
+    "interval": [
+      0,
+      479
+    ],
+    "costs": {
+      "linear": 10859,
+      "7": 10264,
+      "8": 9894,
+      "9": 9738,
+      "10": 9205,
+      "11": 9401,
+      "12": 9825,
+      "13": 10001,
+      "14": 10054,
+      "15": 10298,
+      "30": 10464,
+      "34": 10746,
+      "37": 10634,
+      "72": 10875,
+      "80": 11016,
+      "90": 11173,
+      "96": 11152,
+      "137": 10326,
+      "143": 10368,
+      "150": 10044,
+      "152": 9930,
+      "155": 10278,
+      "157": 9638,
+      "159": 9306,
+      "160": 8837,
+      "161": 9504,
+      "348": 11170,
+      "373": 11107,
+      "160+10": 9364,
+      "10+160": 9248,
+      "10+159": 9261,
+      "159+160": 9209,
+      "159+10": 9036
+    },
+    "saved_blocks": 2022,
+    "source": "Someone_in_the_crowd",
+    "full_song": true,
+    "pasted_blocks": 8838,
+    "note_blocks": 1498,
+    "verified_events": 4398,
+    "missing": 0,
+    "extra": 0
+  },
+  "MiauLR_02_Montagem": {
+    "lever": [
+      0,
+      1,
+      0
+    ],
+    "lead_gt": 48,
+    "notes": 2784,
+    "blocks": 15340,
+    "routes": [
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 17,
+        "cap_rt": 4,
+        "bulb": [
+          7,
+          1,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 13,
+        "fan_rt": 7
+      },
+      {
+        "address": "shared_0",
+        "starts": [
+          2,
+          162
+        ],
+        "tracks": 8,
+        "cap_rt": 4,
+        "bulb": [
+          4,
+          1,
+          43
+        ],
+        "spine_rt": 20,
+        "delay_rt": 1,
+        "fan_rt": 1
+      }
+    ],
+    "turns": 105,
+    "width": 60,
+    "size": [
+      70,
+      54,
+      61
+    ],
+    "choice": "160",
+    "flat_size": [
+      814,
+      3,
+      61
+    ],
+    "flat_blocks": 14290,
+    "interval": [
+      0,
+      708
+    ],
+    "costs": {
+      "linear": 15353,
+      "13": 18803,
+      "18": 17083,
+      "35": 16447,
+      "36": 16262,
+      "40": 16356,
+      "53": 17589,
+      "71": null,
+      "84": null,
+      "89": 17001,
+      "142": null,
+      "160": 15340,
+      "213": null,
+      "214": null,
+      "220": 17214,
+      "284": null,
+      "391": 16044,
+      "483": 16140,
+      "498": null,
+      "160+391": 15735,
+      "160+483": null,
+      "391+160": null,
+      "391+483": null,
+      "483+160": null,
+      "483+391": null
+    },
+    "saved_blocks": 13,
+    "source": "Montagem_Miau",
+    "full_song": true,
+    "pasted_blocks": 15341,
+    "note_blocks": 2488,
+    "verified_events": 5568,
+    "missing": 0,
+    "extra": 0
+  },
+  "MiauLR_03_WeNever": {
+    "lever": [
+      0,
+      2,
+      0
+    ],
+    "lead_gt": 40,
+    "notes": 342,
+    "blocks": 1657,
+    "routes": [
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 6,
+        "cap_rt": 4,
+        "bulb": [
+          6,
+          2,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 12,
+        "fan_rt": 4
+      },
+      {
+        "address": "shared_0",
+        "starts": [
+          0,
+          86
+        ],
+        "tracks": 7,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          2,
+          21
+        ],
+        "spine_rt": 9,
+        "delay_rt": 5,
+        "fan_rt": 2
+      },
+      {
+        "address": "shared_1",
+        "starts": [
+          5,
+          13
+        ],
+        "tracks": 3,
+        "cap_rt": 3,
+        "bulb": [
+          4,
+          2,
+          41
+        ],
+        "spine_rt": 19,
+        "delay_rt": 1,
+        "fan_rt": 1
+      }
+    ],
+    "turns": 13,
+    "width": 32,
+    "size": [
+      41,
+      15,
+      49
+    ],
+    "choice": "86+8",
+    "flat_size": [
+      116,
+      3,
+      49
+    ],
+    "flat_blocks": 1527,
+    "interval": [
+      861,
+      984
+    ],
+    "costs": {
+      "linear": 1948,
+      "8": 1673,
+      "80": 1709,
+      "85": 1811,
+      "86": 1777,
+      "88": 1797,
+      "8+80": 1737,
+      "8+86": 1693,
+      "80+8": 1670,
+      "80+86": 1809,
+      "86+8": 1657,
+      "86+80": null
+    },
+    "saved_blocks": 291,
+    "source": "We Never精简",
+    "full_song": false,
+    "pasted_blocks": 1658,
+    "note_blocks": 229,
+    "verified_events": 684,
+    "missing": 0,
+    "extra": 0
+  },
+  "MiauLR_04_Gouzhi": {
+    "lever": [
+      0,
+      2,
+      0
+    ],
+    "lead_gt": 34,
+    "notes": 508,
+    "blocks": 2703,
+    "routes": [
+      {
+        "address": "residual",
+        "starts": [
+          1
+        ],
+        "tracks": 9,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          2,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 8,
+        "fan_rt": 6
+      },
+      {
+        "address": "shared_0",
+        "starts": [
+          1,
+          103
+        ],
+        "tracks": 9,
+        "cap_rt": 4,
+        "bulb": [
+          4,
+          2,
+          27
+        ],
+        "spine_rt": 12,
+        "delay_rt": 1,
+        "fan_rt": 1
+      }
+    ],
+    "turns": 25,
+    "width": 36,
+    "size": [
+      44,
+      23,
+      47
+    ],
+    "choice": "102",
+    "flat_size": [
+      179,
+      3,
+      47
+    ],
+    "flat_blocks": 2453,
+    "interval": [
+      708,
+      912
+    ],
+    "costs": {
+      "linear": 2834,
+      "29": 2812,
+      "58": 2892,
+      "73": 3061,
+      "102": 2703,
+      "116": 2904,
+      "131": 2964,
+      "160": 2876,
+      "189": 2890,
+      "102+29": null,
+      "102+160": null,
+      "29+102": null,
+      "29+160": null,
+      "160+102": null,
+      "160+29": null
+    },
+    "saved_blocks": 131,
+    "source": "勾指起誓",
+    "full_song": false,
+    "pasted_blocks": 2704,
+    "note_blocks": 428,
+    "verified_events": 1016,
+    "missing": 0,
+    "extra": 0
+  },
+  "MiauLR_05_Shimian": {
+    "lever": [
+      0,
+      2,
+      0
+    ],
+    "lead_gt": 36,
+    "notes": 471,
+    "blocks": 3048,
+    "routes": [
+      {
+        "address": "shared_0",
+        "starts": [
+          0,
+          142
+        ],
+        "tracks": 6,
+        "cap_rt": 4,
+        "bulb": [
+          6,
+          2,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 9,
+        "fan_rt": 5
+      },
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 13,
+        "cap_rt": 4,
+        "bulb": [
+          4,
+          2,
+          21
+        ],
+        "spine_rt": 9,
+        "delay_rt": 1,
+        "fan_rt": 4
+      }
+    ],
+    "turns": 27,
+    "width": 36,
+    "size": [
+      44,
+      19,
+      49
+    ],
+    "choice": "142",
+    "flat_size": [
+      159,
+      3,
+      49
+    ],
+    "flat_blocks": 2778,
+    "interval": [
+      480,
+      672
+    ],
+    "costs": {
+      "linear": 3401,
+      "9": null,
+      "18": null,
+      "20": 3205,
+      "31": 3263,
+      "35": 3428,
+      "38": 3242,
+      "40": 3068,
+      "49": null,
+      "53": null,
+      "54": null,
+      "62": 3335,
+      "71": null,
+      "80": 3158,
+      "89": 3178,
+      "100": 3097,
+      "142": 3048,
+      "160": 3414,
+      "142+40": null,
+      "142+100": null,
+      "40+142": null,
+      "40+100": null,
+      "100+142": null,
+      "100+40": null
+    },
+    "saved_blocks": 353,
+    "source": "失眠",
+    "full_song": false,
+    "pasted_blocks": 3049,
+    "note_blocks": 428,
+    "verified_events": 942,
+    "missing": 0,
+    "extra": 0
+  },
+  "MiauLR_06_Copper": {
+    "lever": [
+      0,
+      1,
+      0
+    ],
+    "lead_gt": 10,
+    "notes": 64,
+    "blocks": 305,
+    "routes": [
+      {
+        "address": "A",
+        "starts": [
+          0,
+          16,
+          34
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          4,
+          1,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 1,
+        "fan_rt": 0
+      },
+      {
+        "address": "B",
+        "starts": [
+          8,
+          52
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          5,
+          1,
+          11
+        ],
+        "spine_rt": 4,
+        "delay_rt": 5,
+        "fan_rt": 0
+      },
+      {
+        "address": "C",
+        "starts": [
+          26,
+          60
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          8,
+          1,
+          19
+        ],
+        "spine_rt": 8,
+        "delay_rt": 19,
+        "fan_rt": 0
+      },
+      {
+        "address": "D",
+        "starts": [
+          44
+        ],
+        "tracks": 1,
+        "cap_rt": 4,
+        "bulb": [
+          12,
+          1,
+          27
+        ],
+        "spine_rt": 12,
+        "delay_rt": 33,
+        "fan_rt": 0
+      }
+    ],
+    "choice": "ABACADBC",
+    "turns": 0,
+    "size": [
+      27,
+      2,
+      31
+    ],
+    "pasted_blocks": 306,
+    "note_blocks": 32,
+    "verified_events": 128,
+    "missing": 0,
+    "extra": 0
+  }
+}

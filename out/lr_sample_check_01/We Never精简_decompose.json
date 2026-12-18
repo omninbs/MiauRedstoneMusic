@@ -1,0 +1,3057 @@
+{
+  "song": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\We Never精简.nbs",
+  "ticks": 1188,
+  "notes": 3756,
+  "loops": [
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 0,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 85,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 853,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 938,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 1023,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 1109,
+      "notes": 43,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        1,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 42
+    },
+    {
+      "tone": [
+        1,
+        44
+      ],
+      "start": 170,
+      "notes": 42,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 8,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 41
+    },
+    {
+      "tone": [
+        1,
+        40
+      ],
+      "start": 895,
+      "notes": 22,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 21
+    },
+    {
+      "tone": [
+        1,
+        40
+      ],
+      "start": 1066,
+      "notes": 22,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 21
+    },
+    {
+      "tone": [
+        1,
+        40
+      ],
+      "start": 1151,
+      "notes": 22,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 3,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 21
+    },
+    {
+      "tone": [
+        1,
+        40
+      ],
+      "start": 128,
+      "notes": 21,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 2,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 20
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 149,
+      "notes": 21,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 2,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 20
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 917,
+      "notes": 21,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 2,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 20
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 234,
+      "notes": 14,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 13
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 319,
+      "notes": 14,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 13
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 831,
+      "notes": 14,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 1,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 13
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 491,
+      "notes": 13,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 12
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 661,
+      "notes": 13,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 12
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 1173,
+      "notes": 13,
+      "template": "LR-Loop-14gt",
+      "delays": [
+        4,
+        4
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 12
+    },
+    {
+      "tone": [
+        3,
+        55
+      ],
+      "start": 202,
+      "notes": 6,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        2,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 19,
+      "velocity": 75,
+      "panning": 100,
+      "saved_notes": 5
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 335,
+      "notes": 6,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        2,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 5
+    },
+    {
+      "tone": [
+        1,
+        42
+      ],
+      "start": 847,
+      "notes": 6,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        2,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 16,
+      "velocity": 100,
+      "panning": 100,
+      "saved_notes": 5
+    },
+    {
+      "tone": [
+        3,
+        55
+      ],
+      "start": 1055,
+      "notes": 6,
+      "template": "LR-Loop-11gt",
+      "delays": [
+        2,
+        2
+      ],
+      "extra_pairs": 0,
+      "measured": true,
+      "layer": 19,
+      "velocity": 75,
+      "panning": 100,
+      "saved_notes": 5
+    }
+  ],
+  "branches": [
+    {
+      "a": 510,
+      "b": 680,
+      "length": 50,
+      "prefix_start": 510,
+      "prefix_length": 13,
+      "shared_ticks": 45,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        33,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        46,
+        47,
+        48,
+        49
+      ],
+      "similarity": 0.9,
+      "mismatched": 5,
+      "activation_ticks": [
+        510,
+        680
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 13,
+          "end": 14,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 13,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "enable_b",
+          "merge": null
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 31,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  51,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ]
+            },
+            {
+              "offset": 32,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 34,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "enable_b",
+          "merge": null
+        },
+        {
+          "start": 45,
+          "end": 46,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 45,
+              "shared": [
+                [
+                  0,
+                  40,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  2,
+                  39,
+                  75,
+                  100,
+                  17
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  6,
+                  35,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  35,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  4
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  2
+                ]
+              ],
+              "b_only": [
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  2
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        13,
+        31,
+        34,
+        45
+      ],
+      "splits": 4,
+      "gate_cost": 16,
+      "net_blocks": 312,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 164
+    },
+    {
+      "a": 342,
+      "b": 428,
+      "length": 47,
+      "prefix_start": 342,
+      "prefix_length": 20,
+      "shared_ticks": 42,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        21,
+        23,
+        24,
+        25,
+        26,
+        27,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "similarity": 0.8936170212765957,
+      "mismatched": 5,
+      "activation_ticks": [
+        342,
+        428
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 20,
+          "end": 21,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 20,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  51,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  51,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  0,
+                  44,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  1,
+                  44,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  39,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  15,
+                  39,
+                  75,
+                  100,
+                  4
+                ]
+              ],
+              "b_only": [
+                [
+                  0,
+                  44,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  6,
+                  39,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  15,
+                  39,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  4
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 22,
+              "shared": [],
+              "a_only": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "b_only": []
+            }
+          ],
+          "control": "enable_a",
+          "merge": null
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 28,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  20
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  51,
+                  75,
+                  100,
+                  19
+                ]
+              ]
+            },
+            {
+              "offset": 29,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  20
+                ]
+              ],
+              "b_only": []
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 41,
+          "end": 42,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 41,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  2,
+                  39,
+                  75,
+                  100,
+                  17
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  0,
+                  40,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  1,
+                  40,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  35,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  15,
+                  35,
+                  75,
+                  100,
+                  4
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  2
+                ]
+              ],
+              "b_only": [
+                [
+                  0,
+                  40,
+                  75,
+                  100,
+                  15
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  14
+                ],
+                [
+                  6,
+                  35,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  15,
+                  35,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  2
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        20,
+        22,
+        28,
+        41
+      ],
+      "splits": 4,
+      "gate_cost": 16,
+      "net_blocks": 254,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 135
+    },
+    {
+      "a": 566,
+      "b": 736,
+      "length": 40,
+      "prefix_start": 566,
+      "prefix_length": 18,
+      "shared_ticks": 34,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        35,
+        38,
+        39
+      ],
+      "similarity": 0.85,
+      "mismatched": 6,
+      "activation_ticks": [
+        566,
+        736
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 18,
+          "end": 19,
+          "kind": "replace",
+          "rows": [
+            {
+              "offset": 18,
+              "shared": [
+                [
+                  1,
+                  42,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  51,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ]
+            }
+          ],
+          "control": "torch_hold_and_replace",
+          "merge": null
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 21,
+              "shared": [
+                [
+                  1,
+                  42,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  42,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ],
+                [
+                  6,
+                  49,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  49,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "enable_b",
+          "merge": null
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 33,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "b_only": []
+            },
+            {
+              "offset": 34,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 36,
+          "end": 38,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 36,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  49,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  49,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "b_only": []
+            },
+            {
+              "offset": 37,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  49,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  49,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        18,
+        21,
+        33,
+        36
+      ],
+      "splits": 4,
+      "gate_cost": 16,
+      "net_blocks": 240,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 128
+    },
+    {
+      "a": 267,
+      "b": 779,
+      "length": 36,
+      "prefix_start": 267,
+      "prefix_length": 10,
+      "shared_ticks": 31,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        32,
+        33,
+        34,
+        35
+      ],
+      "similarity": 0.8611111111111112,
+      "mismatched": 5,
+      "activation_ticks": [
+        267,
+        779
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 10,
+          "end": 11,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 10,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  51,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  51,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  0,
+                  44,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  1,
+                  44,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  39,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  15,
+                  39,
+                  75,
+                  100,
+                  4
+                ]
+              ],
+              "b_only": [
+                [
+                  0,
+                  44,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  5,
+                  44,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  6,
+                  39,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  15,
+                  39,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  4
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 18,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  20
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  20
+                ]
+              ],
+              "b_only": []
+            }
+          ],
+          "control": "enable_a",
+          "merge": null
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "kind": "replace",
+          "rows": [
+            {
+              "offset": 20,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "a_only": [
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "torch_hold_and_replace",
+          "merge": null
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 30,
+              "shared": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  1,
+                  44,
+                  100,
+                  100,
+                  16
+                ]
+              ]
+            },
+            {
+              "offset": 31,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  2,
+                  39,
+                  75,
+                  100,
+                  17
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "a_only": [
+                [
+                  0,
+                  40,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  1,
+                  40,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  35,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  35,
+                  75,
+                  100,
+                  4
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "b_only": [
+                [
+                  0,
+                  40,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  1,
+                  40,
+                  75,
+                  100,
+                  14
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  5,
+                  40,
+                  75,
+                  100,
+                  15
+                ],
+                [
+                  6,
+                  35,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  40,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  52,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  35,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  40,
+                  75,
+                  100,
+                  4
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  52,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        10,
+        18,
+        20,
+        30
+      ],
+      "splits": 4,
+      "gate_cost": 16,
+      "net_blocks": 190,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 103
+    },
+    {
+      "a": 476,
+      "b": 646,
+      "length": 15,
+      "prefix_start": 476,
+      "prefix_length": 4,
+      "shared_ticks": 13,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14
+      ],
+      "similarity": 0.8666666666666667,
+      "mismatched": 2,
+      "activation_ticks": [
+        476,
+        646
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 4,
+          "end": 5,
+          "kind": "supplement",
+          "rows": [
+            {
+              "offset": 4,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "a_only": [],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  6,
+                  47,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  47,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "enable_b",
+          "merge": null
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "kind": "replace",
+          "rows": [
+            {
+              "offset": 12,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "torch_hold_and_replace",
+          "merge": null
+        }
+      ],
+      "split_offsets": [
+        4,
+        12
+      ],
+      "splits": 2,
+      "gate_cost": 8,
+      "net_blocks": 64,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 36
+    },
+    {
+      "a": 304,
+      "b": 816,
+      "length": 15,
+      "prefix_start": 304,
+      "prefix_length": 5,
+      "shared_ticks": 12,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14
+      ],
+      "similarity": 0.8,
+      "mismatched": 3,
+      "activation_ticks": [
+        304,
+        816
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 5,
+          "end": 6,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 5,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 7,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "b_only": [
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  6,
+                  44,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  2
+                ],
+                [
+                  15,
+                  44,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "kind": "replace",
+          "rows": [
+            {
+              "offset": 13,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  4,
+                  39,
+                  75,
+                  100,
+                  21
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "torch_hold_and_replace",
+          "merge": null
+        }
+      ],
+      "split_offsets": [
+        5,
+        7,
+        13
+      ],
+      "splits": 3,
+      "gate_cost": 12,
+      "net_blocks": 50,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 31
+    },
+    {
+      "a": 251,
+      "b": 423,
+      "length": 4,
+      "prefix_start": 251,
+      "prefix_length": 4,
+      "shared_ticks": 4,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        251,
+        423,
+        1015,
+        1019,
+        1105
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 48,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 24
+    },
+    {
+      "a": 224,
+      "b": 984,
+      "length": 10,
+      "prefix_start": 224,
+      "prefix_length": 6,
+      "shared_ticks": 8,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9
+      ],
+      "similarity": 0.8,
+      "mismatched": 2,
+      "activation_ticks": [
+        224,
+        984
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 6,
+          "end": 8,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 6,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "b_only": []
+            },
+            {
+              "offset": 7,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ]
+              ],
+              "a_only": [
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "b_only": [
+                [
+                  3,
+                  41,
+                  75,
+                  100,
+                  18
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        6
+      ],
+      "splits": 1,
+      "gate_cost": 4,
+      "net_blocks": 38,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 21
+    },
+    {
+      "a": 57,
+      "b": 995,
+      "length": 10,
+      "prefix_start": 57,
+      "prefix_length": 4,
+      "shared_ticks": 8,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9
+      ],
+      "similarity": 0.8,
+      "mismatched": 2,
+      "activation_ticks": [
+        57,
+        995
+      ],
+      "control": "copper_toggle_ab",
+      "regions": [
+        {
+          "start": 4,
+          "end": 5,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 4,
+              "shared": [
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  1,
+                  40,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ]
+              ],
+              "a_only": [
+                [
+                  7,
+                  46,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  15,
+                  46,
+                  75,
+                  100,
+                  10
+                ]
+              ],
+              "b_only": [
+                [
+                  6,
+                  46,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  46,
+                  75,
+                  100,
+                  0
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "kind": "logic",
+          "rows": [
+            {
+              "offset": 7,
+              "shared": [
+                [
+                  1,
+                  42,
+                  100,
+                  100,
+                  16
+                ],
+                [
+                  6,
+                  54,
+                  75,
+                  100,
+                  1
+                ],
+                [
+                  15,
+                  54,
+                  75,
+                  100,
+                  0
+                ]
+              ],
+              "a_only": [
+                [
+                  1,
+                  42,
+                  75,
+                  100,
+                  12
+                ],
+                [
+                  3,
+                  55,
+                  75,
+                  100,
+                  19
+                ],
+                [
+                  5,
+                  42,
+                  75,
+                  100,
+                  13
+                ],
+                [
+                  6,
+                  34,
+                  75,
+                  100,
+                  11
+                ],
+                [
+                  6,
+                  37,
+                  75,
+                  100,
+                  5
+                ],
+                [
+                  6,
+                  42,
+                  75,
+                  100,
+                  3
+                ],
+                [
+                  15,
+                  34,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  15,
+                  37,
+                  75,
+                  100,
+                  4
+                ],
+                [
+                  15,
+                  42,
+                  75,
+                  100,
+                  2
+                ]
+              ],
+              "b_only": [
+                [
+                  1,
+                  42,
+                  75,
+                  100,
+                  10
+                ],
+                [
+                  5,
+                  42,
+                  75,
+                  100,
+                  11
+                ]
+              ]
+            }
+          ],
+          "control": "select_ab",
+          "merge": "LR9_observer"
+        }
+      ],
+      "split_offsets": [
+        4,
+        7
+      ],
+      "splits": 2,
+      "gate_cost": 8,
+      "net_blocks": 34,
+      "template": "LR1-similar",
+      "kind": "similar",
+      "saved_notes": 21
+    },
+    {
+      "a": 417,
+      "b": 1099,
+      "length": 4,
+      "prefix_start": 417,
+      "prefix_length": 4,
+      "shared_ticks": 4,
+      "shared_offsets": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "similarity": 1.0,
+      "mismatched": 0,
+      "activation_ticks": [
+        417,
+        1099
+      ],
+      "control": "scheduler",
+      "regions": [],
+      "split_offsets": [],
+      "splits": 0,
+      "gate_cost": 0,
+      "net_blocks": 28,
+      "template": "scheduler",
+      "kind": "exact",
+      "saved_notes": 14
+    }
+  ],
+  "loop_runs": 23,
+  "branch_plans": 10,
+  "exact_branch_plans": 2,
+  "similar_branch_plans": 8,
+  "saved_loop_notes": 511,
+  "saved_branch_notes": 677,
+  "saved_notes": 1188,
+  "net_blocks": 2096,
+  "saved_ratio": 0.3163,
+  "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\We Never精简.nbs",
+  "optimized_nbs": "C:\\Users\\MSI\\Desktop\\MiauRedstoneMusic\\out\\lr_sample_check_01\\We Never精简_optimized.nbs",
+  "decompose_json": "C:\\Users\\MSI\\Desktop\\MiauRedstoneMusic\\out\\lr_sample_check_01\\We Never精简_decompose.json",
+  "written_notes": 2568,
+  "folded_notes": 1188,
+  "optimized_ratio": 0.6837
+}

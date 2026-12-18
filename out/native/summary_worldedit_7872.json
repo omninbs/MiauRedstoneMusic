@@ -1,0 +1,682 @@
+{
+  "MiauLR3_Crowd": {
+    "lever": [
+      -28,
+      18,
+      0
+    ],
+    "level": 8,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "7": "A",
+      "9": "A",
+      "11": "A",
+      "13": "A",
+      "15": "A",
+      "17": "A",
+      "19": "A",
+      "21": "A",
+      "0": "B",
+      "-2": "B",
+      "-4": "B",
+      "-6": "B",
+      "-8": "B",
+      "-10": "B",
+      "-12": "B",
+      "-14": "B",
+      "-16": "B",
+      "-18": "B",
+      "-23": "Loop",
+      "-25": "Loop"
+    },
+    "period": 128,
+    "master_gt": 26,
+    "ear": [
+      -29,
+      19.12,
+      0
+    ],
+    "sound_lead_gt": 65,
+    "width": 52,
+    "blocks": 8865,
+    "length": 766,
+    "tick_rate": 32.0,
+    "notes": 2199,
+    "banks": {
+      "A": 298,
+      "B": 368,
+      "Loop": 9,
+      "Main": 831
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      75,
+      38,
+      47
+    ],
+    "radius": 37.836,
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Someone_in_the_crowd.nbs",
+    "sha256": "d29dfc3688eccff876837c48af00858c4c72c84f12ce4769230f599332ce220c",
+    "repeaters": 2530,
+    "dead": 0,
+    "dead_examples": [],
+    "launches": [
+      179,
+      4472
+    ],
+    "bulb_check": {
+      "expected": 20,
+      "actual": 20,
+      "matched": 20,
+      "missing": [],
+      "extra": []
+    },
+    "note_events": {
+      "expected": 4398,
+      "actual": 4398,
+      "matched": 4398,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 244,
+      "first_actual_gt": 244,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          831,
+          0
+        ],
+        "A": [
+          298,
+          0
+        ],
+        "B": [
+          368,
+          0
+        ],
+        "Loop": [
+          9,
+          0
+        ]
+      }
+    },
+    "powered_rises": {
+      "expected": 4398,
+      "actual": 4398,
+      "matched": 4398,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 245,
+      "first_actual_gt": 245,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          831,
+          0
+        ],
+        "A": [
+          298,
+          0
+        ],
+        "B": [
+          368,
+          0
+        ],
+        "Loop": [
+          9,
+          0
+        ]
+      }
+    },
+    "passed": true
+  },
+  "MiauLR3_Montagem": {
+    "lever": [
+      -24,
+      22,
+      0
+    ],
+    "level": 4,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "7": "A",
+      "9": "A",
+      "11": "A",
+      "13": "A",
+      "0": "B",
+      "-2": "B",
+      "-4": "B",
+      "-6": "B",
+      "-8": "B",
+      "-10": "B",
+      "-15": "Loop",
+      "-17": "Loop",
+      "-19": "Loop",
+      "-21": "Loop",
+      "-23": "Loop",
+      "-25": "Loop",
+      "-27": "Loop"
+    },
+    "period": 128,
+    "master_gt": 24,
+    "ear": [
+      -25,
+      23.12,
+      0
+    ],
+    "sound_lead_gt": 51,
+    "width": 44,
+    "blocks": 21311,
+    "length": 1273,
+    "tick_rate": 36.0,
+    "notes": 2784,
+    "banks": {
+      "A": 49,
+      "B": 18,
+      "Loop": 66,
+      "Main": 2386
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      61,
+      50,
+      46
+    ],
+    "radius": 39.402,
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\Montagem_Miau.nbs",
+    "sha256": "4e051d53b00a765d4e4a0b7230ec0bb66699adac2cc8a8d8168d3c7dda82cac1",
+    "repeaters": 7089,
+    "dead": 0,
+    "dead_examples": [],
+    "launches": [
+      179,
+      4472
+    ],
+    "bulb_check": {
+      "expected": 20,
+      "actual": 20,
+      "matched": 20,
+      "missing": [],
+      "extra": []
+    },
+    "note_events": {
+      "expected": 5568,
+      "actual": 5568,
+      "matched": 5568,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 230,
+      "first_actual_gt": 230,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          2386,
+          0
+        ],
+        "A": [
+          49,
+          0
+        ],
+        "B": [
+          18,
+          0
+        ],
+        "Loop": [
+          66,
+          0
+        ]
+      }
+    },
+    "powered_rises": {
+      "expected": 5568,
+      "actual": 5568,
+      "matched": 5568,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 231,
+      "first_actual_gt": 231,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          2386,
+          0
+        ],
+        "A": [
+          49,
+          0
+        ],
+        "B": [
+          18,
+          0
+        ],
+        "Loop": [
+          66,
+          0
+        ]
+      }
+    },
+    "passed": true
+  },
+  "MiauLR3_WeNever": {
+    "lever": [
+      -27,
+      28,
+      0
+    ],
+    "level": 8,
+    "rows": {
+      "3": "A",
+      "0": "B",
+      "-2": "B",
+      "-4": "B",
+      "-6": "B",
+      "-8": "B",
+      "-10": "B",
+      "-12": "B",
+      "-17": "Loop",
+      "-19": "Loop",
+      "-21": "Loop",
+      "-23": "Loop"
+    },
+    "period": 128,
+    "master_gt": 24,
+    "ear": [
+      -28,
+      29.12,
+      0
+    ],
+    "sound_lead_gt": 45,
+    "width": 50,
+    "blocks": 25492,
+    "length": 1781,
+    "tick_rate": 30.0,
+    "notes": 3756,
+    "banks": {
+      "A": 7,
+      "B": 15,
+      "Loop": 118,
+      "Main": 3240
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      69,
+      63,
+      40
+    ],
+    "radius": 44.192,
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\We Never精简.nbs",
+    "sha256": "1b73a289cada1ada27c984b36a8555e0d443e04c042989e5f3d3888bd5e6fd39",
+    "repeaters": 7959,
+    "dead": 0,
+    "dead_examples": [],
+    "launches": [
+      179,
+      4472
+    ],
+    "bulb_check": {
+      "expected": 20,
+      "actual": 20,
+      "matched": 20,
+      "missing": [],
+      "extra": []
+    },
+    "note_events": {
+      "expected": 7512,
+      "actual": 7512,
+      "matched": 7512,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 224,
+      "first_actual_gt": 224,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3240,
+          0
+        ],
+        "A": [
+          7,
+          0
+        ],
+        "B": [
+          15,
+          0
+        ],
+        "Loop": [
+          118,
+          0
+        ]
+      }
+    },
+    "powered_rises": {
+      "expected": 7512,
+      "actual": 7512,
+      "matched": 7512,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 225,
+      "first_actual_gt": 225,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3240,
+          0
+        ],
+        "A": [
+          7,
+          0
+        ],
+        "B": [
+          15,
+          0
+        ],
+        "Loop": [
+          118,
+          0
+        ]
+      }
+    },
+    "passed": true
+  },
+  "MiauLR3_Gouzhi": {
+    "lever": [
+      -33,
+      28,
+      0
+    ],
+    "level": 4,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "0": "B",
+      "-2": "B",
+      "-4": "B",
+      "-9": "Loop",
+      "-11": "Loop"
+    },
+    "period": 128,
+    "master_gt": 26,
+    "ear": [
+      -34,
+      29.12,
+      0
+    ],
+    "sound_lead_gt": 47,
+    "width": 62,
+    "blocks": 24948,
+    "length": 2033,
+    "tick_rate": 22.0,
+    "notes": 4092,
+    "banks": {
+      "A": 8,
+      "B": 38,
+      "Loop": 20,
+      "Main": 3920
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      79,
+      59,
+      27
+    ],
+    "radius": 43.232,
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\勾指起誓.nbs",
+    "sha256": "b95cfe1a7e8dbf2ca74cff357dc4866a1926508158f0abc365e7890e449ab8c5",
+    "repeaters": 7358,
+    "dead": 0,
+    "dead_examples": [],
+    "launches": [
+      179,
+      4472
+    ],
+    "bulb_check": {
+      "expected": 20,
+      "actual": 20,
+      "matched": 20,
+      "missing": [],
+      "extra": []
+    },
+    "note_events": {
+      "expected": 8184,
+      "actual": 8184,
+      "matched": 8184,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 226,
+      "first_actual_gt": 226,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3920,
+          0
+        ],
+        "A": [
+          8,
+          0
+        ],
+        "B": [
+          38,
+          0
+        ],
+        "Loop": [
+          20,
+          0
+        ]
+      }
+    },
+    "powered_rises": {
+      "expected": 8184,
+      "actual": 8184,
+      "matched": 8184,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 227,
+      "first_actual_gt": 227,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3920,
+          0
+        ],
+        "A": [
+          8,
+          0
+        ],
+        "B": [
+          38,
+          0
+        ],
+        "Loop": [
+          20,
+          0
+        ]
+      }
+    },
+    "passed": true
+  },
+  "MiauLR3_Shimian": {
+    "lever": [
+      -27,
+      24,
+      0
+    ],
+    "level": 4,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "7": "A",
+      "9": "A",
+      "11": "A",
+      "13": "A",
+      "15": "A",
+      "0": "B",
+      "-2": "B",
+      "-7": "Loop",
+      "-9": "Loop",
+      "-11": "Loop",
+      "-13": "Loop",
+      "-15": "Loop",
+      "-17": "Loop"
+    },
+    "period": 128,
+    "master_gt": 24,
+    "ear": [
+      -28,
+      25.12,
+      0
+    ],
+    "sound_lead_gt": 47,
+    "width": 50,
+    "blocks": 25351,
+    "length": 1774,
+    "tick_rate": 18.0,
+    "notes": 3368,
+    "banks": {
+      "A": 28,
+      "B": 14,
+      "Loop": 10,
+      "Main": 3244
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      67,
+      58,
+      34
+    ],
+    "radius": 40.044,
+    "source": "C:\\Users\\MSI\\Desktop\\Big制作\\Nbs\\失眠.nbs",
+    "sha256": "9881bf06d4d9dcc50a1833e5b0ba9967373ee0a2098ae69b04cb14e27b424113",
+    "repeaters": 7756,
+    "dead": 0,
+    "dead_examples": [],
+    "launches": [
+      179,
+      4472
+    ],
+    "bulb_check": {
+      "expected": 20,
+      "actual": 20,
+      "matched": 20,
+      "missing": [],
+      "extra": []
+    },
+    "note_events": {
+      "expected": 6736,
+      "actual": 6736,
+      "matched": 6736,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 226,
+      "first_actual_gt": 226,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3244,
+          0
+        ],
+        "A": [
+          28,
+          0
+        ],
+        "B": [
+          14,
+          0
+        ],
+        "Loop": [
+          10,
+          0
+        ]
+      }
+    },
+    "powered_rises": {
+      "expected": 6736,
+      "actual": 6736,
+      "matched": 6736,
+      "missing": 0,
+      "extra": 0,
+      "first_expected_gt": 227,
+      "first_actual_gt": 227,
+      "first_delta_gt": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "first_deltas": [
+        0,
+        0
+      ],
+      "by_bank": {
+        "Main": [
+          3244,
+          0
+        ],
+        "A": [
+          28,
+          0
+        ],
+        "B": [
+          14,
+          0
+        ],
+        "Loop": [
+          10,
+          0
+        ]
+      }
+    },
+    "passed": true
+  }
+}
