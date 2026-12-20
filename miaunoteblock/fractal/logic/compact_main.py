@@ -40,7 +40,7 @@ def _tight_riser(w, x, y, z):
 
 
 def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=None,
-               fold_wait=0, _tall=()):
+               fold_wait=0, narrow=False, _tall=()):
     """Emit Compact with the same launch point, lead and site map as Conveyor."""
     if type(width) is not int or width < 8:
         raise ValueError('width must be at least 8')
@@ -52,6 +52,7 @@ def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=No
     groups = defaultdict(list)
     if fold_wait:
         from .reference_main import _loop, _plan
+    narrow = narrow and not fold_wait and len(tracks)==1 and all(len(c)<=2 for _,c in tracks[0])
     reserved = set()
     folds = saved = 0
     swapped = moved = 0
@@ -81,8 +82,15 @@ def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=No
                 room = width-x+1 if sign > 0 else x-3
                 if room == 0 or (room == 1 and wait <= 4):
                     if sign > 0:
-                        wait -= _turn(w, x, y, z, side, wait, tones)
-                        z += side*3
+                        if narrow:
+                            forward,back = ('south','north') if side>0 else ('north','south')
+                            _put(w,(x,y,z),_wire('west',forward))
+                            _put(w,(x,y,z+side),_wire(back,forward))
+                            _put(w,(x,y,z+2*side),_wire(back,'west'))
+                            z += side*2
+                        else:
+                            wait -= _turn(w, x, y, z, side, wait, tones)
+                            z += side*3
                         turns += 1
                         if not wait:
                             sinks += 1
@@ -123,7 +131,9 @@ def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=No
                 _put(w, (x,y,z), _rep('west' if sign > 0 else 'east', delay))
                 x += sign
                 wait -= delay
-            for dz,tone in zip((0,side,-side), tones):
+            # Keep the inside of a narrow U free of co-powered notes.
+            slots = (0, -side if sign>0 else side) if narrow else (0,side,-side)
+            for dz,tone in zip(slots, tones):
                 groups[tick].append([(x,y,z+dz),tone,i,level])
             sizes[len(tones)] += 1
             x += sign
@@ -151,7 +161,7 @@ def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=No
         if layer_pitch!=3 or not extra.difference(_tall):
             raise ValueError('sand support collision')
         return build_main(events,width,lead,sites=sites,layer_pitch=3,tracks=tracks,
-                          fold_wait=fold_wait,_tall=set(_tall)|extra)
+                          fold_wait=fold_wait,narrow=narrow,_tall=set(_tall)|extra)
     for tick,group in groups.items():
         for pos,tone,_,_ in group:
             _note(w,pos,tone)
@@ -165,7 +175,7 @@ def build_main(events, width, lead=None, *, sites=None, layer_pitch=4, tracks=No
     ear = (x-1,min(max((p[1] for p in points),default=0)//2,steps)+1.12,0)
     if sites is not None:
         sites.extend(points)
-    stats = dict(layout='compact',pitch=3,rows=len(tracks),size=size,volume=prod(size),
+    stats = dict(layout='compact',pitch=2 if narrow else 3,rows=len(tracks),size=size,volume=prod(size),
                  blocks=len(w),width=width,turns=turns+rises,notes=len(points),
                  singles=sizes[1],doubles=sizes[2],triples=sizes[3],
                  compact_turns=turns,compact_sinks=sinks,risers=rises,

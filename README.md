@@ -200,6 +200,16 @@ python -m pip install pynbs mcschematic
 
 ## 使用方法
 
+### 密排红石全曲（dense）
+
+```powershell
+python -m miaunoteblock.fractal "歌曲.nbs" --layout dense --out "Dense.schem"
+```
+
+用 `--no-save --json` 预览尺寸、拉杆、听距及调度数据。Python 调用：`from miaunoteblock.fractal import generate, load_song`，然后 `generate(load_song(path, native_ticks=True), layout="dense")`。
+
+密排从原始 NBS 路径读取全曲，要求乐器 0–15、音高 33–57，优先识别两遍发声时刻对齐的全曲（周期至少 32 tick），共享每列至多三音的相同和弦，在前、中、后段用交替分支替换单音。分支须留出采样和汇合时间；若双遍方案不适用，再尝试四遍嵌套、连续重复中段及高并发声部的长谱方案。按报告建议设置游戏刻速。若重复结构不匹配，自动使用 `dense-compact` 全曲布线。最远音符距离达到 46 格时，保存前询问是否强制导出，默认取消；`--force` 跳过超距确认，`--no-save` 仅预览。
+
 **Windows 启动脚本**
 
 ```powershell

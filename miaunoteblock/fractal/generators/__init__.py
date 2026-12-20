@@ -9,11 +9,12 @@ from .copper import CopperGenerator
 from .logic import LogicGenerator
 from .song import SongGenerator
 from .native_lr import NativeLRGenerator
+from .dense import DenseGenerator
 
 # 铜灯模式 + 逻辑分支模式；以后新增模式只需 import 并加一行
 GENERATORS: Dict[str, Generator] = {
     generator.name: generator
-    for generator in (CopperGenerator(), LogicGenerator(), SongGenerator(), NativeLRGenerator())
+    for generator in (CopperGenerator(), LogicGenerator(), SongGenerator(), NativeLRGenerator(), DenseGenerator())
 }
 
 

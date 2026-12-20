@@ -9,6 +9,34 @@ from miaunoteblock.fractal.logic.copper_song import _base, _nb
 
 
 class DenseScoreTests(unittest.TestCase):
+    def test_narrow_pitch_and_triple_fallback(self):
+        for voices, pitch in ((2, 2), (3, 3)):
+            score = Counter((t,i,40) for t in range(0,240,5) for i in range(voices))
+            sites = []
+            world, _, stats = build_main(score, 24, 5, sites=sites, layer_pitch=3,
+                                         tracks=bands(score, 320), narrow=True)
+            self.assertEqual(stats['pitch'], pitch)
+            self.assertGreater(stats['risers'], 0)
+            self.assertEqual(Counter(t for *_, (t,) in sites), Counter(t for t,i,k in score.elements()))
+            self.assertTrue(all((x,y+1,z) not in world for x,y,z,_ in sites))
+
+    def test_registered_dense_reports_unsuitable_score(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from miaunoteblock.fractal import generate, generator_names, load_song
+        from miaunoteblock.fractal.nbs import pynbs
+        self.assertIn('dense', generator_names())
+        with TemporaryDirectory() as folder:
+            path = str(Path(folder)/'short.nbs')
+            raw = pynbs.new_file()
+            raw.layers = [pynbs.Layer(0)]
+            raw.notes = [pynbs.Note(0, 0, 0, 45)]
+            raw.save(path)
+            result = generate(load_song(path), layout='dense')
+            self.assertTrue(result.world)
+            self.assertEqual(result.meta['circuit'], 'dense-compact')
+            self.assertEqual(len(result.meta['sites']), 1)
+
     def test_rotating_lanes_preserve_unisons_and_chords(self):
         notes = Counter({(0, 1, 35): 1, (106, 1, 39): 2, (107, 2, 36): 1,
                          (320, 0, 40): 7, (483, 3, 45): 2, (5042, 4, 44): 4})

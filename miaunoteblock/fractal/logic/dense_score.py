@@ -27,6 +27,8 @@ class Density:
     threshold: int = 80
     phase: int = 0
     shared: bool = True
+    # (approach, replay, residual) heights; empty keeps the legacy stack.
+    stack: tuple = ()
 
 
 def prefix(body,width,delay):
@@ -41,13 +43,22 @@ def prefix(body,width,delay):
     from collections import Counter
     w={}; points=[]; path=[]
     corners=[(0,0),(width,0),(width,-2),(3,-2),(3,-4),(width,-4),(width,-6),(-2,-6)]
+    # Share the long silent interval after a single pickup. Fold two more
+    # rows into the unused positive-Z pocket before splitting the voices.
+    ticks = sorted(t for t,_,_ in body.elements())
+    if len(ticks)>1 and ticks[0]+delay<4*width-8 and ticks[1]+delay>20*width:
+        end=min(width-2,(ticks[1]+delay+23)//24+1)
+        if end>8 and ticks[0]+delay<4*end-8:
+            corners=[(0,0),(end,0),(end,2),(3,2),(3,4),(end+2,4),
+                     (end+2,-2),(3,-2),(3,-4),(end,-4),(end,-6),(-2,-6)]
     for x,z in corners: _put(w,(x,0,z),STONE)
     for (x,z),(u,q) in zip(corners,corners[1:]):
         if z==q:
             dx=1 if u>x else -1
             path.extend((j,z,'west' if dx>0 else 'east') for j in range(x+dx,u,dx))
         else:
-            path.append((x,z-1,'south'))
+            step=1 if q>z else -1
+            path.extend((x,j,'north' if step>0 else 'south') for j in range(z+step,q,step))
     remaining=body.copy()
     early=0
     if not body: raise ValueError('empty delay bank')

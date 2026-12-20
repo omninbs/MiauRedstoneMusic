@@ -42,7 +42,7 @@ def _print_report(report: dict) -> None:
     print(f"{report['song']}")
     print(f"  生成模式     : {report['layout']}")
     print(f"  原始音符     : {report['notes']}（原谱 tick {report['ticks']}）")
-    if report['layout'] == 'native-lr':
+    if report['layout'] in ('native-lr', 'dense'):
         m = report['meta']
         print(f"  电路         : {m['circuit']}，拉杆 {m['lever']}，固定前摇 {m['sound_lead_gt']} gt")
         print(f"  建议刻速     : /tick rate {m['tick_rate']:g}，最远音符 {m['radius']} 格")
@@ -65,8 +65,9 @@ def main(argv=None) -> int:
     parser.add_argument("--per-tick", type=int, default=3,
                         help="每条 lane 每 tick 最多音符数")
     parser.add_argument("--max-ticks", type=int, default=None,
-                        help="song 模式的原谱 tick 上限，默认全曲；native-lr 始终全曲")
+                        help="song 模式的原谱 tick 上限，默认全曲；native-lr 和 dense 始终全曲")
     parser.add_argument("--out", default=None, help="输出 .schem 路径")
+    parser.add_argument('--force', action='store_true', help='dense 超出 46 格听距时直接保存全曲')
     parser.add_argument("--no-save", action="store_true", help="只统计不保存")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--tec", action="store_true",
@@ -126,7 +127,7 @@ def main(argv=None) -> int:
         if args.json:
             print(json.dumps(meta, ensure_ascii=False, indent=2, default=str))
         return 3
-    world = result.world if args.layout == 'native-lr' else _normalize(result.world)
+    world = result.world if args.layout in ('native-lr', 'dense') else _normalize(result.world)
     bounds = world_bounds(world)
     counts = collections.Counter(block.split('[', 1)[0] for block in world.values())
     output = args.out or _default_output(args.song, args.layout)
@@ -146,6 +147,18 @@ def main(argv=None) -> int:
     if result.meta:
         report["meta"] = result.meta
     if not args.no_save:
+        if args.layout == 'dense' and result.meta['radius'] >= 46 and not args.force:
+            print(f"最远音符 {result.meta['radius']:.2f} 格，可能听不全。强制保存全曲？[y/N] ",
+                  file=sys.stderr, end='', flush=True)
+            try:
+                confirmed = input().strip().lower() in ('y', 'yes', '是')
+            except (EOFError, OSError):
+                confirmed = False
+            if not confirmed:
+                print('已取消保存。非交互运行可加 --force。', file=sys.stderr)
+                if args.json:
+                    print(json.dumps(dict(report, saved=False), ensure_ascii=False))
+                return 4
         save_schem(world, output)
         report["saved"] = True
 

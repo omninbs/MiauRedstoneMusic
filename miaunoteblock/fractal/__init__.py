@@ -1,6 +1,6 @@
 """红石生成器：中央调度 + 模式插件。
 
-当前只注册铜灯模式（``generators/copper.py``）。新增模式时在
+使用 generator_names() 查询当前模式。新增模式时在
 ``generators/`` 写一个模块并在 ``generators/__init__.py`` 登记，
 CLI 与调度层不需要改。
 """

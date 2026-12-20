@@ -62,6 +62,8 @@ def render(score,length,period,start,width=54,lead=26,*,mined=None,infill=None,d
         rest,parent,sub=extract(score,period,start)
     w={(X,0,0):STONE}
     center=26 if staggered else 20
+    pack = dense and dense.stack
+    approach_y, late_y, root_y = pack or (14,18,24)
     sites=[]; lamps=[]; banks=[]
     def put(x,y,z,s): _put(w,(x,y,z),s)
     def block(z): put(X,0,z,STONE)
@@ -127,8 +129,12 @@ def render(score,length,period,start,width=54,lead=26,*,mined=None,infill=None,d
             span=4*pairs-2
             if abs(axis-z)<span+2: raise ValueError('fold lacks isolation')
             _fold(path,0,span,fold+span//2,pairs,1)
+            # Slide the replay timer along the existing direct bus. Both taps
+            # move together, so the musical delay stays unchanged.
+            offset = 4 if pack and direction < 0 else 0
+            if offset + span + 2 > abs(axis-z): raise ValueError('timer clearance')
             for (x,y,q),s in path.items():
-                put(x-X-2,y+h,z+direction*q,s if direction>0 else _mirror(s))
+                put(x-X-2,y+h,z+direction*(q+offset),s if direction>0 else _mirror(s))
         put(-2,h,axis,STONE)
         put(-1,h,axis,_rep('west'))
         bank(body,h,axis,starts,lead+starts[0]-arrival-4-abs(z-axis)//2)
@@ -152,7 +158,7 @@ def render(score,length,period,start,width=54,lead=26,*,mined=None,infill=None,d
             elif body is late.notes and width<60:
                 threshold=64
         blocks,_,m=build_main(body,width,delay,sites=points,layer_pitch=3,tracks=tracks,
-                              fold_wait=threshold)
+                              fold_wait=threshold, narrow=bool(pack and body is first.notes))
         if shared:
             for (x,y,z),state in blocks.items(): _put(lower,(x,y+3,z),state)
             blocks=lower
@@ -179,13 +185,13 @@ def render(score,length,period,start,width=54,lead=26,*,mined=None,infill=None,d
     if mined:
         music(first.notes,2,4,1,[0,first.gap],18,first.gap)
         if staggered:
-            music(approach.notes,20,14,cut-10,[cut,cut+approach.gap],20)
-            music(late.notes,j+2,18,start-10,[start,start+period],26)
+            music(approach.notes,20,approach_y,cut-10,[cut,cut+approach.gap],20)
+            music(late.notes,j+2,late_y,start-10,[start,start+period],26)
             excess=Counter({(t+cut-start,i,k):n for (t,i,k),n in overflow.items()})
-            music(excess,24,18,start-13,[start],8)
+            music(excess,24,late_y,start-13,[start],8)
         else:
             music(late.notes,j+2,14,start-11,[start,start+period],26)
-        music(rest,0,24,0,[0])
+        music(rest,0,root_y,0,[0])
     else:
         music(rest,0,12,0,[0])
     # The listener launches from the central aisle. A descending dust stair
@@ -194,18 +200,20 @@ def render(score,length,period,start,width=54,lead=26,*,mined=None,infill=None,d
     from .reference_main import _wire
     launch={}
     floor=(max(y for _,y,_,_ in sites)+4)//2-1
-    lever,entry=_central_launch(launch,width//2+14,floor-12,splitter=False)
-    for (x,y,z),s in launch.items(): put(x-14,y+12,z+center,s)
+    launch_y = root_y-12 if pack else 12
+    lever,entry=_central_launch(launch,width//2+14,floor-launch_y,splitter=False)
+    for (x,y,z),s in launch.items(): put(x-14,y+launch_y,z+center,s)
     lever=(lever[0]-14,floor,center)
     y=0
+    climbs = set(range(2,8)) | set(range(11,11+launch_y-6))
     for q in range(center):
         if not q: state=STONE
         elif q in (1,10,19): state=_rep('south')
         else:
-            climb=q in (*range(2,8),*range(11,17))
+            climb=q in climbs
             state=_wire('north','south',up='south' if climb else None)
         put(X-2,y,q,state)
-        if q in (*range(2,8),*range(11,17)): y+=1
+        if q in climbs: y+=1
     put(X-1,0,0,_rep('west'))
     extra=entry+8-2
     for lamp in lamps:
