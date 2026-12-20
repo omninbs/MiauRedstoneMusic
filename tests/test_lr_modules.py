@@ -11,7 +11,9 @@ from miaunoteblock.fractal.logic.physical import loop_pair
 class LRModules(unittest.TestCase):
     def test_inventory(self):
         names = sorted(p.stem for p in SCHEM_DIR.glob('LR-*.schem'))
-        self.assertEqual(len(names), 19)
+        self.assertEqual(len(names), 21)
+        self.assertIn('LR-信号传输-折叠结构-宽2', names)
+        self.assertIn('LR-延迟器-比较器的红石信号延迟递减', names)
         self.assertEqual(available(), names)
         self.assertEqual(list(LR.keys()), names)
         self.assertEqual(list(LR_NAMES), names)

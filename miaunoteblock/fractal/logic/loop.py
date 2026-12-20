@@ -89,6 +89,12 @@ def loop_blocks(plan: LoopPlan) -> Tuple[Dict[Coord, str], Coord]:
 
     kind = LoopKind.ODD_11 if plan.version == "11gt" else LoopKind.EVEN_14
     world, _input = build_loop((0, 0, 0), kind)
+    # LR 奇/偶数时长：驱动粉向西拐，不指向东侧回授音符盒。
+    # 保留原版输入中继器及已校准的锁停时间。
+    x, z = (2, 2) if plan.version == '11gt' else (1, 3)
+    world[x, 0, z] = _dust(north='side', south='side', west='side')
+    world[x-1, 0, z] = _dust(east='side', west='side')
+    world[x-1, -1, z] = 'minecraft:smooth_stone'
     # 覆盖两个 lock 中继器的 delay。
     if plan.version == "11gt":
         # build_loop 返回的是归一化坐标（origin=(0,0,0)），不是 schem 原始坐标

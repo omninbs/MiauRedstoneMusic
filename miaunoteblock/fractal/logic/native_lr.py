@@ -323,13 +323,15 @@ def select_native(path, widths=range(44,67,2), periods=(128,96,80,64,48,32)):
             cost = (m['radius'],m['blocks'])
             if best is None or cost < best[0]:
                 best = cost,world,m
-        if best and best[2]['radius'] < 46:
-            m = best[2]
-            placed.append((m['blocks'],m['radius'],best))
-            if len(placed) == 2 or period is None:
-                break
+
+        if best and best[2]['radius'] >= 46:
+            print("WARNING: Full song exceeds listening radius; no automatic clipping")
+        m = best[2]
+        placed.append((m['blocks'],m['radius'],best))
+        if len(placed) == 2 or period is None:
+            break
+        
     if placed:
         _,world,m = min(placed,key=lambda item:(not item[2][2]['inline'],*item[:2]))[2]
         m['alternatives'] = [(v[2][2]['period'],v[2][2]['loop_start'],v[0],v[1]) for v in placed]
         return world,m
-    raise ValueError('full song exceeds listening radius; no automatic clipping')
