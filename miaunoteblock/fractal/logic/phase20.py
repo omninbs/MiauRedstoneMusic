@@ -25,11 +25,12 @@ def read_events(path, start=0, stop=None):
         t += int(2*rem >= centi)
         if t < start or (stop is not None and t >= stop):
             continue
-        if not (0 <= n.instrument < 16 and 33 <= n.key <= 57):
-            raise ValueError(f'unsupported NBS note at {n.tick}: {n.instrument}/{n.key}')
+        if not 0 <= n.instrument < 20:
+            continue
+        key, _ = nbs.normalize_note_key(n.key)
         if instants.setdefault(t, n.tick) != n.tick:
             raise ValueError(f'distinct onsets collide at {t} gt')
-        events.append((t-start, n.instrument, n.key))
+        events.append((t-start, n.instrument, key))
     return sorted(events)
 
 

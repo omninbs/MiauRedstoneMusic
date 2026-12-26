@@ -9,4 +9,8 @@ from .generators import GenerationResult, get_generator
 
 def generate(song, layout: str = "copper",
              options: Optional[dict] = None) -> GenerationResult:
-    return get_generator(layout).build(song, options)
+    result = get_generator(layout).build(song, options)
+    if getattr(song, 'warnings', None):
+        existing = list(result.meta.get('warnings') or [])
+        result.meta['warnings'] = existing + [w for w in song.warnings if w not in existing]
+    return result

@@ -105,7 +105,7 @@ def _cost(events, count, regions):
                 saved_notes=notes-len(events), source_notes=notes)
 
 
-def _compare(columns, ticks, starts, length):
+def _compare(columns, ticks, starts, length, strategy_costs=None):
     if (len(starts) < 2 or type(length) is not int or length <= 0
             or any(type(t) is not int or t < 0 or t+length > ticks for t in starts)
             or any(a+length > b for a, b in zip(starts, starts[1:]))):
@@ -141,18 +141,77 @@ def _compare(columns, ticks, starts, length):
         peak = max(sum(map(len, columns.get(t+k, {}).values()))
                    for t in starts for k in range(r['start'], r['end']))
         _assign_template(r, peak)
+    cost = _cost(events, count, regions)
+    if strategy_costs:
+        trigger_options = strategy_costs.get('trigger_costs', {})
+        legacy_trigger = cost['gates'] + cost['filters']
+        measured_triggers = [(name, int(info['blocks'])) for name, info in trigger_options.items()
+                             if info.get('measured') is True and isinstance(info.get('blocks'), int)
+                             and not isinstance(info.get('blocks'), bool) and info['blocks'] >= 0]
+        if measured_triggers:
+            name, blocks = min(measured_triggers, key=lambda item: item[1])
+            cost['trigger_baseline_blocks'] = legacy_trigger
+            cost['trigger_strategy'] = name
+            cost['trigger_strategy_blocks'] = blocks
+            cost['estimated_blocks'] += blocks - legacy_trigger
+            cost['net_blocks'] = cost['straight_blocks'] - cost['estimated_blocks']
+        else:
+            cost['trigger_strategy'] = 'legacy-LR-region-gates'
+            cost['trigger_strategy_blocks'] = legacy_trigger
+            cost['trigger_candidates_unmeasured'] = sorted(trigger_options)
+        if isinstance(strategy_costs.get('weights'), dict):
+            from .strategy import score_layouts
+            candidate_row = dict(name='module-plan', measured=True,
+                blocks=cost['estimated_blocks'], repeaters=cost.get('repeaters',0),
+                supports=cost.get('supports',0), volume=cost.get('volume',0),
+                radius=cost.get('radius',0), reset_blocks=cost.get('reset_blocks',0))
+            cost['weighted_score'] = score_layouts([candidate_row],
+                weights=strategy_costs['weights'])[0]['score']
+        physical = strategy_costs.get('module', strategy_costs.get('fixed', 0))
+        by_region = strategy_costs.get('by_region', {})
+        chosen = []
+        for region in regions:
+            key = region.get('family', region['kind'])
+            options = by_region.get(key, by_region.get(region['kind'], {}))
+            if options:
+                # Values are complete measured marginal costs; retain chosen
+                # family in the report for later emission / debugging.
+                valid = [(family, info) for family, info in options.items()
+                         if isinstance(info, dict) and info.get('measured') is True
+                         and isinstance(info.get('blocks'), int)
+                         and not isinstance(info.get('blocks'), bool) and info['blocks'] >= 0]
+                if valid:
+                    family, info = min(valid, key=lambda item: item[1]['blocks'])
+                    blocks = info['blocks']
+                    physical += blocks
+                    chosen.append(dict(position=region['position'], family=family,
+                                       blocks=blocks, measured=True))
+                else:
+                    chosen.append(dict(position=region['position'],
+                                       family='legacy-LR-region-gates', blocks=0,
+                                       measured=False))
+            else:
+                physical += strategy_costs.get(key, strategy_costs.get(region['kind'], 0))
+        cost['strategy_cost_blocks'] = physical
+        cost['chosen_physical_strategies'] = chosen
+        cost['estimated_blocks'] += physical
+        cost['net_blocks'] = cost['straight_blocks'] - cost['estimated_blocks']
     return dict(activation_ticks=list(starts), length=length, regions=regions,
-                multiple_middle=multi, events=events, cost=_cost(events, count, regions),
+                multiple_middle=multi, events=events, cost=cost,
                 filter_delay_gt=FILTER_GT, filter_inputs_gt=[2*t-FILTER_GT for t in starts])
 
 
-def compare_module(song, starts, length):
-    """按指定乐句边界分解，可直接比较不同前端、尾端和多次变奏。"""
-    return _compare(*_source(song), list(starts), length)
+def compare_module(song, starts, length, *, strategy_costs=None):
+    """按乐句边界分解；可注入经测量的策略物理成本。"""
+    return _compare(*_source(song), list(starts), length, strategy_costs)
 
 
 def _windows(columns, ticks, seeds):
-    """用音高出现位置寻找不对齐小节的重复；每条对角线上切局部窗口。"""
+    """Find repeated local phrases from pairwise time offsets, not bar grids.
+
+    Pitch anchors discover candidate starts; candidate acceptance still compares
+    complete per-tick tone multisets, metadata and physical module cost below.
+    """
     seen = set()
     for starts, length in seeds:
         key = tuple(starts), length
@@ -214,12 +273,73 @@ def expand_module_plan(plan, *, detailed=False):
     return result
 
 
-def plan_modules(song, *, seeds=()):
-    """非重叠贪心选择正收益模块；先比较净节省，再比较音符盒节省。"""
+def plan_modules(song, *, seeds=(), strategy_costs=None):
+    """Select non-overlapping reusable phrases using full strategy costs.
+
+    ``strategy_costs`` optionally maps region kind/family to measured per-module
+    physical costs. Legacy formula estimates remain the fallback so old callers
+    and measured LR capacity tables continue to work.
+    """
     columns, ticks = _source(song)
     candidates = []
-    for starts, length in _windows(columns, ticks, seeds):
-        m = _compare(columns, ticks, starts, length)
+    seeds = tuple(seeds)
+    windows = list(_windows(columns, ticks, seeds))
+    # Merge exact/similar scanners into the same physical-cost comparison.
+    # Each proposal is still rechecked against detailed event multiplicity.
+    from .similar import find_exact_segments, find_similar_segments
+    cols = [tuple(sorted(tone for tone, copies in columns.get(t, {}).items()
+                         for _ in copies)) for t in range(ticks)]
+    seen_windows = set(windows)
+    def trim_segment(seg):
+        active = [k for k in range(seg.length)
+                  if cols[seg.start_a+k] or cols[seg.start_b+k]]
+        if not active:
+            return None
+        first, last = active[0], active[-1]
+        return ((seg.start_a+first, seg.start_b+first), last-first+1)
+
+    exact_segments = find_exact_segments(cols, min_len=4)
+    seed_pairs = {(tuple(starts), length) for starts, length in seeds}
+    for seg in exact_segments:
+        if ((seg.start_a,seg.start_b),seg.length) in seed_pairs:
+            continue
+        if seg.distance < seg.length:
+            continue  # overlapping self-repeats are reserved for LR Loop.
+        key = trim_segment(seg)
+        if key is None or key[1] < 4:
+            continue
+        if any(any(a <= start < a+size for a in seed_starts)
+               for start in key[0] for seed_starts,size in seeds):
+            continue
+        if any(other.start_a <= key[0][0] and other.start_b <= key[0][1]
+               and other.length >= key[1]
+               and (other.start_a, other.start_b) != (seg.start_a, seg.start_b)
+               for other in exact_segments):
+            continue
+        if key not in seen_windows:
+            windows.append(key); seen_windows.add(key)
+    for seg in find_similar_segments(cols, min_len=6, tolerance=0.2,
+                                     min_similarity=0.8, max_len=128,
+                                     max_splits=4):
+        if ((seg.start_a,seg.start_b),seg.length) in seed_pairs:
+            continue
+        if seg.distance < seg.length:
+            continue
+        key = trim_segment(seg)
+        if key is None or key[1] < 6:
+            continue
+        if any(any(a <= start < a+size for a in seed_starts)
+               for start in key[0] for seed_starts,size in seeds):
+            continue
+        if key not in seen_windows:
+            windows.append(key); seen_windows.add(key)
+    for starts, length in windows:
+        try:
+            m = _compare(columns, ticks, starts, length, strategy_costs)
+        except ValueError:
+            continue  # overlapping self-repeats remain loop candidates, not modules
+        if m['cost']['saved_notes'] < 2:
+            m['cost']['net_blocks'] = min(0, m['cost']['net_blocks'])
         candidates.append({k: m[k] for k in ('activation_ticks', 'length', 'cost', 'multiple_middle')} |
                           {'regions': [[r['position'], r['kind']] for r in m['regions']]})
     candidates.sort(key=lambda c: (-c['cost']['net_blocks'], -c['cost']['saved_notes'],
@@ -235,7 +355,14 @@ def plan_modules(song, *, seeds=()):
             candidate['status'] = 'overlap'
         else:
             candidate['status'] = 'selected'
-            modules.append(_compare(columns, ticks, starts, length))
+            module = _compare(columns, ticks, starts, length, strategy_costs)
+            module['state_model'] = dict(kind='T-cycle', states=2,
+                activation_states=[i % 2 for i in range(len(starts))],
+                reset_at_final_activation=bool(len(starts) % 2),
+                reset_tick=starts[-1] if len(starts) % 2 else None,
+                period=starts[1]-starts[0] if len(starts)>1 and
+                       len({b-a for a,b in zip(starts,starts[1:])})==1 else None)
+            modules.append(module)
             for a in starts:
                 occupied.update(range(a, a+length))
     modules.sort(key=lambda m: m['activation_ticks'][0])
@@ -246,6 +373,13 @@ def plan_modules(song, *, seeds=()):
     # 保留全部选中项和前 64 个备选；避免把数千个重叠窗口写入 JSON。
     rejected = [c for c in candidates if c['status'] != 'selected']
     summary = [c for c in candidates if c['status'] == 'selected'] + rejected[:64]
+    from .strategy import trigger_candidates
+    for module in modules:
+        activation = module['activation_ticks']
+        trigger_opts = trigger_candidates(activation, measured=())
+        for option in trigger_opts:
+            option['estimator'] = 'heuristic; not a measured block count'
+        module['trigger_candidates'] = trigger_opts
     plan = dict(clock='native-2gt', ticks=ticks, notes=len(song.notes), modules=modules,
                 filter_delay_gt=FILTER_GT, minimum_lead_gt=lead, residual=residual,
                 candidate_count=len(candidates), candidates=summary,

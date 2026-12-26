@@ -22,7 +22,7 @@ def _support(w):
 
 def _note(w, p, tone):
     i, k = tone
-    if not (0 <= i < 16 and 33 <= k <= 57):
+    if not (0 <= i < 20 and 33 <= k <= 57):
         raise ValueError(f'unsupported tone: {tone}')
     x, y, z = p
     _put(w, p, _nb(tone))

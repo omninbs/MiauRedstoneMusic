@@ -90,6 +90,14 @@ NOTE_INSTRUMENT_IDS = {
     "bit": 13,
     "banjo": 14,
     "pling": 15,
+    "trumpet": 16,
+    "trumpet_exposed": 17,
+    "trumpet_weathered": 18,
+    "trumpet_oxidized": 19,
+    "trumpet_waxed": 20,
+    "trumpet_waxed_exposed": 21,
+    "trumpet_waxed_weathered": 22,
+    "trumpet_waxed_oxidized": 23,
 }
 
 # 没有垫底方块就会掉落的元件（中继器在游戏里也必须有支撑，由悬空检查覆盖）

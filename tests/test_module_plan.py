@@ -46,6 +46,7 @@ class ModulePlanTest(unittest.TestCase):
         self.assertIn([602, 917], [m['activation_ticks'] for m in plan['modules']])
         self.assertEqual(expand_module_plan(plan), Counter((n.tick, n.instrument, n.key) for n in s.notes))
         self.assertEqual(plan['verification']['matched'], 50)
+        self.assertIn('state_model', plan['modules'][0])
         self.assertTrue(all(m['cost']['net_blocks'] > 0 for m in plan['modules']))
         self.assertEqual(sum(plan['candidate_status'].values()), plan['candidate_count'])
 
@@ -84,6 +85,33 @@ class ModulePlanTest(unittest.TestCase):
             self.assertEqual(m['cost']['gates'],4*copies)
         plan = plan_modules(s,seeds=[([602,917],24)])
         self.assertEqual(expand_module_plan(plan), Counter((n.tick,n.instrument,n.key) for n in s.notes))
+
+    def test_measured_strategy_cost_changes_profit(self):
+        s = phrase((0, 20), 8)
+        baseline = plan_modules(s, seeds=[([0, 20], 8)])
+        penalized = plan_modules(s, seeds=[([0, 20], 8)],
+                                 strategy_costs={'module': 9999})
+        self.assertEqual(len(baseline['modules']), 1)
+        self.assertFalse(penalized['modules'])
+        varied = phrase((0, 20), 8)
+        varied.notes[1] = type(varied.notes[1])(1, 0, 40)
+        alternative = plan_modules(varied, seeds=[([0, 20], 8)], strategy_costs={
+            'by_region': {'front': {'lr-branch': {'measured':True,'blocks':50}, 'lr-delayed-binary': {'measured':True,'blocks':12}},
+                          '后端分支-替换': {'lr-branch': {'measured':True,'blocks':50}, 'lr-delayed-binary': {'measured':True,'blocks':12}},
+                          'frontend': {'lr-branch': {'measured':True,'blocks':50}, 'lr-delayed-binary': {'measured':True,'blocks':12}},
+                          'replace': {'lr-branch': {'measured':True,'blocks':50}, 'lr-delayed-binary': {'measured':True,'blocks':12}}}})
+        # Expensive legacy front-branch is displaced by the cheaper counter candidate.
+        candidate = next(c for c in alternative['candidates'] if c['activation_ticks']==[0,20])
+        chosen = candidate['cost']['chosen_physical_strategies']
+        self.assertEqual(chosen[0]['family'], 'lr-delayed-binary')
+        measured = plan_modules(varied, seeds=[([0,20],8)], strategy_costs={
+            'trigger_costs': {'sync-cell': {'measured': True, 'blocks': 4},
+                              'counter': {'measured': False, 'blocks': 1}}})
+        measured_candidate = next(c for c in measured['candidates'] if c['activation_ticks']==[0,20])
+        self.assertEqual(measured_candidate['cost']['trigger_strategy'], 'sync-cell')
+        self.assertEqual(measured_candidate['cost']['trigger_strategy_blocks'], 4)
+        self.assertEqual(expand_module_plan(penalized),
+                         Counter((n.tick,n.instrument,n.key) for n in s.notes))
 
     def test_unknown_capacity_keeps_remaining_notes(self):
         s = phrase((0,20), 8)

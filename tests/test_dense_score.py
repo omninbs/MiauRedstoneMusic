@@ -33,9 +33,14 @@ class DenseScoreTests(unittest.TestCase):
             raw.notes = [pynbs.Note(0, 0, 0, 45)]
             raw.save(path)
             result = generate(load_song(path), layout='dense')
-            self.assertTrue(result.world)
-            self.assertEqual(result.meta['circuit'], 'dense-compact')
-            self.assertEqual(len(result.meta['sites']), 1)
+            self.assertFalse(result.world)
+            self.assertIn('strategy=lr-only', result.meta['error'])
+            compact = generate(load_song(path), layout='dense',
+                               options={'dense_strategy':'compact-only'})
+            self.assertTrue(compact.world)
+            self.assertEqual(compact.meta['circuit'], 'dense-compact')
+            self.assertEqual(compact.meta['selection_strategy'], 'compact-only')
+            self.assertEqual(len(compact.meta['sites']), 1)
 
     def test_rotating_lanes_preserve_unisons_and_chords(self):
         notes = Counter({(0, 1, 35): 1, (106, 1, 39): 2, (107, 2, 36): 1,

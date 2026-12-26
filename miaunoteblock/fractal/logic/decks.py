@@ -124,8 +124,17 @@ def folded_link(w,u,z,delay):
 
 
 def compile_decks(path,width=48,count=4,*,order=SHAPES,late=None,mode='joint'):
-    raw=pynbs.read(str(path));cols=defaultdict(Counter)
-    for n in raw.notes: cols[n.tick][n.instrument,n.key]+=1
+    from ..nbs import normalize_note_key
+    raw=pynbs.read(str(path));cols=defaultdict(Counter); warnings=[]
+    for n in raw.notes:
+        if not 0 <= int(n.instrument) < 20:
+            warnings.append(dict(kind='unsupported-instrument', instrument=int(n.instrument), tick=int(n.tick)))
+            continue
+        key, folded = normalize_note_key(n.key)
+        if folded:
+            warnings.append(dict(kind='pitch-folded', instrument=int(n.instrument), tick=int(n.tick),
+                                 original=int(n.key), normalized=key))
+        cols[n.tick][n.instrument,key]+=1
     stop=max(cols)+1
     w={}; sites=[];bulbs=[];modules=[]
     level=4;route=route_ring(w,level,'rule90');w[0,0,0]=STONE
@@ -294,7 +303,7 @@ def compile_decks(path,width=48,count=4,*,order=SHAPES,late=None,mode='joint'):
     for row in sites+bulbs: row[0]*=-1
     ear=(-ear[0],*ear[1:])
     for module in modules: module['joins']=[(-u,t) for u,t in module['joins']]
-    return w,dict(bus=bus,source=str(path),lever=(2-x,h+level,0),length=max(stop,raw.header.song_length),notes=len(raw.notes),sites=sites,bulbs=bulbs,modules=modules,packed=stats,blocks=len(w),sound_lead_gt=entry+2*lead-1,tick_rate=2*raw.header.tempo,ear=ear,size=world_bounds(w)['size'],radius=max(dist(ear,p[:3]) for p in sites),holds=holds,circuit='joint' if holds and modules else 'sustain' if holds else 'paired LR')
+    return w,dict(bus=bus,source=str(path),lever=(2-x,h+level,0),length=max(stop,raw.header.song_length),notes=len(raw.notes),sites=sites,bulbs=bulbs,modules=modules,packed=stats,blocks=len(w),sound_lead_gt=entry+2*lead-1,tick_rate=2*raw.header.tempo,ear=ear,size=world_bounds(w)['size'],radius=max(dist(ear,p[:3]) for p in sites),holds=holds,warnings=warnings,circuit='joint' if holds and modules else 'sustain' if holds else 'paired LR')
 
 
 def select_decks(path, widths=(40,42,44,46,48,50,52,54,56,58,60)):

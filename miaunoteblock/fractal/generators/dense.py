@@ -37,7 +37,15 @@ def select_dense(score, length):
                                         opening=candidate[5].notes.total(), late=candidate[6].notes.total())
             except ValueError:
                 continue  # Candidate-specific clearance and delay budgets.
-            key = (m['volume'] + 4*len(world) + 150*len(m['sites']), len(world), m['radius'], width)
+            # First minimize physical note blocks (re-use), then total blocks,
+            # repeaters, volume and listening radius. Volume alone must never
+            # win by sacrificing event sites / note-block reuse.
+            note_sites = {(x,y,z) for x,y,z,_times in m['sites']}
+            note_blocks = sum(state.startswith('minecraft:note_block') for state in world.values())
+            repeaters = sum(state.startswith('minecraft:repeater') for state in world.values())
+            # Preserve maximum musical reuse first; compare repeater savings
+            # before volume so compact geometry cannot erase the LR objective.
+            key = (note_blocks, repeaters, len(world), m['volume'], m['radius'], width)
             if m['radius'] >= 45.8 or (best and key >= best[0]):
                 continue
             if any((x,y+1,z) in world for x,y,z,_ in m['sites']):
@@ -97,20 +105,57 @@ class DenseGenerator:
     def build(self, song, options=None):
         from ..nbs import pynbs
         raw = pynbs.read(str(song.path))
+        options = options or {}
+        from ..nbs import normalize_note_key
         score = Counter((n.tick, n.instrument, n.key) for n in raw.notes)
-        if not score or any(not (0 <= i < 16 and 33 <= k <= 57) for _,i,k in score):
-            return GenerationResult(self.name, {}, meta={'error': '密排需要非空原谱，乐器 0–15、音高 33–57'})
+        if not score:
+            return GenerationResult(self.name, {}, meta={'error': 'dense 需要非空原谱'})
+        normalized = Counter()
+        range_warnings = []
+        for (tick, instrument, key), count in score.items():
+            if instrument < 0 or instrument > 19:
+                range_warnings.append(dict(kind='unsupported-instrument', instrument=instrument,
+                                           tick=tick, count=count))
+                continue
+            # Note-block octave wraps to [33,57] with matching pitch class.
+            fitted, folded = normalize_note_key(key)
+            if folded:
+                range_warnings.append(dict(kind='pitch-folded', instrument=instrument,
+                                           tick=tick, original=key, normalized=fitted,
+                                           count=count))
+            normalized[tick, instrument, fitted] += count
+        score = normalized
+        if not score:
+            return GenerationResult(self.name, {}, meta={'error':'dense 输入没有可映射音符',
+                                                          'warnings':range_warnings})
         length = max(raw.header.song_length or 0, max(score)[0]+1)
+        strategy = options.get('dense_strategy', 'lr-only')
+        if strategy not in ('auto','lr-only','pair-only','compact-only'):
+            return GenerationResult(self.name, {}, meta={'error':f'未知 dense_strategy: {strategy}'})
         try:
-            from ..logic.pair_score import select_pair
-            try:
-                world, meta = select_pair(score, length)
-            except ValueError:
+            world = meta = None
+            failures = []
+            if strategy in ('auto','lr-only','pair-only'):
                 try:
-                    world, meta = select_dense(score, length)
-                except ValueError:
-                    world, meta = compact_full(score, length)
+                    from ..logic.pair_score import select_pair
+                    world, meta = select_pair(score, length)
+                except ValueError as exc:
+                    failures.append(f'pair-lr: {exc}')
+                if world is None and strategy != 'pair-only':
+                    try:
+                        world, meta = select_dense(score, length)
+                    except ValueError as exc:
+                        failures.append(f'dense-lr: {exc}')
+                if world is None and strategy != 'auto':
+                    raise ValueError('; '.join(failures) or '指定的 LR 布局不适用')
+            if world is None:
+                world, meta = compact_full(score, length)
+            meta['selection_strategy'] = strategy
+            meta['fallbacks'] = failures
         except ValueError as exc:
-            return GenerationResult(self.name, {}, meta={'error': f'密排不适用：{exc}；请尝试 --layout native-lr'})
+            return GenerationResult(self.name, {}, meta={'error':
+                f'dense 生成失败（strategy={strategy}）：{exc}；如需 Compact 请使用 --dense-strategy compact-only',
+                'warnings':range_warnings})
+        meta['warnings'] = range_warnings
         meta['tick_rate'] = 2 * float(raw.header.tempo or 10)
         return GenerationResult(self.name, world, [meta['lever']], meta)

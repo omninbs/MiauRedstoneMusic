@@ -58,10 +58,20 @@ class Song:
     loop: bool
     notes: List[NotePoint] = field(default_factory=list)
     layer_count: int = 0
+    warnings: List[dict] = field(default_factory=list)
 
     @property
     def redstone_ticks(self) -> int:
         return max((note.tick for note in self.notes), default=0) + 1
+
+
+def normalize_note_key(key: int) -> tuple[int, bool]:
+    """Fold an NBS key into the 25-note Note Block range, preserving pitch class."""
+    original = int(key)
+    pitch_class = (original - 33) % 12
+    candidates = [note for note in range(33, 58) if (note - 33) % 12 == pitch_class]
+    normalized = min(candidates, key=lambda note: (abs(note-original), note))
+    return normalized, normalized != original
 
 
 def _round_half_up(value: float) -> int:
@@ -78,16 +88,23 @@ def load_song(path: str, tick_rate: float = REDSTONE_TICK_RATE,
     tempo = float(raw.header.tempo or 10.0)
     scale = 1.0 if native_ticks else tick_rate / tempo
     notes: List[NotePoint] = []
+    warnings = []
     for note in raw.notes:
         instrument = int(note.instrument)
         if instrument < 0 or instrument > 19:
-            # 自定义/拟音色无法落到原版音符盒；丢弃而不是生成哑音
+            warnings.append(dict(kind='unsupported-instrument',instrument=instrument,
+                                 tick=int(note.tick)))
             continue
         tick = note.tick if native_ticks else _round_half_up(note.tick * scale)
+        original_key = int(note.key)
+        key, folded = normalize_note_key(original_key)
+        if folded:
+            warnings.append(dict(kind='pitch-folded',instrument=instrument,
+                                 tick=int(tick),original=original_key,normalized=key))
         notes.append(NotePoint(
             tick=int(tick),
             instrument=instrument,
-            key=int(note.key),
+            key=key,
             velocity=int(getattr(note, "velocity", 100) or 100),
             panning=int(getattr(note, "panning", 100) or 100),
             layer=int(getattr(note, "layer", 0) or 0),
@@ -96,7 +113,7 @@ def load_song(path: str, tick_rate: float = REDSTONE_TICK_RATE,
     return Song(path=path, tempo=tempo,
                 length=int(raw.header.song_length or 0),
                 loop=bool(getattr(raw.header, "loop", False)),
-                notes=notes, layer_count=len(raw.layers))
+                notes=notes, layer_count=len(raw.layers), warnings=warnings)
 
 
 def split_lines(notes: Iterable[NotePoint], per_tick: int = 2) -> List[List[Tuple[int, tuple]]]:

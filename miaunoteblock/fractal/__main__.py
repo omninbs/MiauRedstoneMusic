@@ -68,6 +68,8 @@ def main(argv=None) -> int:
                         help="song 模式的原谱 tick 上限，默认全曲；native-lr 和 dense 始终全曲")
     parser.add_argument("--out", default=None, help="输出 .schem 路径")
     parser.add_argument('--force', action='store_true', help='dense 超出 46 格听距时直接保存全曲')
+    parser.add_argument('--dense-strategy', choices=('auto','lr-only','pair-only','compact-only'),
+                        default='lr-only', help='dense 结构选择：自动、只生成 LR 逻辑、只生成 Pair LR 或只生成 Compact')
     parser.add_argument("--no-save", action="store_true", help="只统计不保存")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--tec", action="store_true",
@@ -77,6 +79,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     song = load_song(args.song, native_ticks=True)
+    if getattr(song, 'warnings', None) and not args.json:
+        print(f'警告：发现 {len(song.warnings)} 个音色/音域问题，已自动规范到 Minecraft 音域。',
+              file=sys.stderr)
     if args.max_ticks is not None and args.max_ticks < min(1000, max(song.length, song.redstone_ticks)):
         parser.error('截断至少保留原谱 1000 tick，短曲须完整')
     if not song.notes:
@@ -87,10 +92,12 @@ def main(argv=None) -> int:
         from .logic.analyze import analyze_song, find_repeats
         from .logic.sustain import sustain_report
         from .logic.reuse import plan_reuse
+        from .logic.lr_fit import analyze_lr
         analysis = analyze_song(song)
         repeats = find_repeats(song)
         sustains = sustain_report(song)
         reuse = plan_reuse(song, window=16, lanes=7)
+        lr = analyze_lr(song)
         data = {
             "song": args.song,
             "ticks": analysis.get("ticks"),
@@ -100,6 +107,9 @@ def main(argv=None) -> int:
             "repeats": [r.report() for r in repeats[:20]],
             "sustains": sustains,
             "reuse": reuse.report(),
+            "lr": {k: v for k, v in lr.items()
+                   if k not in ("module_plan", "nested")},
+            "module_plan": lr["module_plan"],
         }
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
@@ -120,7 +130,8 @@ def main(argv=None) -> int:
 
     result = generate(song, args.layout,
                       {"per_tick": max(1, args.per_tick),
-                       "max_ticks": args.max_ticks or song.redstone_ticks})
+                       "max_ticks": args.max_ticks or song.redstone_ticks,
+                       "dense_strategy": args.dense_strategy})
     if not result.world:
         meta = result.meta or {}
         print(f"没有生成结构：{meta.get('error', '空世界')}", file=sys.stderr)

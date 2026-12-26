@@ -64,11 +64,13 @@ class NativeClock(unittest.TestCase):
             self.assertEqual(m['banks'],expected)
             self.assertEqual(sum('note_block[' in s for s in world.values()),sum(expected.values()))
 
-    def test_unsupported(self):
+    def test_unsupported_instrument_is_reported_and_skipped(self):
         with fixture(25) as reader:
             reader.return_value.notes.append(pynbs.Note(1511,0,21,43))
-            with self.assertRaisesRegex(ValueError,'1511'):
-                select_native('test')
+            world, meta = select_native('test')
+            self.assertTrue(world)
+            self.assertTrue(any(w['kind'] == 'unsupported-instrument'
+                                and w['tick'] == 1511 for w in meta['warnings']))
 
 
 if __name__=='__main__':

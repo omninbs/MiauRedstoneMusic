@@ -205,7 +205,13 @@ def compile_native(path, width=52, period=128, *, start=0, scheduler='rule90'):
 
 
 def _compile(song, width, period, start, scheduler):
-    events = [(n.tick,n.instrument,n.key) for n in song.notes]
+    from ..nbs import normalize_note_key
+    events = []
+    for n in song.notes:
+        if not 0 <= int(n.instrument) < 20:
+            continue
+        key, _ = normalize_note_key(n.key)
+        events.append((n.tick,n.instrument,key))
     if not events or width < 12 or (period is not None and period < 32):
         raise ValueError('expected notes, width >= 12 and period >= 32')
     from .packed_main import build_main
@@ -283,13 +289,21 @@ def _compile(song, width, period, start, scheduler):
 
 def select_native(path, widths=range(44,67,2), periods=(128,96,80,64,48,32)):
     """Rank motifs by saved boxes, then fit the placed rows to the listener."""
+    from ..nbs import normalize_note_key
     raw = pynbs.read(str(path))
-    events = [(n.tick,n.instrument,n.key) for n in raw.notes]
+    warnings = []
+    events = []
+    for n in raw.notes:
+        if not 0 <= int(n.instrument) < 20:
+            warnings.append(dict(kind='unsupported-instrument', instrument=int(n.instrument), tick=int(n.tick)))
+            continue
+        key, folded = normalize_note_key(n.key)
+        if folded:
+            warnings.append(dict(kind='pitch-folded', instrument=int(n.instrument), tick=int(n.tick),
+                                 original=int(n.key), normalized=key))
+        events.append((n.tick,n.instrument,key))
     if not events:
         raise ValueError('empty score')
-    for t,i,k in events:
-        if not (0 <= i < 16 and 33 <= k <= 57):
-            raise ValueError(f'unsupported tone at tick {t}: {i}/{k}')
     # Keep one best window per spacing. A long initial rest costs at least
     # ceil(start/4) extra repeaters on each reused row.
     candidates = []
@@ -334,4 +348,5 @@ def select_native(path, widths=range(44,67,2), periods=(128,96,80,64,48,32)):
     if placed:
         _,world,m = min(placed,key=lambda item:(not item[2][2]['inline'],*item[:2]))[2]
         m['alternatives'] = [(v[2][2]['period'],v[2][2]['loop_start'],v[0],v[1]) for v in placed]
+        m['warnings'] = warnings
         return world,m

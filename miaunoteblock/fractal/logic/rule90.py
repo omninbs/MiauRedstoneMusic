@@ -23,6 +23,25 @@ def intervals(i):
     return [b-a for a,b in zip(e, e[1:]+[e[0]+period(i)])]
 
 
+def vector_period(n):
+    """Cycle of the synchronous n-cell state vector.
+
+    The physical LR cell chain advances all bulbs from one common clock edge;
+    unlike a ripple counter, its complete state vector repeats after 2**n
+    edges.  Individual-bit ``period(i)`` remains available for compatibility.
+    """
+    if type(n) is not int or n < 1:
+        raise ValueError('positive cell count required')
+    return 1 << n
+
+
+def simulate_counter(n, ticks):
+    vector_period(n)
+    if type(ticks) is not int or ticks < 0:
+        raise ValueError('nonnegative clock required')
+    return [[(t >> bit) & 1 for bit in range(n)] for t in range(ticks + 1)]
+
+
 def simulate(n, ticks):
     period(n)
     if type(ticks) is not int or ticks < 0:
