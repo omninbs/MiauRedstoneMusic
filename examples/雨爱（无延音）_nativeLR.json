@@ -1,0 +1,136 @@
+WARNING: Full song exceeds listening radius; no automatic clipping
+WARNING: Full song exceeds listening radius; no automatic clipping
+{
+  "song": "examples\\雨爱（无延音）.nbs",
+  "layout": "native-lr",
+  "notes": 6021,
+  "ticks": 2623,
+  "size": [
+    81,
+    63,
+    39
+  ],
+  "volume": 199017,
+  "blocks": 26579,
+  "note_blocks": 5915,
+  "repeaters": 6302,
+  "launch": [
+    [
+      -34,
+      30,
+      0
+    ]
+  ],
+  "output": "examples\\雨爱（无延音）_nativeLR.schem",
+  "meta": {
+    "lever": [
+      -34,
+      30,
+      0
+    ],
+    "level": 5,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "7": "A",
+      "9": "A",
+      "11": "A",
+      "0": "B",
+      "-2": "B",
+      "-4": "B",
+      "-6": "B",
+      "-8": "B",
+      "-13": "Loop",
+      "-15": "Loop"
+    },
+    "period": 96,
+    "inline": {
+      "sites": [
+        [
+          -3,
+          0,
+          9,
+          "A",
+          8
+        ],
+        [
+          0,
+          0,
+          11,
+          "Loop",
+          8
+        ]
+      ],
+      "bulb": [
+        -1,
+        0,
+        9
+      ],
+      "tap_rt": 22,
+      "turn": [
+        6,
+        0,
+        13
+      ]
+    },
+    "packed": {
+      "turns": 126,
+      "width": 64,
+      "size": [
+        68,
+        58,
+        39
+      ],
+      "blocks": 25801,
+      "singles": 334,
+      "doubles": 267,
+      "triples": 1661,
+      "notes": 5851,
+      "rows": 9,
+      "radius": 46.336
+    },
+    "loop_start": 0,
+    "scheduler": "rule90",
+    "master_gt": 28,
+    "ear": [
+      -35,
+      31.12,
+      0
+    ],
+    "sound_lead_gt": 57,
+    "width": 64,
+    "blocks": 26579,
+    "length": 2623,
+    "tick_rate": 22.0,
+    "notes": 6021,
+    "banks": {
+      "A": 23,
+      "B": 20,
+      "Loop": 21,
+      "Main": 5851
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      81,
+      63,
+      39
+    ],
+    "radius": 48.109,
+    "alternatives": [
+      [
+        128,
+        0,
+        28660,
+        49.97
+      ],
+      [
+        96,
+        0,
+        26579,
+        48.109
+      ]
+    ],
+    "warnings": []
+  },
+  "saved": true
+}

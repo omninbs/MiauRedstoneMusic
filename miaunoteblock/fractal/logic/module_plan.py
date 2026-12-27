@@ -142,6 +142,9 @@ def _compare(columns, ticks, starts, length, strategy_costs=None):
                    for t in starts for k in range(r['start'], r['end']))
         _assign_template(r, peak)
     cost = _cost(events, count, regions)
+    from .concurrency import concurrency_plan
+    peak = max((r.get('peak_notes', 0) for r in regions), default=0)
+    cost['concurrency'] = concurrency_plan(peak)
     if strategy_costs:
         trigger_options = strategy_costs.get('trigger_costs', {})
         legacy_trigger = cost['gates'] + cost['filters']
@@ -204,6 +207,48 @@ def _compare(columns, ticks, starts, length, strategy_costs=None):
 def compare_module(song, starts, length, *, strategy_costs=None):
     """按乐句边界分解；可注入经测量的策略物理成本。"""
     return _compare(*_source(song), list(starts), length, strategy_costs)
+
+
+def discover_module_candidate(song, start_a, length_a, start_b, length_b, *, min_shared=1):
+    """发现两个任意片段的共享窗口，并保留两侧可变前后缀信息。
+
+    这是候选发现层，不改变 ``compare_module`` 的等长模块输入契约。返回值中的
+    ``window`` 可直接作为旧接口的 ``(starts, length)`` 候选；prefix/tail 则供
+    后续可变尾部或空分支模板选择使用。
+    """
+    columns, ticks = _source(song)
+    discovery = [tuple(sorted(tone for tone, copies in columns.get(t, {}).items()
+                              for _ in copies)) for t in range(ticks)]
+    from .similar import discover_candidate_window
+    candidate = discover_candidate_window(discovery, start_a, length_a,
+                                          start_b, length_b,
+                                          min_shared=min_shared)
+    if candidate is None:
+        return None
+    shared = candidate['shared']
+    candidate['window'] = ([shared['start_a'], shared['start_b']], shared['length'])
+    return candidate
+
+
+def build_variable_module_ir(song, start_a, length_a, start_b, length_b, *, min_shared=1,
+                             physical=False, shared_blueprint=False):
+    """Build variable LR IR; optionally attach branch-template candidates."""
+    candidate = discover_module_candidate(song, start_a, length_a, start_b, length_b,
+                                          min_shared=min_shared)
+    if candidate is None:
+        return None
+    columns, ticks = _source(song)
+    detailed = [dict((tone, copies) for tone, copies in columns.get(t, {}).items())
+                for t in range(ticks)]
+    from .variable_ir import build_variable_branch_ir
+    ir = build_variable_branch_ir(detailed, candidate)
+    if physical:
+        from .variable_ir import build_physical_branch_candidates
+        ir['physical_candidates'] = build_physical_branch_candidates(ir)
+    if shared_blueprint:
+        from .variable_ir import build_shared_branch_blueprint
+        ir['shared_blueprint'] = build_shared_branch_blueprint(ir)
+    return ir
 
 
 def _windows(columns, ticks, seeds):
@@ -333,6 +378,13 @@ def plan_modules(song, *, seeds=(), strategy_costs=None):
             continue
         if key not in seen_windows:
             windows.append(key); seen_windows.add(key)
+    # Variable-length candidates are reported separately. They are not selected
+    # into the legacy equal-window emitter until the empty-branch physical node
+    # is available, so discovery cannot silently lose source events.
+    from .similar import find_variable_segments
+    variable_segments = find_variable_segments(cols, min_len=4, max_len=64,
+                                               max_tail=16, max_pairs=4096)
+    variable_candidates = [segment.report() for segment in variable_segments[:128]]
     for starts, length in windows:
         try:
             m = _compare(columns, ticks, starts, length, strategy_costs)
@@ -383,6 +435,7 @@ def plan_modules(song, *, seeds=(), strategy_costs=None):
     plan = dict(clock='native-2gt', ticks=ticks, notes=len(song.notes), modules=modules,
                 filter_delay_gt=FILTER_GT, minimum_lead_gt=lead, residual=residual,
                 candidate_count=len(candidates), candidates=summary,
+                 variable_candidates=variable_candidates,
                 candidate_status=dict(Counter(c['status'] for c in candidates)),
                 saved_notes=sum(m['cost']['saved_notes'] for m in modules),
                 estimated_net_blocks=sum(m['cost']['net_blocks'] for m in modules))

@@ -32,6 +32,45 @@ Column = Tuple[Tone, ...]
 
 
 @dataclass
+class VariableSegment:
+    """相似片段候选，允许两个调用的起点和有效长度不同。
+
+    ``shared_length`` 是从各自起点对齐的共享窗口；尾部不等长部分保留给
+    逻辑分支，其中较短一侧在结束后进入空分支。该对象只描述候选，不铺块。
+    """
+
+    start_a: int
+    start_b: int
+    len_a: int
+    len_b: int
+    shared_length: int
+    mismatched: int
+    notes_a: int
+    notes_b: int
+    kind: str = 'variable-similar'
+
+    @property
+    def distance(self) -> int:
+        return self.start_b - self.start_a
+
+    @property
+    def similarity(self) -> float:
+        return 1.0 - self.mismatched / self.shared_length if self.shared_length else 0.0
+
+    @property
+    def empty_branch_ticks(self) -> int:
+        return abs(self.len_a - self.len_b)
+
+    def report(self) -> dict:
+        return dict(a=self.start_a, b=self.start_b, len_a=self.len_a,
+                    len_b=self.len_b, shared_length=self.shared_length,
+                    distance=self.distance, mismatched=self.mismatched,
+                    notes_a=self.notes_a, notes_b=self.notes_b,
+                    empty_branch_ticks=self.empty_branch_ticks,
+                    similarity=round(self.similarity, 3), kind=self.kind)
+
+
+@dataclass
 class Segment:
     """一段重复：``a``、``b`` 两个起点，长度 ``length``（tick）。"""
 
@@ -95,6 +134,65 @@ def _notes(columns: Sequence[Column], start: int, length: int) -> int:
     return sum(len(columns[start + k]) for k in range(length))
 
 
+def discover_candidate_window(columns: Sequence[Column], start_a: int, length_a: int,
+                              start_b: int, length_b: int, *, min_shared: int = 1):
+    """在两个任意片段中寻找最长的精确共享连续窗口。
+
+    片段可从任意 tick 开始且长度不同；返回共享窗口在两侧的绝对起点、
+    片段内偏移，以及共享窗口前后的可变部分。``tail_*`` 长度为 0 时即可
+    直接表示空分支。没有达到 ``min_shared`` 的共享窗口时返回 ``None``。
+    """
+    n = len(columns)
+    for name, value in (("start_a", start_a), ("length_a", length_a),
+                        ("start_b", start_b), ("length_b", length_b),
+                        ("min_shared", min_shared)):
+        if type(value) is not int or value < (1 if name.startswith("length") or name == "min_shared" else 0):
+            raise ValueError(f"{name} 应为有效整数")
+    if start_a + length_a > n or start_b + length_b > n:
+        raise ValueError("候选片段超出列范围")
+
+    best = None
+    for oa in range(length_a):
+        for ob in range(length_b):
+            run = 0
+            limit = min(length_a - oa, length_b - ob)
+            while run < limit and columns[start_a + oa + run] == columns[start_b + ob + run]:
+                run += 1
+            if run < min_shared:
+                continue
+            key = (run, -(oa + ob), -oa, -ob)
+            if best is None or key > best[0]:
+                best = (key, oa, ob, run)
+    if best is None:
+        return None
+
+    _, oa, ob, shared = best
+    prefix_a = oa
+    prefix_b = ob
+    tail_a = length_a - oa - shared
+    tail_b = length_b - ob - shared
+    return {
+        "starts": [start_a, start_b],
+        "lengths": [length_a, length_b],
+        "shared": {
+            "start_a": start_a + oa,
+            "start_b": start_b + ob,
+            "offset_a": oa,
+            "offset_b": ob,
+            "length": shared,
+        },
+        "prefix_a": {"start": start_a, "length": prefix_a, "empty": prefix_a == 0},
+        "prefix_b": {"start": start_b, "length": prefix_b, "empty": prefix_b == 0},
+        "tail_a": {"start": start_a + oa + shared, "length": tail_a, "empty": tail_a == 0},
+        "tail_b": {"start": start_b + ob + shared, "length": tail_b, "empty": tail_b == 0},
+        "shared_notes": _notes(columns, start_a + oa, shared),
+    }
+
+
+# 短名便于候选发现调用；保留显式长名作为自说明 API。
+discover_candidate = discover_candidate_window
+
+
 def _dedupe(segments: List[Segment]) -> List[Segment]:
     """同一对起点只保留最长段；同一段被多个距离命中时保留最佳。"""
     best: Dict[Tuple[int, int], Segment] = {}
@@ -145,6 +243,77 @@ def find_exact_segments(columns: Sequence[Column], min_len: int = 8,
                     run_start, run_start + d, run_len, 0, notes,
                     "overlap" if d < run_len else "repeat"))
     return _dedupe(out)
+
+
+def find_variable_segments(columns: Sequence[Column], min_len: int = 6,
+                           tolerance: float = 0.25, max_len: int = 64,
+                           max_tail: int = 16, max_pairs: int = 4096) -> List[VariableSegment]:
+    """Find exact shared motifs at arbitrary starts with distinct branch tails.
+
+    A posting index over nonempty note-column signatures avoids the old
+    lexicographic O(n²) prefix bias. Candidate windows are extended from every
+    repeated signature, with each side allowed to keep its own tail length.
+    The shared core is exact; ``tolerance`` is reserved for a future scored
+    near-match stage rather than reported as a fake similarity percentage.
+    """
+    from collections import defaultdict
+    n = len(columns)
+    if min_len < 1 or max_len < min_len or max_tail < 0 or max_pairs < 1:
+        raise ValueError('invalid variable segment bounds')
+    if not 0 <= tolerance <= 1:
+        raise ValueError('tolerance must be in [0,1]')
+    postings = defaultdict(list)
+    for tick, column in enumerate(columns):
+        if column:
+            postings[tuple(column)].append(tick)
+    # Rare and medium-frequency columns carry more discriminative power;
+    # cap each posting list so dense chord patterns cannot monopolize search.
+    buckets = [positions for positions in postings.values()
+               if 2 <= len(positions) <= 96]
+    buckets.sort(key=lambda p: (len(p), p[0]))
+    out = []
+    seen = set()
+    # Share the global budget across signature buckets so one early motif cannot
+    # starve later repeated phrases. Rare buckets still get priority, but every
+    # bucket receives a deterministic slice of the search budget.
+    bucket_budget = max(8, max_pairs // max(1, len(buckets)))
+    total_pairs = 0
+    for positions in buckets:
+        local_pairs = 0
+        for ia, a in enumerate(positions):
+            for b in positions[ia + 1:]:
+                if local_pairs >= bucket_budget or total_pairs >= max_pairs:
+                    break
+                local_pairs += 1
+                total_pairs += 1
+                # Extend the exact shared region from an arbitrary matching
+                # column, including rests, without requiring equal phrase starts.
+                run = 0
+                limit = min(max_len, n - a, n - b)
+                while run < limit and columns[a + run] == columns[b + run]:
+                    run += 1
+                if run < min_len:
+                    continue
+                tail_a = run + max((extra for extra in range(1,
+                    min(max_tail, n-a-run)+1) if columns[a+run+extra-1]), default=0)
+                tail_b = run + max((extra for extra in range(1,
+                    min(max_tail, n-b-run)+1) if columns[b+run+extra-1]), default=0)
+                if tail_a == tail_b:
+                    continue
+                key = (a, b, run, tail_a, tail_b)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append(VariableSegment(a, b, tail_a, tail_b, run, 0,
+                                           _notes(columns, a, tail_a),
+                                           _notes(columns, b, tail_b)))
+            if local_pairs >= bucket_budget or total_pairs >= max_pairs:
+                break
+        if total_pairs >= max_pairs:
+            break
+    out.sort(key=lambda s: (-min(s.notes_a, s.notes_b), -s.shared_length,
+                           s.start_a, s.start_b))
+    return out
 
 
 def find_similar_segments(columns: Sequence[Column], min_len: int = 10,

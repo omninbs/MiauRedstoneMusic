@@ -11,7 +11,9 @@ import pynbs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from miaunoteblock.fractal.logic.lr_fit import analyze_lr, optimize_song
-from miaunoteblock.fractal.logic.module_plan import compare_module, expand_module_plan, plan_modules
+from miaunoteblock.fractal.logic.module_plan import (
+    build_variable_module_ir, compare_module, discover_module_candidate,
+    expand_module_plan, plan_modules)
 from miaunoteblock.fractal.nbs import NotePoint, Song
 
 
@@ -64,6 +66,26 @@ class ModulePlanTest(unittest.TestCase):
             expand_module_plan(plan)
         with self.assertRaises(ValueError):
             compare_module(s, [4, 5], 24)
+
+    def test_variable_module_ir_can_attach_branch_templates(self):
+        s = phrase((0, 20), 8)
+        ir = build_variable_module_ir(s, 0, 8, 20, 6, min_shared=4, physical=True)
+        self.assertEqual(ir['kind'], 'variable-lr-branch')
+        self.assertEqual(len(ir['physical_candidates']), 2)
+        self.assertTrue(any(c['empty_tail'] for c in ir['physical_candidates']))
+
+    def test_discover_module_candidate_unequal_fragments(self):
+        notes = [NotePoint(t, 0, key) for t, key in enumerate((50, 51, 33, 34, 35, 36, 60))]
+        notes += [NotePoint(20+i, 0, key) for i, key in enumerate((70, 33, 34, 35, 36))]
+        s = Song('memory', 25, 30, False, notes)
+        candidate = discover_module_candidate(s, 0, 7, 20, 5, min_shared=4)
+        self.assertIsNotNone(candidate)
+        self.assertEqual(candidate['window'], ([2, 21], 4))
+        self.assertEqual(candidate['tail_a']['length'], 1)
+        self.assertFalse(candidate['tail_a']['empty'])
+        self.assertEqual(candidate['tail_b']['length'], 0)
+        self.assertTrue(candidate['tail_b']['empty'])
+        self.assertEqual(compare_module(s, [2, 21], 4)['activation_ticks'], [2, 21])
 
     def test_template_capacity(self):
         from miaunoteblock.fractal.logic.templates import get, parallel_capacity

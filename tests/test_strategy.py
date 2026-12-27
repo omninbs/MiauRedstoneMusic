@@ -60,6 +60,12 @@ class StrategyTests(unittest.TestCase):
         under_volume=score_layouts(full,max_volume=2000)
         self.assertEqual([r['name'] for r in under_volume],[binary['name']])
 
+    def test_irregular_trigger_candidate_is_reported(self):
+        rows = trigger_candidates([3, 19, 52], allow_irregular=True)
+        sparse = next(row for row in rows if row['name'] == 'lr-sparse-decoder')
+        self.assertEqual(sparse['gaps_rt'], [32, 66])
+        self.assertFalse(sparse['measured'])
+
     def test_measured_layout_scoring_uses_full_cost_vector(self):
         rows=score_layouts([
             {'name':'loop','measured':True,'blocks':900,'repeaters':400,'supports':100,'volume':3000,'radius':42,'reset_blocks':20},

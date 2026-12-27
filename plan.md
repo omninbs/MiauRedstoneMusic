@@ -6,12 +6,34 @@
 
 用户明确希望大量利用 `docs/schem/LR` 中的分支、并轨、循环、调度器和延迟器结构；模板是逻辑/物理候选，不应当被视为不可变成品布局。铜灯的旋律分支选择和调度计数应统一抽象成可复位的 T 触发器/状态机。
 
+## 2026-12-27 密排实验与验收状态（v4/v5/v6）
+
+沿模块间保守余量缩短间距可令包围盒 Z 向减少 3–18 格；BATIDAO 单独几何候选看起来最接近 46 格。但 Paper 回放发现：最先发声偏移改动、局部音高/路径响应以及模块边缘碰撞会令验收失败，不能把 v4 作为部署成品。v4 的报告在整理验证时还曾覆盖写入占位文件，未使用它对外报告通过。
+
+本轮恢复 v3 的精确 Schem 为 v6，SHA256 与 v3 summary 完全一致，并在 v6 的新 Paper 工作目录重跑。BATIDAO 与雨爱两种模式均 7,466/7,466 和 12,042/12,042 精确匹配，首音偏差 0 gt；潮汐两种模式均各 16,838 次，但各有 12 音高差异（8 音符事件：期望 key 59、实际 key 47），首音偏差 0 gt。这个差异也存在于 v3 历史 summary 的旧验收，v3 当时的“passed”比较器只比较 Counter 的 event count/位置复播，不检查 NotePlayEvent 的音高字段；因此不得宣称潮汐全属性无损。下一步应定位该乐器/音高处的 base block 与 NBS→Paper 映射，修正后重跑三曲。
+
+文件：`cache/out/dense_full/v6/audit_summary.json` 是按源谱、实际音高、绝对 tick 重算的可复现汇总；`v6/{曲名}_denseLR/{silent,worldedit}/trace.json` 是逐轮证据。v3 原件保留。
+
+### 2026-12-26 多模块整曲验收（v3，后续发现音高审计缺口）
+
+严格 LR 失败后，`logic/multi_lr.py` 按音色、音高及同拍重数平面统计时差，从剩余事件逐组扣除互不重叠的四次/二次调用；允许不同组的时间窗重叠。单拉杆主干、并行折返延迟边及 d/2d 级联控制各 Compact 音乐库。未配对部分单次调用，不计复用。四次组不是自由运行计数器；未删除旧算法。候选按实体盒数、听距、方块及体积排序。单次可用时差搜索 9–512 rt，最多三组共享库，不代表全局最优。
+
+`cache/out/dense_full/v3/summary.json`：silent 和 Bukkit worldedit 各两轮，逐原谱绝对时刻、音色、音高、重数及生成前定下的站点调用表核对；72,692/72,692 次发声一致，无漏音、多音或站点偏差。旧 v2 导出未替换。
+
+| 曲目 | 原事件/实体盒 | 盒节省/复用覆盖 | 方块/中继器 | 尺寸 | 中心半径 |
+|---|---:|---:|---:|---|---:|
+| BATIDAO | 3733/1324 | 64.53%/94.78% | 15729/5797 | 54×29×113 | 59.50 |
+| 潮汐 | 8419/3956 | 53.01%/86.78% | 25034/7424 | 54×43×113 | 60.33 |
+| 雨爱 | 6021/3064 | 49.11%/80.02% | 33486/12137 | 54×40×161 | 83.30 |
+
+三个包围盒中心均不是已验证的站人位，单轴半径下界分别 56、56、80，下一步保持盒数，沿 Y 堆叠或镜像交错音乐库压缩 Z；超距仍需确认。We Never 精简仅生成预览：3756 事件、1681 盒、中心半径 66.02。回归 151 项通过。
+
 ## 已确认行为与基线
 
 - NBS 的音符、多重数和时间网格必须无损保留。内部红石 tick 与 NBS tick 的换算按项目当前 `native_ticks` 流程；输出 meta 必须带实际 tick rate、固定前摇、拉杆、耳位和最远音符距离。对超出音符盒 33–57 音域的音符按最近同音级折叠到 MC 音域，并在 `Song.warnings` / 输出 meta 中报告；不支持的乐器编号报告后跳过。26.2 的铜号角 16–19（普通、锈蚀、风化、氧化）映射到对应铜底座和 `trumpet*` 音符盒属性；Paper 26.2 的 TRUMPET、TRUMPET_EXPOSED、TRUMPET_WEATHERED、TRUMPET_OXIDIZED 枚举可作为运行时核对依据。
 - 当前听距目标为 46 格以内。CLI 可在超距时询问是否仍保存全曲，`--force` 是非交互的明确覆盖方式；`--no-save` 仅预览。
 - `dense` 默认只生成 LR 逻辑结构（等价于 `--dense-strategy lr-only`），不会静默回退到 `dense-compact`。用户必须显式使用 `--dense-strategy compact-only` 才选择 Compact；`pair-only` 只允许 Pair LR。当前是用户控制策略的临时契约，并不代表 `lr-only` 已能编译任意 NBS。遇到一个候选不适用时应继续尝试其他 LR 分解/布局；只有候选库穷尽后，报告分层诊断并让用户选方案，不能把候选条件当作歌曲无效。
-- 完整播放验证使用 Paper 单实例串行；worldedit 模式为 Bukkit 逐块模拟。按绝对拨杆时间逐坐标检查原谱，双模式各连续启动两次。
+- 完整播放验证使用 Paper 单实例串行；worldedit 模式为 Bukkit 逐块模拟。按绝对拨杆时间逐坐标检查原谱，正式全谱双模式各连续启动两次。2026-12-26 新增 variable-program 微型夹具四轮连续启动回放：silent、worldedit 各 132/132 事件匹配，漏音/多音均为 0；整曲实测见 `cache/out/dense_full/v2/summary.json`。BATIDAO、雨爱两模式各两轮绝对时序及坐标复播通过，复用覆盖仅 5.57%、1.46%。潮汐声明的拉杆实为红石块，双模式启动失败；应先修复 7 条主线与 14 个 Loop 统一触发、Loop 音色和绝对调度。三曲均超 46 格，需恢复真实耳位计算并消除 radius=0 占位。
 - 不覆盖用户文件或既有最佳版本；未经明确要求不提交/推送。
 
 ## 已有工作与实测快照（2026-12-25）
@@ -183,6 +205,29 @@ LR 分解的核心是卷积、频繁项挖掘和相似音符/片段发现，不�
 - 用户明确指出自动选择不可为了包围盒小而牺牲音符盒复用/逻辑结构；结构由 CLI 策略参数决定，失败报告须区分单候选约束与真正耗尽候选。上一轮把 dense 默认切到 lr-only 仅解决了静默 Compact 替换，不解决通用 LR 编译能力。
 - T 触发器铜灯工作路线：不是固定公式或硬编码某个 n 值，而是按 Minecraft 红石更新机制灵活组合时钟、状态灯、编码/译码、空分支和延迟补偿。延迟二进制进位器每级传播延迟必须计入同步成本；同步元胞机则要求铜灯共同更新，其完整周期目标为 n 灯→2^n 次时钟边沿（2、4、8、16、32）。Rule-90 现有 schem 的实测周期前缀不满足此目标，不能混为一谈。
 - 下一阶段先做分解算法/IR：保留调用 tick 与相似变体长度，允许空分支；处理并发声部分组；然后生成可实测的时钟+T/计数器控制器。不要先用更严格的模板适配条件筛掉一般 NBS。
+
+## 新一轮执行记录（2026-12-26）
+
+- 新增 `similar.discover_candidate_window()`：两个片段起点任意、长度任意，返回共享窗口的两侧绝对坐标/片内偏移，以及 prefix/tail；`tail.length == 0` 明确表示空逻辑分支。`module_plan.discover_module_candidate()` 将其包装为 Song 级候选，并保留旧等长 `compare_module()` 契约。
+- 新增 `find_variable_segments()` / `VariableSegment` 研究扫描器，允许不同有效长度的相似调用；当前先写入 `module_plan.variable_candidates` 报告，不直接进入旧等长实体发射器，避免空分支尚未有物理布局时丢失事件。
+- 新增 `logic/variable_ir.py` 与 `build_variable_module_ir()`：将任意起点/不同长度候选转换为 `variable-lr-branch` IR，保留两侧 prefix/shared/tail 事件；短侧 tail 明确为 `empty=true`，并由 `expand_variable_branch_ir()` 做逐事件重建。IR 的触发接口标记为 T-cycle + shared-window+tail decoder，当前仍是几何无关的逻辑层，不伪称实体铜灯电路。
+- 变量 IR 触发信息现在包含 `state_at_activation` 与 `reset_edges`，由 `TStatePlan` 计算；不等距调用点可使用 `strategy.trigger_candidates(..., allow_irregular=True)` 生成 `lr-sparse-decoder` 研究候选，保留实际 gap，不强行套等周期计数器。该候选依旧是 heuristic，未测前不能进入生产线路。
+- 新增 `build_physical_branch_candidates(ir)`：把 IR 的 prefix+shared/tail 转成现有 `patterns.build_branch()` 的实体模板候选，每个调用保留 activation tick 和 `empty_tail` 标志，并报告 `shared_hardware=false`。
+- 新增 `build_shared_branch_blueprint(ir)` 与 `build_variable_module_ir(..., shared_blueprint=True)`：共享窗口只生成一次，非空 tail 分配到独立 z lane，空 tail 保留为空分支；输出碰撞检查、共享/尾部方块统计和待接 T 触发边。它是几何蓝图，不是已完成的红石连接，触发器、译码器、输入隔离和 Paper 验收仍必须补齐。
+- 新增 `logic/concurrency.py`：大和弦可按容量拆成稳定的逻辑副本组；同时输出 Conveyor 风格扇出候选的启发式成本。Conveyor 约 30 音符能力是待 Paper/红石规则验证的目标，未测前不进入生产选择。`module_plan` 成本报告携带并发候选。逻辑副本与 Conveyor 现在可作为同一候选的两种并发展开方向，后续布局器按实测扇出、线路和支撑成本选择。
+- 已加入可变起点/不同长度与空尾分支测试、并发分组测试；当前完整回归为 142 项通过。下一步是把 `variable_candidates` 编译为带空支路的 IR，再接入 T 调度器/编码器和实体布局，而不是继续用等长模板条件拒绝普通 NBS。
+
+## dense LR-first 唯一开发路线（2026-12-26）
+
+用户明确要求后续只开发 `dense LR-first` 高复用率路径。`native-lr`、`copper`、`logic`、`song` 等旧入口保留作历史/对照和回滚，不再作为新特性研发目标；新算法、候选评分、变长度 IR、T 调度器、铜灯计数器、并发拆分与 Conveyor 扇出都必须先接入 dense 路径。CLI 默认布局改为 `dense`，dense 默认策略为 `lr-only`。
+
+### permissive LR fallback 与变量候选
+
+严格的 pair/fold/opening dense 候选失败时，dense 不再转 Compact，而是调用 LR Loop + residual assembler；有重复时输出 `circuit=dense-lr-loop-fallback`，无可放置 Loop 时输出 `circuit=dense-lr-residual-fallback`。`fallbacks` 保存严格候选失败原因。残差分支保证完整结构输出，但目前接近连续轨道，尚不能计作高复用成功。
+
+`find_variable_segments` 已从“从最早 tick 两两枚举”的前缀偏置改为非空列签名 posting index，并按桶分摊搜索预算；普通 NBS 的变量候选经详细音符事件 Counter 核验。新 `compile_variable_candidate` 把选中模块编译成 finite tapped-delay program：共享段只存一个地址、多调用时刻触发；独有前缀/tail 与 residual 单独入 bank；全量 (absolute tick, instrument, key, multiplicity) 再做逐事件相等验证。编译器拒绝重叠窗口造成的双计数。大和弦候选支持三音一 lane 拆分；物理 Loop/branch blueprint 保留空 tick/空 tail。
+
+当前调用网络是静态 tap + 铜灯脉冲整形，不是自由运行的 T-cycle/binary state clock。BATIDAO 和雨爱的 dense 已能选择 variable program 且块数较 residual baseline 明显下降；Paper 发声回放尚未针对这条新生成路径运行。潮汐仍走 Loop residual，需进一步找出更合适的区段。
 
 ## 当前工具状态
 

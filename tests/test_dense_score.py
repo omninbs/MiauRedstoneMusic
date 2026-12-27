@@ -33,14 +33,77 @@ class DenseScoreTests(unittest.TestCase):
             raw.notes = [pynbs.Note(0, 0, 0, 45)]
             raw.save(path)
             result = generate(load_song(path), layout='dense')
-            self.assertFalse(result.world)
-            self.assertIn('strategy=lr-only', result.meta['error'])
+            self.assertTrue(result.world)
+            self.assertEqual(result.meta['circuit'], 'dense-lr-residual-fallback')
+            self.assertEqual(result.meta['selection_strategy'], 'lr-only')
             compact = generate(load_song(path), layout='dense',
                                options={'dense_strategy':'compact-only'})
             self.assertTrue(compact.world)
             self.assertEqual(compact.meta['circuit'], 'dense-compact')
             self.assertEqual(compact.meta['selection_strategy'], 'compact-only')
             self.assertEqual(len(compact.meta['sites']), 1)
+
+    def test_dense_selects_multiple_replays_instead_of_one_variable_pair(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from miaunoteblock.fractal import generate, load_song
+        from miaunoteblock.fractal.nbs import pynbs
+        with TemporaryDirectory() as folder:
+            path = str(Path(folder) / 'dense-variable.nbs')
+            raw = pynbs.new_file()
+            raw.layers = [pynbs.Layer(i) for i in range(2)]
+            raw.notes = ([pynbs.Note(t, 0, 0, 40+t % 3) for t in range(8)]
+                         + [pynbs.Note(20+t, 0, 0, 40+t % 3) for t in range(5)]
+                         + [pynbs.Note(t, 1, 0, 44) for t in range(80, 90)])
+            raw.save(path)
+            result = generate(load_song(path), layout='dense',
+                              options={'dense_strategy':'lr-only'})
+        self.assertTrue(result.world)
+        self.assertIn(result.meta['circuit'], ('dense-lr-multi-program',
+                                               'dense-lr-generic-dispatch-program',
+                                               'dense-lr-variable-program'))
+        self.assertTrue(result.meta['event_count_exact'])
+        self.assertEqual(result.meta['notes'], 23)
+        self.assertGreaterEqual(result.meta['shared_modules'], 1)
+        self.assertIn('lever[',result.world[result.meta['lever']])
+        self.assertGreater(result.meta['radius'],0)
+        if result.meta['circuit'] == 'dense-lr-generic-dispatch-program':
+            self.assertTrue(result.meta['physical_scheduler'])
+            self.assertTrue(result.meta['generic_lr']['scheduled_counter_exact'])
+            self.assertTrue(any('copper_bulb[' in state for state in result.world.values()))
+            self.assertTrue(any(state.startswith('minecraft:comparator') for state in result.world.values()))
+        else:
+            self.assertLess(len(result.meta['sites']), 18)
+            self.assertEqual(sum(len(p[3]) for p in result.meta['sites']),23)
+
+    def test_lr_branch_candidate_fallback_is_not_compact(self):
+        from unittest.mock import patch
+        from miaunoteblock.fractal.generators.dense import lr_logical_fallback
+        from miaunoteblock.fractal.nbs import NotePoint, Song
+
+        notes = [NotePoint(t, 0, 40 + t % 3) for t in range(8)]
+        notes += [NotePoint(20+t, 0, 40+t % 3) for t in range(5)]
+        song = Song('memory', 10, 30, False, notes)
+        fake = {
+            'variable': [{'kind': 'variable-lr-branch', 'verified': True}],
+            'logic': [], 'candidate_count': 0, 'variable_candidate_count': 1,
+            'selected_modules': 0, 'verification': {'exact': True},
+        }
+        with patch('miaunoteblock.fractal.logic.lr_variants.branch_candidates', return_value=fake), \
+             patch('miaunoteblock.fractal.logic.copper_song.build_lr_song',
+                   return_value=({}, [], {'loops_placed': 0, 'branches_planned': 0})), \
+             patch('miaunoteblock.fractal.logic.copper_song.build_copper_song',
+                   return_value=({(0, 0, 0): 'minecraft:note_block'}, [(0, 0, 0)], {'note_blocks': 1})):
+            world, meta = lr_logical_fallback(song, 30)
+        self.assertTrue(world)
+        self.assertIn(meta['circuit'], ('dense-lr-multi-program',
+                                        'dense-lr-generic-dispatch-program',
+                                        'dense-lr-variable-program'))
+        self.assertGreaterEqual(meta['shared_events'], 10)
+        self.assertTrue(meta['rejected'])
+        self.assertIn('lever[',world[meta['lever']])
+        self.assertFalse(meta['candidate_only'])
+        self.assertEqual(meta['lr_branch_candidates']['variable'][0]['verified'], True)
 
     def test_rotating_lanes_preserve_unisons_and_chords(self):
         notes = Counter({(0, 1, 35): 1, (106, 1, 39): 2, (107, 2, 36): 1,

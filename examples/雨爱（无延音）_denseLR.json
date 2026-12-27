@@ -1,0 +1,3808 @@
+{
+  "song": "examples\\雨爱（无延音）.nbs",
+  "layout": "dense",
+  "notes": 6021,
+  "ticks": 2623,
+  "size": [
+    1747,
+    3,
+    101
+  ],
+  "volume": 529341,
+  "blocks": 47550,
+  "note_blocks": 5977,
+  "repeaters": 17400,
+  "launch": [
+    [
+      -2,
+      0,
+      0
+    ]
+  ],
+  "output": "examples\\雨爱（无延音）_denseLR.schem",
+  "meta": {
+    "lever": [
+      -2,
+      0,
+      0
+    ],
+    "lead_gt": 40,
+    "notes": 6021,
+    "blocks": 47550,
+    "routes": [
+      {
+        "address": "residual",
+        "starts": [
+          0
+        ],
+        "tracks": 25,
+        "cap_rt": 4,
+        "bulb": [
+          2,
+          0,
+          3
+        ],
+        "spine_rt": 0,
+        "delay_rt": 1,
+        "fan_rt": 15
+      },
+      {
+        "address": "shared",
+        "starts": [
+          2516,
+          2580
+        ],
+        "tracks": 8,
+        "cap_rt": 4,
+        "bulb": [
+          627,
+          0,
+          59
+        ],
+        "spine_rt": 28,
+        "delay_rt": 2501,
+        "fan_rt": 3
+      },
+      {
+        "address": "tail-0",
+        "starts": [
+          2560
+        ],
+        "tracks": 9,
+        "cap_rt": 4,
+        "bulb": [
+          633,
+          0,
+          81
+        ],
+        "spine_rt": 39,
+        "delay_rt": 2528,
+        "fan_rt": 9
+      }
+    ],
+    "circuit": "dense-lr-variable-program",
+    "variable_lr": true,
+    "activations": [
+      2516,
+      2580
+    ],
+    "shared_length": 43,
+    "source_events": 6021,
+    "event_count_exact": true,
+    "empty_branch_count": 1,
+    "scheduler_kind": "finite tapped delay + copper-lamp pulse conditioning",
+    "state_clock": "arbitrary-tick static schedule; no free-running counter",
+    "selected_variable_candidate": {
+      "kind": "variable-lr-branch",
+      "activations": [
+        2516,
+        2580
+      ],
+      "lengths": [
+        59,
+        43
+      ],
+      "shared": {
+        "offset_a": 0,
+        "offset_b": 0,
+        "length": 43
+      },
+      "empty_branch_count": 1,
+      "verified": true,
+      "matched_events": 109,
+      "reuse_value": 0,
+      "source_candidate": {
+        "a": 2516,
+        "b": 2580,
+        "len_a": 59,
+        "len_b": 43,
+        "shared_length": 43,
+        "distance": 64,
+        "mismatched": 0,
+        "notes_a": 65,
+        "notes_b": 44,
+        "empty_branch_ticks": 16,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      "shared_blueprint": {
+        "blocks": 495,
+        "shared": {
+          "columns": 43,
+          "blocks": 363,
+          "note_blocks": 44,
+          "lanes": 3
+        },
+        "tails": [
+          {
+            "call_index": 0,
+            "empty": false,
+            "activation_tick": 2516,
+            "note_blocks": 21
+          },
+          {
+            "call_index": 1,
+            "empty": true,
+            "activation_tick": 2580,
+            "note_blocks": 0
+          }
+        ],
+        "collisions": false,
+        "trigger_edges_pending": 2,
+        "shared_hardware": true,
+        "estimate_kind": "physical-blueprint; trigger wiring pending"
+      },
+      "physical_candidates": [
+        {
+          "call_index": 0,
+          "activation_tick": 2516,
+          "empty_tail": false,
+          "report": {
+            "lanes": 3,
+            "lane_reports": [
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 16,
+                "lamp": [
+                  -86,
+                  0,
+                  0
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  0
+                ],
+                "tail_start": [
+                  -88,
+                  0,
+                  0
+                ],
+                "blocks": 229,
+                "note_blocks": 54
+              },
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 16,
+                "lamp": [
+                  -86,
+                  0,
+                  4
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  4
+                ],
+                "tail_start": [
+                  -88,
+                  0,
+                  4
+                ],
+                "blocks": 134,
+                "note_blocks": 6
+              },
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 16,
+                "lamp": [
+                  -86,
+                  0,
+                  8
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  8
+                ],
+                "tail_start": [
+                  -88,
+                  0,
+                  8
+                ],
+                "blocks": 132,
+                "note_blocks": 5
+              }
+            ],
+            "blocks": 495,
+            "note_blocks": 65
+          },
+          "shared_hardware": false,
+          "estimate_kind": "physical-template-candidate"
+        },
+        {
+          "call_index": 1,
+          "activation_tick": 2580,
+          "empty_tail": true,
+          "report": {
+            "lanes": 3,
+            "lane_reports": [
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 0,
+                "lamp": [
+                  -86,
+                  0,
+                  0
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  0
+                ],
+                "tail_start": null,
+                "blocks": 169,
+                "note_blocks": 39
+              },
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 0,
+                "lamp": [
+                  -86,
+                  0,
+                  4
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  4
+                ],
+                "tail_start": null,
+                "blocks": 98,
+                "note_blocks": 3
+              },
+              {
+                "prefix_ticks": 43,
+                "tail_ticks": 0,
+                "lamp": [
+                  -86,
+                  0,
+                  8
+                ],
+                "comparator": [
+                  -87,
+                  0,
+                  8
+                ],
+                "tail_start": null,
+                "blocks": 96,
+                "note_blocks": 2
+              }
+            ],
+            "blocks": 363,
+            "note_blocks": 44
+          },
+          "shared_hardware": false,
+          "estimate_kind": "physical-template-candidate"
+        }
+      ]
+    },
+    "baseline_residual_blocks": 165568,
+    "length": 2623,
+    "lr_branch_candidates": {
+      "variable": [
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2116,
+            2372
+          ],
+          "lengths": [
+            69,
+            72
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 56
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 407,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2116,
+            "b": 2372,
+            "len_a": 69,
+            "len_b": 72,
+            "shared_length": 56,
+            "distance": 256,
+            "mismatched": 0,
+            "notes_a": 199,
+            "notes_b": 208,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1651,
+            "shared": {
+              "columns": 56,
+              "blocks": 1349,
+              "note_blocks": 158,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2116,
+                "note_blocks": 41
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2372,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2116,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -112,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      0
+                    ],
+                    "blocks": 236,
+                    "note_blocks": 63
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -112,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      4
+                    ],
+                    "blocks": 229,
+                    "note_blocks": 48
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -112,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      8
+                    ],
+                    "blocks": 222,
+                    "note_blocks": 40
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -112,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      12
+                    ],
+                    "blocks": 188,
+                    "note_blocks": 23
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -112,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      16
+                    ],
+                    "blocks": 160,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 130,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 130,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 124,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 120,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1539,
+                "note_blocks": 199
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2372,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -112,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      0
+                    ],
+                    "blocks": 284,
+                    "note_blocks": 81
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -112,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      4
+                    ],
+                    "blocks": 240,
+                    "note_blocks": 49
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -112,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      8
+                    ],
+                    "blocks": 222,
+                    "note_blocks": 37
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -112,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -114,
+                      0,
+                      12
+                    ],
+                    "blocks": 186,
+                    "note_blocks": 19
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 130,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 130,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 130,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 124,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 56,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -112,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -113,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 120,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1566,
+                "note_blocks": 208
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2120,
+            2376
+          ],
+          "lengths": [
+            65,
+            68
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 52
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 401,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2120,
+            "b": 2376,
+            "len_a": 65,
+            "len_b": 68,
+            "shared_length": 52,
+            "distance": 256,
+            "mismatched": 0,
+            "notes_a": 196,
+            "notes_b": 205,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1573,
+            "shared": {
+              "columns": 52,
+              "blocks": 1271,
+              "note_blocks": 155,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2120,
+                "note_blocks": 41
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2376,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2120,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -104,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      0
+                    ],
+                    "blocks": 222,
+                    "note_blocks": 60
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -104,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      4
+                    ],
+                    "blocks": 221,
+                    "note_blocks": 48
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -104,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      8
+                    ],
+                    "blocks": 214,
+                    "note_blocks": 40
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -104,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      12
+                    ],
+                    "blocks": 180,
+                    "note_blocks": 23
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -104,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      16
+                    ],
+                    "blocks": 152,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 122,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 122,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 116,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 112,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1461,
+                "note_blocks": 196
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2376,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -104,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      0
+                    ],
+                    "blocks": 270,
+                    "note_blocks": 78
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -104,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      4
+                    ],
+                    "blocks": 232,
+                    "note_blocks": 49
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -104,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      8
+                    ],
+                    "blocks": 214,
+                    "note_blocks": 37
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -104,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -106,
+                      0,
+                      12
+                    ],
+                    "blocks": 178,
+                    "note_blocks": 19
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 122,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 122,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 122,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 116,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 52,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -104,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -105,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 112,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1488,
+                "note_blocks": 205
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2124,
+            2380
+          ],
+          "lengths": [
+            61,
+            64
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 48
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 379,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2124,
+            "b": 2380,
+            "len_a": 61,
+            "len_b": 64,
+            "shared_length": 48,
+            "distance": 256,
+            "mismatched": 0,
+            "notes_a": 185,
+            "notes_b": 194,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1481,
+            "shared": {
+              "columns": 48,
+              "blocks": 1179,
+              "note_blocks": 144,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2124,
+                "note_blocks": 41
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2380,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2124,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      0
+                    ],
+                    "blocks": 210,
+                    "note_blocks": 57
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      4
+                    ],
+                    "blocks": 207,
+                    "note_blocks": 45
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      8
+                    ],
+                    "blocks": 200,
+                    "note_blocks": 37
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      12
+                    ],
+                    "blocks": 168,
+                    "note_blocks": 21
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      16
+                    ],
+                    "blocks": 144,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 108,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 104,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1369,
+                "note_blocks": 185
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2380,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      0
+                    ],
+                    "blocks": 258,
+                    "note_blocks": 75
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      4
+                    ],
+                    "blocks": 218,
+                    "note_blocks": 46
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      8
+                    ],
+                    "blocks": 200,
+                    "note_blocks": 34
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      12
+                    ],
+                    "blocks": 166,
+                    "note_blocks": 17
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 108,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 104,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1396,
+                "note_blocks": 194
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            972,
+            2380
+          ],
+          "lengths": [
+            61,
+            64
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 48
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 377,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 972,
+            "b": 2380,
+            "len_a": 61,
+            "len_b": 64,
+            "shared_length": 48,
+            "distance": 1408,
+            "mismatched": 0,
+            "notes_a": 183,
+            "notes_b": 194,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1489,
+            "shared": {
+              "columns": 48,
+              "blocks": 1179,
+              "note_blocks": 144,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 972,
+                "note_blocks": 39
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2380,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 972,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      0
+                    ],
+                    "blocks": 213,
+                    "note_blocks": 57
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      4
+                    ],
+                    "blocks": 214,
+                    "note_blocks": 47
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      8
+                    ],
+                    "blocks": 196,
+                    "note_blocks": 35
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      12
+                    ],
+                    "blocks": 162,
+                    "note_blocks": 18
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      16
+                    ],
+                    "blocks": 144,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -96,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      20
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      20
+                    ],
+                    "blocks": 140,
+                    "note_blocks": 7
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 108,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 104,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1395,
+                "note_blocks": 183
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2380,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      0
+                    ],
+                    "blocks": 258,
+                    "note_blocks": 75
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      4
+                    ],
+                    "blocks": 218,
+                    "note_blocks": 46
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      8
+                    ],
+                    "blocks": 200,
+                    "note_blocks": 34
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -96,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -98,
+                      0,
+                      12
+                    ],
+                    "blocks": 166,
+                    "note_blocks": 17
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 114,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 108,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 48,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -96,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -97,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 104,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1396,
+                "note_blocks": 194
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2128,
+            2384
+          ],
+          "lengths": [
+            57,
+            60
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 44
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 361,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2128,
+            "b": 2384,
+            "len_a": 57,
+            "len_b": 60,
+            "shared_length": 44,
+            "distance": 256,
+            "mismatched": 0,
+            "notes_a": 176,
+            "notes_b": 185,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1392,
+            "shared": {
+              "columns": 44,
+              "blocks": 1090,
+              "note_blocks": 135,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2128,
+                "note_blocks": 41
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2384,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2128,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      0
+                    ],
+                    "blocks": 191,
+                    "note_blocks": 51
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      4
+                    ],
+                    "blocks": 193,
+                    "note_blocks": 42
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      8
+                    ],
+                    "blocks": 192,
+                    "note_blocks": 37
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      12
+                    ],
+                    "blocks": 160,
+                    "note_blocks": 21
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      16
+                    ],
+                    "blocks": 136,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 100,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 96,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1280,
+                "note_blocks": 176
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2384,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      0
+                    ],
+                    "blocks": 239,
+                    "note_blocks": 69
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      4
+                    ],
+                    "blocks": 204,
+                    "note_blocks": 43
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      8
+                    ],
+                    "blocks": 192,
+                    "note_blocks": 34
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      12
+                    ],
+                    "blocks": 158,
+                    "note_blocks": 17
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 100,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 96,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1307,
+                "note_blocks": 185
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            976,
+            2384
+          ],
+          "lengths": [
+            57,
+            60
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 44
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 359,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 976,
+            "b": 2384,
+            "len_a": 57,
+            "len_b": 60,
+            "shared_length": 44,
+            "distance": 1408,
+            "mismatched": 0,
+            "notes_a": 174,
+            "notes_b": 185,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1400,
+            "shared": {
+              "columns": 44,
+              "blocks": 1090,
+              "note_blocks": 135,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 976,
+                "note_blocks": 39
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2384,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 976,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      0
+                    ],
+                    "blocks": 194,
+                    "note_blocks": 51
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      4
+                    ],
+                    "blocks": 200,
+                    "note_blocks": 44
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      8
+                    ],
+                    "blocks": 188,
+                    "note_blocks": 35
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      12
+                    ],
+                    "blocks": 154,
+                    "note_blocks": 18
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      16
+                    ],
+                    "blocks": 136,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -88,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      20
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      20
+                    ],
+                    "blocks": 132,
+                    "note_blocks": 7
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 100,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 96,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1306,
+                "note_blocks": 174
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2384,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      0
+                    ],
+                    "blocks": 239,
+                    "note_blocks": 69
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      4
+                    ],
+                    "blocks": 204,
+                    "note_blocks": 43
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      8
+                    ],
+                    "blocks": 192,
+                    "note_blocks": 34
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -88,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -90,
+                      0,
+                      12
+                    ],
+                    "blocks": 158,
+                    "note_blocks": 17
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 106,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 100,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 44,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -88,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -89,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 96,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1307,
+                "note_blocks": 185
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2516,
+            2580
+          ],
+          "lengths": [
+            59,
+            43
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 43
+          },
+          "empty_branch_count": 1,
+          "verified": true,
+          "matched_events": 109,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2516,
+            "b": 2580,
+            "len_a": 59,
+            "len_b": 43,
+            "shared_length": 43,
+            "distance": 64,
+            "mismatched": 0,
+            "notes_a": 65,
+            "notes_b": 44,
+            "empty_branch_ticks": 16,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 495,
+            "shared": {
+              "columns": 43,
+              "blocks": 363,
+              "note_blocks": 44,
+              "lanes": 3
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2516,
+                "note_blocks": 21
+              },
+              {
+                "call_index": 1,
+                "empty": true,
+                "activation_tick": 2580,
+                "note_blocks": 0
+              }
+            ],
+            "collisions": false,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2516,
+              "empty_tail": false,
+              "report": {
+                "lanes": 3,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -86,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -88,
+                      0,
+                      0
+                    ],
+                    "blocks": 229,
+                    "note_blocks": 54
+                  },
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -86,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -88,
+                      0,
+                      4
+                    ],
+                    "blocks": 134,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -86,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -88,
+                      0,
+                      8
+                    ],
+                    "blocks": 132,
+                    "note_blocks": 5
+                  }
+                ],
+                "blocks": 495,
+                "note_blocks": 65
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2580,
+              "empty_tail": true,
+              "report": {
+                "lanes": 3,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -86,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      0
+                    ],
+                    "tail_start": null,
+                    "blocks": 169,
+                    "note_blocks": 39
+                  },
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -86,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      4
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 43,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -86,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -87,
+                      0,
+                      8
+                    ],
+                    "tail_start": null,
+                    "blocks": 96,
+                    "note_blocks": 2
+                  }
+                ],
+                "blocks": 363,
+                "note_blocks": 44
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2132,
+            2388
+          ],
+          "lengths": [
+            53,
+            56
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 40
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 335,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2132,
+            "b": 2388,
+            "len_a": 53,
+            "len_b": 56,
+            "shared_length": 40,
+            "distance": 256,
+            "mismatched": 0,
+            "notes_a": 163,
+            "notes_b": 172,
+            "empty_branch_ticks": 3,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 1295,
+            "shared": {
+              "columns": 40,
+              "blocks": 993,
+              "note_blocks": 122,
+              "lanes": 9
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2132,
+                "note_blocks": 41
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2388,
+                "note_blocks": 50
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2132,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -80,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      0
+                    ],
+                    "blocks": 172,
+                    "note_blocks": 45
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -80,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      4
+                    ],
+                    "blocks": 179,
+                    "note_blocks": 39
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -80,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      8
+                    ],
+                    "blocks": 178,
+                    "note_blocks": 34
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -80,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      12
+                    ],
+                    "blocks": 150,
+                    "note_blocks": 20
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -80,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      16
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      16
+                    ],
+                    "blocks": 128,
+                    "note_blocks": 9
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 92,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 88,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1183,
+                "note_blocks": 163
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2388,
+              "empty_tail": false,
+              "report": {
+                "lanes": 9,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -80,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      0
+                    ],
+                    "blocks": 220,
+                    "note_blocks": 63
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -80,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      4
+                    ],
+                    "blocks": 190,
+                    "note_blocks": 40
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -80,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      8
+                    ],
+                    "blocks": 178,
+                    "note_blocks": 31
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -80,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -82,
+                      0,
+                      12
+                    ],
+                    "blocks": 148,
+                    "note_blocks": 16
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      16
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      16
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      20
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      20
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      24
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      24
+                    ],
+                    "tail_start": null,
+                    "blocks": 98,
+                    "note_blocks": 6
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      28
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      28
+                    ],
+                    "tail_start": null,
+                    "blocks": 92,
+                    "note_blocks": 3
+                  },
+                  {
+                    "prefix_ticks": 40,
+                    "tail_ticks": 0,
+                    "lamp": [
+                      -80,
+                      0,
+                      32
+                    ],
+                    "comparator": [
+                      -81,
+                      0,
+                      32
+                    ],
+                    "tail_start": null,
+                    "blocks": 88,
+                    "note_blocks": 1
+                  }
+                ],
+                "blocks": 1210,
+                "note_blocks": 172
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        }
+      ],
+      "logic": [
+        {
+          "activation_ticks": [
+            1280,
+            1408
+          ],
+          "length": 127,
+          "regions": [
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 265,
+          "net_blocks": 1040,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            1024,
+            1152
+          ],
+          "length": 83,
+          "regions": [
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "replace"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 189,
+          "net_blocks": 844,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            128,
+            256
+          ],
+          "length": 79,
+          "regions": [
+            [
+              "middle",
+              "replace"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 117,
+          "net_blocks": 525,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            2468,
+            2532
+          ],
+          "length": 61,
+          "regions": [
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 71,
+          "net_blocks": 374,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            0,
+            64
+          ],
+          "length": 61,
+          "regions": [
+            [
+              "front",
+              "supplement"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 104,
+          "net_blocks": 334,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            224,
+            352
+          ],
+          "length": 19,
+          "regions": [
+            [
+              "middle",
+              "supplement"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 31,
+          "net_blocks": 136,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            2435,
+            2447
+          ],
+          "length": 11,
+          "regions": [
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 29,
+          "net_blocks": 81,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            1248,
+            2144
+          ],
+          "length": 17,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "back",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 43,
+          "net_blocks": 36,
+          "capacity_known": true
+        }
+      ],
+      "candidate_count": 8530,
+      "variable_candidate_count": 107,
+      "selected_modules": 10,
+      "verification": {
+        "matched": 6021,
+        "missing": 0,
+        "extra": 0,
+        "exact": true
+      }
+    },
+    "fallback_kind": "permissive-loop-residual",
+    "candidate_only": false,
+    "compiled_variable_candidates": 8,
+    "ear": [
+      0,
+      0,
+      0
+    ],
+    "radius": 0,
+    "selection_strategy": "lr-only",
+    "fallbacks": [
+      "pair-lr: expected two aligned phrases",
+      "dense-lr: approach outside fold budget",
+      "dense-lr-folds: used permissive LR loop residual"
+    ],
+    "warnings": [],
+    "tick_rate": 22.0
+  },
+  "saved": true
+}

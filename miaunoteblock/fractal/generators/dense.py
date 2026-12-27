@@ -62,6 +62,124 @@ def select_dense(score, length):
     return world, meta
 
 
+def lr_logical_fallback(song, length, score=None):
+    """Keep only single-launch layouts with a complete score."""
+    from math import dist
+    from ..logic.lr_variants import branch_candidates
+    from ..logic.multi_lr import compile_multi
+    from ..logic.module_plan import build_variable_module_ir
+    from ..logic.variable_ir import compile_variable_candidate
+    from ..logic.copper_song import build_copper_song
+    errors = []
+    if score is None:
+        score = Counter((n.tick,n.instrument,n.key) for n in song.notes)
+    world, meta = compile_multi(score, errors)
+
+    def physical_rank(candidate_world, candidate_meta):
+        note_blocks = sum(state.startswith('minecraft:note_block') for state in candidate_world.values())
+        repeaters = sum(state.startswith('minecraft:repeater') for state in candidate_world.values())
+        volume = candidate_meta.get('volume')
+        if volume is None:
+            from ..render import world_bounds
+            volume = world_bounds(candidate_world)['volume']
+        radius = candidate_meta.get('radius', float('inf'))
+        # LR reuse is the primary objective: never trade more physical note boxes
+        # for a smaller envelope.  Only then compare robust wiring/geometry costs.
+        return (note_blocks, repeaters, len(candidate_world), volume, radius)
+
+    best_rank = physical_rank(world, meta)
+    generic_report = {}
+    generic_compiled = 0
+    try:
+        from ..logic.generic_dispatch import compile_generic_exact_candidate
+        trial, stats, program = compile_generic_exact_candidate(score)
+        generic_compiled = 1
+        rank = physical_rank(trial, stats)
+        generic_report = {
+            'compiled': True,
+            'selected_count': stats['shared_modules'],
+            'residual_events': stats['residual_events'],
+            'scheduled_counter_exact': stats['scheduled_counter'] == score,
+            'dispatch_cells': len(stats['dispatch_cells']),
+            'address_bits': stats['address_bits'],
+            'rank': rank,
+            'generic_modules': stats['generic_modules'],
+        }
+        if rank < best_rank:
+            world, meta, best_rank = trial, stats, rank
+    except (ValueError, TypeError, IndexError, KeyError) as exc:
+        generic_report = {'compiled': False, 'error': str(exc), 'selected_count': 0}
+
+    generic_analysis = {}
+    try:
+        from ..logic.generic_lr import columns_from_events, find_candidates, select_candidates
+        from ..logic.dispatch_ir import DispatchCall, DispatchProgram, ModuleSpec
+        from ..logic.copper_scheduler import schedule_program
+        columns = columns_from_events(score)
+        candidates = find_candidates(columns, min_length=2, max_length=min(128, len(columns)),
+                                     min_repetitions=2, kinds=('exact','interval','rhythm'), max_candidates=256)
+        selected = select_candidates(candidates, beam_width=32)
+        modules = tuple(ModuleSpec(f'lr_{i}', payload=c.signature, duration=c.length,
+                                   metadata={'kind': c.signature_kind, 'calls': c.calls})
+                        for i, c in enumerate(selected))
+        calls = tuple(DispatchCall(columns[0].tick + call, f'lr_{i}', duration=c.length)
+                      for i, c in enumerate(selected) for call in c.calls)
+        program = DispatchProgram(modules=modules, calls=calls,
+                                  address_bits=max(1, (len(modules)-1).bit_length()) if modules else 1,
+                                  coarse_step=4)
+        dispatch = schedule_program(program)
+        generic_analysis = dict(candidate_count=len(candidates), selected_count=len(selected),
+                                selected=[dict(kind=c.signature_kind, start=c.start, length=c.length,
+                                               calls=c.calls, transposes=c.transposes,
+                                               covered_events=c.covered_events, score=c.score) for c in selected],
+                                dispatch=dict(reset_tick=dispatch['reset_tick'],
+                                              empty_branches=dispatch['empty_branches'],
+                                              falling_edge_required=dispatch['falling_edge_required'],
+                                              copper_bulb_is_conductor=dispatch['copper_bulb_is_conductor']))
+    except (ValueError, TypeError, IndexError, KeyError) as exc:
+        generic_analysis = {'error': str(exc), 'candidate_count': 0, 'selected_count': 0}
+    generic_report['analysis'] = generic_analysis
+
+    kind = meta.get('circuit') or ('dense-lr-multi-program' if meta.get('shared_modules') else 'dense-lr-residual-fallback')
+    candidates = {}
+    compiled = 0
+    try:
+        candidates = branch_candidates(song)
+    except (ValueError, TypeError, AttributeError) as exc:
+        errors.append(str(exc))
+    for candidate in candidates.get('variable', ())[:8]:
+        try:
+            a,b = candidate.get('activations', ())
+            u,v = candidate.get('lengths', ())
+            ir = build_variable_module_ir(song,a,u,b,v,min_shared=1)
+            if ir is None:
+                continue
+            trial, stats = compile_variable_candidate(song,ir)
+            if not stats['event_count_exact'] or Counter((n.tick,n.instrument,n.key) for n in song.notes)!=score:
+                continue
+            compiled += 1
+            sites = [p for p,s in trial.items() if 'note_block[' in s]
+            if len(sites) >= score.total():
+                continue
+            ear = tuple((min(c)+max(c))/2 for c in zip(*sites))
+            stats.update(ear=ear,radius=max(dist(ear,p) for p in sites),
+                         sound_lead_gt=stats['lead_gt']-1,selected_variable_candidate=candidate)
+            rank = physical_rank(trial, stats)
+            if rank >= best_rank:
+                continue
+            world, meta, best_rank, kind = trial, stats, rank, 'dense-lr-variable-program'
+        except (ValueError, TypeError, IndexError, KeyError) as exc:
+            errors.append(str(exc))
+    if compiled and kind=='dense-lr-variable-program':
+        meta['baseline_residual_blocks'] = len(build_copper_song(song)[0])
+    kind = meta.get('circuit', kind)
+    meta.update(length=length, circuit=kind, lr_branch_candidates=candidates,
+                candidate_only=False, compiled_variable_candidates=compiled,
+                compiled_generic_exact_candidates=generic_compiled, rejected=errors,
+                generic_lr=generic_report, physical_candidate_rank=best_rank)
+    return world, meta
+
+
 def compact_full(score, length):
     """One-shot complete Compact bank, independent of phrase structure."""
     from math import dist
@@ -146,7 +264,20 @@ class DenseGenerator:
                         world, meta = select_dense(score, length)
                     except ValueError as exc:
                         failures.append(f'dense-lr: {exc}')
-                if world is None and strategy != 'auto':
+                if world is None and strategy != 'pair-only':
+                    try:
+                        world, meta = lr_logical_fallback(song, length, score)
+                        if meta.get('candidate_only'):
+                            failures.append('dense-lr-folds: strict candidates rejected; retained verified branch candidates')
+                        else:
+                            failures.append('dense-lr-folds: '+meta['circuit'])
+                    except ValueError as exc:
+                        failures.append(f'lr-branch-fallback: {exc}')
+                if world is None and meta and meta.get('candidate_only'):
+                    # Candidate integration is a successful LR planning result,
+                    # not a Compact layout and not a fabricated runnable world.
+                    world = {}
+                elif world is None and strategy != 'auto':
                     raise ValueError('; '.join(failures) or '指定的 LR 布局不适用')
             if world is None:
                 world, meta = compact_full(score, length)
@@ -158,4 +289,5 @@ class DenseGenerator:
                 'warnings':range_warnings})
         meta['warnings'] = range_warnings
         meta['tick_rate'] = 2 * float(raw.header.tempo or 10)
-        return GenerationResult(self.name, world, [meta['lever']], meta)
+        launch = [meta['lever']] if 'lever' in meta else []
+        return GenerationResult(self.name, world, launch, meta)

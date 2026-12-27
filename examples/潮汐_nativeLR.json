@@ -1,0 +1,188 @@
+WARNING: Full song exceeds listening radius; no automatic clipping
+WARNING: Full song exceeds listening radius; no automatic clipping
+{
+  "song": "examples\\潮汐.nbs",
+  "layout": "native-lr",
+  "notes": 8419,
+  "ticks": 2105,
+  "size": [
+    84,
+    63,
+    47
+  ],
+  "volume": 248724,
+  "blocks": 30962,
+  "note_blocks": 7515,
+  "repeaters": 6757,
+  "launch": [
+    [
+      -33,
+      30,
+      0
+    ]
+  ],
+  "output": "examples\\潮汐_nativeLR.schem",
+  "meta": {
+    "lever": [
+      -33,
+      30,
+      0
+    ],
+    "level": 8,
+    "rows": {
+      "3": "A",
+      "5": "A",
+      "7": "A",
+      "9": "A",
+      "11": "A",
+      "0": "B",
+      "-2": "B",
+      "-7": "Loop",
+      "-9": "Loop",
+      "-11": "Loop",
+      "-13": "Loop",
+      "-15": "Loop",
+      "-17": "Loop",
+      "-19": "Loop"
+    },
+    "period": 128,
+    "inline": {
+      "sites": [
+        [
+          0,
+          0,
+          7,
+          "Loop",
+          0
+        ],
+        [
+          -3,
+          0,
+          7,
+          "A",
+          1
+        ],
+        [
+          0,
+          0,
+          9,
+          "Loop",
+          1
+        ]
+      ],
+      "bulb": [
+        -1,
+        0,
+        7
+      ],
+      "tap_rt": 15,
+      "turn": [
+        11,
+        0,
+        11
+      ]
+    },
+    "packed": {
+      "turns": 143,
+      "width": 62,
+      "size": [
+        66,
+        55,
+        47
+      ],
+      "blocks": 28491,
+      "singles": 851,
+      "doubles": 453,
+      "triples": 1778,
+      "notes": 7091,
+      "rows": 11,
+      "radius": 45.439
+    },
+    "loop_start": 0,
+    "scheduler": "rule90",
+    "master_gt": 28,
+    "ear": [
+      -34,
+      31.12,
+      0
+    ],
+    "sound_lead_gt": 57,
+    "width": 62,
+    "blocks": 30962,
+    "length": 2105,
+    "tick_rate": 24.0,
+    "notes": 8419,
+    "banks": {
+      "A": 162,
+      "B": 22,
+      "Loop": 240,
+      "Main": 7091
+    },
+    "circuit": "ABAB + Loop",
+    "size": [
+      84,
+      63,
+      47
+    ],
+    "radius": 47.217,
+    "alternatives": [
+      [
+        128,
+        0,
+        30962,
+        47.217
+      ],
+      [
+        64,
+        0,
+        32908,
+        50.565
+      ]
+    ],
+    "warnings": [
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 884,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 916,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1524,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1556,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1588,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1684,
+        "original": 59,
+        "normalized": 47
+      }
+    ]
+  },
+  "saved": true
+}

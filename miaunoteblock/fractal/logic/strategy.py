@@ -129,7 +129,7 @@ def trigger_candidates(starts, *, base_clock_blocks=0, per_state_blocks=4,
                        decode_per_output=2, independent_trigger_blocks=8,
                        measured=(), period_limit=None, tick_to_rt=2,
                        clock_periods_rt=(2, 4, 8, 16, 32), max_cells=8,
-                       measured_costs=None):
+                       measured_costs=None, allow_irregular=True):
     """Compare legacy chain and clock candidates; estimates stay labelled."""
     starts=tuple(starts)
     if not starts:
@@ -150,6 +150,15 @@ def trigger_candidates(starts, *, base_clock_blocks=0, per_state_blocks=4,
     periods=tuple(b-a for a,b in zip(starts,starts[1:]))
     regular=len(starts)>1 and len(set(periods))==1 and periods[0]>0
     needed_ticks=max(0,starts[-1]-starts[0])*tick_to_rt
+    if allow_irregular and not regular and len(starts) > 1:
+        gaps = tuple(p * tick_to_rt for p in periods)
+        # A sparse decoder can address arbitrary ticks. It is deliberately
+        # reported as a heuristic until a physical encoder/decoder is measured.
+        rows.append(dict(name='lr-sparse-decoder', measured=False,
+                         estimate_kind='heuristic', blocks=base_clock_blocks +
+                         independent_trigger_blocks * len(starts) +
+                         decode_per_output * len(set(gaps)), state_bits=0,
+                         irregular=True, gaps_rt=list(gaps)))
     if regular and not (period_limit is not None and len(starts)>period_limit):
         names=set(measured);measured_costs=measured_costs or {}
         for cells in range(1,max_cells+1):

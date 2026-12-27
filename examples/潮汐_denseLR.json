@@ -1,0 +1,3613 @@
+{
+  "song": "examples\\潮汐.nbs",
+  "layout": "dense",
+  "notes": 8419,
+  "ticks": 2105,
+  "size": [
+    100,
+    21,
+    239
+  ],
+  "volume": 501900,
+  "blocks": 91270,
+  "note_blocks": 8349,
+  "repeaters": 19673,
+  "launch": [
+    [
+      1,
+      0,
+      0
+    ]
+  ],
+  "output": "examples\\潮汐_denseLR.schem",
+  "meta": {
+    "ticks": 2105,
+    "lanes": 7,
+    "notes": 8419,
+    "kept_notes": 8307,
+    "note_blocks": 8349,
+    "blocks": 91270,
+    "bulbs": 21,
+    "comparators": 21,
+    "loops_planned": 83,
+    "loops_placed": 14,
+    "branches_planned": 25,
+    "branches_placed": 0,
+    "variable_candidates": [
+      {
+        "a": 0,
+        "b": 12,
+        "len_a": 19,
+        "len_b": 20,
+        "shared_length": 4,
+        "distance": 12,
+        "mismatched": 0,
+        "notes_a": 118,
+        "notes_b": 122,
+        "empty_branch_ticks": 1,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 32,
+        "b": 44,
+        "len_a": 19,
+        "len_b": 20,
+        "shared_length": 4,
+        "distance": 12,
+        "mismatched": 0,
+        "notes_a": 118,
+        "notes_b": 121,
+        "empty_branch_ticks": 1,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 32,
+        "b": 56,
+        "len_a": 19,
+        "len_b": 20,
+        "shared_length": 4,
+        "distance": 24,
+        "mismatched": 0,
+        "notes_a": 118,
+        "notes_b": 152,
+        "empty_branch_ticks": 1,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2080,
+        "b": 2088,
+        "len_a": 25,
+        "len_b": 17,
+        "shared_length": 17,
+        "distance": 8,
+        "mismatched": 0,
+        "notes_a": 7,
+        "notes_b": 5,
+        "empty_branch_ticks": 8,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2048,
+        "b": 2092,
+        "len_a": 17,
+        "len_b": 13,
+        "shared_length": 4,
+        "distance": 44,
+        "mismatched": 0,
+        "notes_a": 6,
+        "notes_b": 4,
+        "empty_branch_ticks": 4,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2056,
+        "b": 2092,
+        "len_a": 17,
+        "len_b": 13,
+        "shared_length": 4,
+        "distance": 36,
+        "mismatched": 0,
+        "notes_a": 6,
+        "notes_b": 4,
+        "empty_branch_ticks": 4,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2080,
+        "b": 2096,
+        "len_a": 25,
+        "len_b": 9,
+        "shared_length": 9,
+        "distance": 16,
+        "mismatched": 0,
+        "notes_a": 7,
+        "notes_b": 3,
+        "empty_branch_ticks": 16,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2088,
+        "b": 2096,
+        "len_a": 17,
+        "len_b": 9,
+        "shared_length": 9,
+        "distance": 8,
+        "mismatched": 0,
+        "notes_a": 5,
+        "notes_b": 3,
+        "empty_branch_ticks": 8,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2048,
+        "b": 2100,
+        "len_a": 17,
+        "len_b": 5,
+        "shared_length": 4,
+        "distance": 52,
+        "mismatched": 0,
+        "notes_a": 6,
+        "notes_b": 2,
+        "empty_branch_ticks": 12,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      },
+      {
+        "a": 2056,
+        "b": 2100,
+        "len_a": 17,
+        "len_b": 5,
+        "shared_length": 4,
+        "distance": 44,
+        "mismatched": 0,
+        "notes_a": 6,
+        "notes_b": 2,
+        "empty_branch_ticks": 12,
+        "similarity": 1.0,
+        "kind": "variable-similar"
+      }
+    ],
+    "t_cycle_candidates": [
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 30,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 3,
+          "clock_period_rt": 32,
+          "state_period": 8,
+          "required_cycles": 2,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 1,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 3,
+          "clock_period_rt": 16,
+          "state_period": 8,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 39,
+          "cells": 5,
+          "clock_period_rt": 32,
+          "state_period": 32,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 40,
+          "cells": 6,
+          "clock_period_rt": 32,
+          "state_period": 64,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 41,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 43,
+          "cells": 6,
+          "clock_period_rt": 16,
+          "state_period": 64,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 16,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 32,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 45,
+          "cells": 5,
+          "clock_period_rt": 16,
+          "state_period": 32,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 39,
+          "cells": 5,
+          "clock_period_rt": 32,
+          "state_period": 32,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 40,
+          "cells": 6,
+          "clock_period_rt": 32,
+          "state_period": 64,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 41,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 43,
+          "cells": 6,
+          "clock_period_rt": 16,
+          "state_period": 64,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 16,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 32,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 45,
+          "cells": 5,
+          "clock_period_rt": 16,
+          "state_period": 32,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 4,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 39,
+          "cells": 5,
+          "clock_period_rt": 32,
+          "state_period": 32,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 40,
+          "cells": 6,
+          "clock_period_rt": 32,
+          "state_period": 64,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 41,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 43,
+          "cells": 6,
+          "clock_period_rt": 16,
+          "state_period": 64,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 16,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 32,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 45,
+          "cells": 5,
+          "clock_period_rt": 16,
+          "state_period": 32,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 39,
+          "cells": 5,
+          "clock_period_rt": 32,
+          "state_period": 32,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 40,
+          "cells": 6,
+          "clock_period_rt": 32,
+          "state_period": 64,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 41,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 43,
+          "cells": 6,
+          "clock_period_rt": 16,
+          "state_period": 64,
+          "required_cycles": 2,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 16,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 44,
+          "cells": 7,
+          "clock_period_rt": 32,
+          "state_period": 128,
+          "required_cycles": 1,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 45,
+          "cells": 5,
+          "clock_period_rt": 16,
+          "state_period": 32,
+          "required_cycles": 4,
+          "period": 768,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 30,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 3,
+          "clock_period_rt": 32,
+          "state_period": 8,
+          "required_cycles": 2,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 1,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 3,
+          "clock_period_rt": 16,
+          "state_period": 8,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 30,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 3,
+          "clock_period_rt": 32,
+          "state_period": 8,
+          "required_cycles": 2,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 1,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 3,
+          "clock_period_rt": 16,
+          "state_period": 8,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 25,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 26,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 3,
+          "period": 20,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 4,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 25,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 26,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 3,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 27,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 2,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 28,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 3,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 28,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 32,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 4,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 4,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 30,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 3,
+          "clock_period_rt": 32,
+          "state_period": 8,
+          "required_cycles": 2,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 1,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 3,
+          "clock_period_rt": 16,
+          "state_period": 8,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 30,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 3,
+          "clock_period_rt": 32,
+          "state_period": 8,
+          "required_cycles": 2,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "cells": 4,
+          "clock_period_rt": 32,
+          "state_period": 16,
+          "required_cycles": 1,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 5,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 34,
+          "cells": 3,
+          "clock_period_rt": 16,
+          "state_period": 8,
+          "required_cycles": 3,
+          "period": 128,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 25,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 27,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 2,
+          "period": 24,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 16,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 20,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 22,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 23,
+          "cells": 1,
+          "clock_period_rt": 8,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 12,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ],
+      [
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 24,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 26,
+          "cells": 1,
+          "clock_period_rt": 32,
+          "state_period": 2,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 27,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 28,
+          "cells": 2,
+          "clock_period_rt": 16,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 28,
+          "cells": 2,
+          "clock_period_rt": 32,
+          "state_period": 4,
+          "required_cycles": 1,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-delayed-binary",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 29,
+          "cells": 1,
+          "clock_period_rt": 16,
+          "state_period": 2,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "lr-sync-cell",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 31,
+          "cells": 2,
+          "clock_period_rt": 8,
+          "state_period": 4,
+          "required_cycles": 2,
+          "period": 8,
+          "estimator": "heuristic; not a measured block count"
+        },
+        {
+          "name": "independent-lr-triggers",
+          "measured": false,
+          "estimate_kind": "heuristic",
+          "blocks": 32,
+          "state_bits": 0,
+          "estimator": "heuristic; not a measured block count"
+        }
+      ]
+    ],
+    "size": [
+      100,
+      21,
+      239
+    ],
+    "volume": 501900,
+    "density": 0.1818,
+    "insulator": "minecraft:glass",
+    "length": 2105,
+    "lr_branch_candidates": {
+      "variable": [
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            32,
+            56
+          ],
+          "lengths": [
+            19,
+            20
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 4
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 270,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 32,
+            "b": 56,
+            "len_a": 19,
+            "len_b": 20,
+            "shared_length": 4,
+            "distance": 24,
+            "mismatched": 0,
+            "notes_a": 118,
+            "notes_b": 152,
+            "empty_branch_ticks": 1,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 570,
+            "shared": {
+              "columns": 4,
+              "blocks": 100,
+              "note_blocks": 30,
+              "lanes": 4
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 32,
+                "note_blocks": 88
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 56,
+                "note_blocks": 122
+              }
+            ],
+            "collisions": true,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 32,
+              "empty_tail": false,
+              "report": {
+                "lanes": 4,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 15,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 94,
+                    "note_blocks": 50
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 15,
+                    "lamp": [
+                      -8,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      4
+                    ],
+                    "blocks": 122,
+                    "note_blocks": 48
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 15,
+                    "lamp": [
+                      -8,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      8
+                    ],
+                    "blocks": 70,
+                    "note_blocks": 14
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 15,
+                    "lamp": [
+                      -8,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      12
+                    ],
+                    "blocks": 54,
+                    "note_blocks": 6
+                  }
+                ],
+                "blocks": 340,
+                "note_blocks": 118
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 56,
+              "empty_tail": false,
+              "report": {
+                "lanes": 4,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 104,
+                    "note_blocks": 60
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -8,
+                      0,
+                      4
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      4
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      4
+                    ],
+                    "blocks": 148,
+                    "note_blocks": 60
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -8,
+                      0,
+                      8
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      8
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      8
+                    ],
+                    "blocks": 82,
+                    "note_blocks": 19
+                  },
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 16,
+                    "lamp": [
+                      -8,
+                      0,
+                      12
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      12
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      12
+                    ],
+                    "blocks": 70,
+                    "note_blocks": 13
+                  }
+                ],
+                "blocks": 404,
+                "note_blocks": 152
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2048,
+            2092
+          ],
+          "lengths": [
+            17,
+            13
+          ],
+          "shared": {
+            "offset_a": 5,
+            "offset_b": 5,
+            "length": 7
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 10,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2048,
+            "b": 2092,
+            "len_a": 17,
+            "len_b": 13,
+            "shared_length": 4,
+            "distance": 44,
+            "mismatched": 0,
+            "notes_a": 6,
+            "notes_b": 4,
+            "empty_branch_ticks": 4,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 38,
+            "shared": {
+              "columns": 7,
+              "blocks": 22,
+              "note_blocks": 1,
+              "lanes": 1
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2048,
+                "note_blocks": 3
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2092,
+                "note_blocks": 1
+              }
+            ],
+            "collisions": false,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2048,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 12,
+                    "tail_ticks": 5,
+                    "lamp": [
+                      -24,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -25,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -26,
+                      0,
+                      0
+                    ],
+                    "blocks": 50,
+                    "note_blocks": 6
+                  }
+                ],
+                "blocks": 50,
+                "note_blocks": 6
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2092,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 12,
+                    "tail_ticks": 1,
+                    "lamp": [
+                      -24,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -25,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -26,
+                      0,
+                      0
+                    ],
+                    "blocks": 38,
+                    "note_blocks": 4
+                  }
+                ],
+                "blocks": 38,
+                "note_blocks": 4
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2056,
+            2092
+          ],
+          "lengths": [
+            17,
+            13
+          ],
+          "shared": {
+            "offset_a": 9,
+            "offset_b": 5,
+            "length": 7
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 10,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2056,
+            "b": 2092,
+            "len_a": 17,
+            "len_b": 13,
+            "shared_length": 4,
+            "distance": 36,
+            "mismatched": 0,
+            "notes_a": 6,
+            "notes_b": 4,
+            "empty_branch_ticks": 4,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 26,
+            "shared": {
+              "columns": 7,
+              "blocks": 22,
+              "note_blocks": 1,
+              "lanes": 1
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2056,
+                "note_blocks": 1
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2092,
+                "note_blocks": 1
+              }
+            ],
+            "collisions": false,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2056,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 16,
+                    "tail_ticks": 1,
+                    "lamp": [
+                      -32,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -33,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -34,
+                      0,
+                      0
+                    ],
+                    "blocks": 50,
+                    "note_blocks": 6
+                  }
+                ],
+                "blocks": 50,
+                "note_blocks": 6
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2092,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 12,
+                    "tail_ticks": 1,
+                    "lamp": [
+                      -24,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -25,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -26,
+                      0,
+                      0
+                    ],
+                    "blocks": 38,
+                    "note_blocks": 4
+                  }
+                ],
+                "blocks": 38,
+                "note_blocks": 4
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2048,
+            2100
+          ],
+          "lengths": [
+            17,
+            5
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 4
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 8,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2048,
+            "b": 2100,
+            "len_a": 17,
+            "len_b": 5,
+            "shared_length": 4,
+            "distance": 52,
+            "mismatched": 0,
+            "notes_a": 6,
+            "notes_b": 2,
+            "empty_branch_ticks": 12,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 52,
+            "shared": {
+              "columns": 4,
+              "blocks": 16,
+              "note_blocks": 1,
+              "lanes": 1
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2048,
+                "note_blocks": 5
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2100,
+                "note_blocks": 1
+              }
+            ],
+            "collisions": false,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2048,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 50,
+                    "note_blocks": 6
+                  }
+                ],
+                "blocks": 50,
+                "note_blocks": 6
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2100,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 1,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 18,
+                    "note_blocks": 2
+                  }
+                ],
+                "blocks": 18,
+                "note_blocks": 2
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        },
+        {
+          "kind": "variable-lr-branch",
+          "activations": [
+            2056,
+            2100
+          ],
+          "lengths": [
+            17,
+            5
+          ],
+          "shared": {
+            "offset_a": 0,
+            "offset_b": 0,
+            "length": 4
+          },
+          "empty_branch_count": 0,
+          "verified": true,
+          "matched_events": 8,
+          "reuse_value": 0,
+          "source_candidate": {
+            "a": 2056,
+            "b": 2100,
+            "len_a": 17,
+            "len_b": 5,
+            "shared_length": 4,
+            "distance": 44,
+            "mismatched": 0,
+            "notes_a": 6,
+            "notes_b": 2,
+            "empty_branch_ticks": 12,
+            "similarity": 1.0,
+            "kind": "variable-similar"
+          },
+          "shared_blueprint": {
+            "blocks": 52,
+            "shared": {
+              "columns": 4,
+              "blocks": 16,
+              "note_blocks": 1,
+              "lanes": 1
+            },
+            "tails": [
+              {
+                "call_index": 0,
+                "empty": false,
+                "activation_tick": 2056,
+                "note_blocks": 5
+              },
+              {
+                "call_index": 1,
+                "empty": false,
+                "activation_tick": 2100,
+                "note_blocks": 1
+              }
+            ],
+            "collisions": false,
+            "trigger_edges_pending": 2,
+            "shared_hardware": true,
+            "estimate_kind": "physical-blueprint; trigger wiring pending"
+          },
+          "physical_candidates": [
+            {
+              "call_index": 0,
+              "activation_tick": 2056,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 13,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 50,
+                    "note_blocks": 6
+                  }
+                ],
+                "blocks": 50,
+                "note_blocks": 6
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            },
+            {
+              "call_index": 1,
+              "activation_tick": 2100,
+              "empty_tail": false,
+              "report": {
+                "lanes": 1,
+                "lane_reports": [
+                  {
+                    "prefix_ticks": 4,
+                    "tail_ticks": 1,
+                    "lamp": [
+                      -8,
+                      0,
+                      0
+                    ],
+                    "comparator": [
+                      -9,
+                      0,
+                      0
+                    ],
+                    "tail_start": [
+                      -10,
+                      0,
+                      0
+                    ],
+                    "blocks": 18,
+                    "note_blocks": 2
+                  }
+                ],
+                "blocks": 18,
+                "note_blocks": 2
+              },
+              "shared_hardware": false,
+              "estimate_kind": "physical-template-candidate"
+            }
+          ]
+        }
+      ],
+      "logic": [
+        {
+          "activation_ticks": [
+            0,
+            128
+          ],
+          "length": 128,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "back",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 791,
+          "net_blocks": 2697,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            1736,
+            1864
+          ],
+          "length": 128,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "back",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 447,
+          "net_blocks": 1505,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            765,
+            893
+          ],
+          "length": 128,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "middle",
+              "replace"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "back",
+              "supplement"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 399,
+          "net_blocks": 1438,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            256,
+            1024
+          ],
+          "length": 125,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "middle",
+              "branch"
+            ],
+            [
+              "back",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 405,
+          "net_blocks": 1297,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            1480,
+            1608
+          ],
+          "length": 128,
+          "regions": [
+            [
+              "front",
+              "branch"
+            ],
+            [
+              "back",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 273,
+          "net_blocks": 942,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            509,
+            637
+          ],
+          "length": 128,
+          "regions": [
+            [
+              "whole",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 187,
+          "net_blocks": 542,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            417,
+            1185
+          ],
+          "length": 37,
+          "regions": [
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ],
+            [
+              "middle",
+              "supplement"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 94,
+          "net_blocks": 269,
+          "capacity_known": true
+        },
+        {
+          "activation_ticks": [
+            1992,
+            2016
+          ],
+          "length": 23,
+          "regions": [
+            [
+              "whole",
+              "branch"
+            ]
+          ],
+          "status": "selected",
+          "saved_notes": 63,
+          "net_blocks": 189,
+          "capacity_known": true
+        }
+      ],
+      "candidate_count": 17644,
+      "variable_candidate_count": 10,
+      "selected_modules": 20,
+      "verification": {
+        "matched": 8419,
+        "missing": 0,
+        "extra": 0,
+        "exact": true
+      }
+    },
+    "circuit": "dense-lr-loop-fallback",
+    "fallback_kind": "permissive-loop-residual",
+    "candidate_only": false,
+    "compiled_variable_candidates": 0,
+    "lever": [
+      1,
+      0,
+      0
+    ],
+    "ear": [
+      0,
+      0,
+      0
+    ],
+    "radius": 0,
+    "selection_strategy": "lr-only",
+    "fallbacks": [
+      "pair-lr: unequal attack grids",
+      "dense-lr: no opening",
+      "dense-lr-folds: used permissive LR loop residual"
+    ],
+    "warnings": [
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 884,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 916,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1524,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1556,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1588,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1684,
+        "original": 59,
+        "normalized": 47,
+        "count": 1
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 884,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 916,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1524,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1556,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1588,
+        "original": 59,
+        "normalized": 47
+      },
+      {
+        "kind": "pitch-folded",
+        "instrument": 8,
+        "tick": 1684,
+        "original": 59,
+        "normalized": 47
+      }
+    ],
+    "tick_rate": 24.0
+  },
+  "saved": true
+}

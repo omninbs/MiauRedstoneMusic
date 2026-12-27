@@ -1,0 +1,4 @@
+{
+  "error": "dense 生成失败（strategy=lr-only）：pair-lr: expected two aligned phrases; dense-lr: approach outside fold budget；如需 Compact 请使用 --dense-strategy compact-only",
+  "warnings": []
+}

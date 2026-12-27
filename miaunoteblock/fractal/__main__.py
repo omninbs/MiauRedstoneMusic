@@ -61,7 +61,7 @@ def main(argv=None) -> int:
         description="NBS → 红石结构（原谱全曲、铜灯分支、有限回环）")
     parser.add_argument("song", help="NBS 文件路径")
     parser.add_argument("--layout", choices=generator_names(),
-                        default="native-lr", help="生成模式（默认 native-lr 原谱全曲）")
+                        default="dense", help="生成模式（默认 dense LR-first，高复用逻辑结构）")
     parser.add_argument("--per-tick", type=int, default=3,
                         help="每条 lane 每 tick 最多音符数")
     parser.add_argument("--max-ticks", type=int, default=None,

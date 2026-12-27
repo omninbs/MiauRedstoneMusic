@@ -1,0 +1,95 @@
+{
+  "error": "dense 生成失败（strategy=lr-only）：pair-lr: unequal attack grids; dense-lr: no opening；如需 Compact 请使用 --dense-strategy compact-only",
+  "warnings": [
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 884,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 916,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1524,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1556,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1588,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1684,
+      "original": 59,
+      "normalized": 47,
+      "count": 1
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 884,
+      "original": 59,
+      "normalized": 47
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 916,
+      "original": 59,
+      "normalized": 47
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1524,
+      "original": 59,
+      "normalized": 47
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1556,
+      "original": 59,
+      "normalized": 47
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1588,
+      "original": 59,
+      "normalized": 47
+    },
+    {
+      "kind": "pitch-folded",
+      "instrument": 8,
+      "tick": 1684,
+      "original": 59,
+      "normalized": 47
+    }
+  ]
+}
