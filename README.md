@@ -1,3 +1,8 @@
+## 注意
+本项目正在开发逻辑红石音乐（LR）的编译和生成，main暂时不活跃。
+可前往[LogicFeature分支](https://github.com/omninbs/MiauRedstoneMusic/tree/LogicFeature)查看
+等实际完成后才合并。
+
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/omninbs/MiauRedstoneMusic/main/assets/miauredstonemusic-logo.svg" alt="MiauRedstoneMusic Logo" width="160" />
