@@ -117,7 +117,15 @@ public final class PaperVerify extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, new Runnable() {
             @Override
             public void run() {
-                begin();
+                if (!labMode()) {
+                    begin();
+                    return;
+                }
+                try {
+                    begin();
+                } catch (Throwable error) {
+                    Lab.fail(PaperVerify.this, error);
+                }
             }
         }, 20L);
     }
@@ -146,6 +154,10 @@ public final class PaperVerify extends JavaPlugin implements Listener {
         outPath = task.getOrDefault("out", "result.json");
     }
 
+    private boolean labMode() {
+        return !task.getOrDefault("lab", "").isBlank();
+    }
+
     private void begin() {
         String worldName = task.get("world");
         World selected = Bukkit.getWorlds().get(0);
@@ -155,7 +167,7 @@ public final class PaperVerify extends JavaPlugin implements Listener {
         final World world = selected;
         captureWorld = world;
         // Register only the block-event observer, not the interactive player hooks.
-        Bukkit.getPluginManager().registerEvents(new Listener() {
+        if (!labMode()) Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler(priority = EventPriority.MONITOR)
             public void onNote(NotePlayEvent event) {
                 collectNoteEvent(event);
@@ -173,6 +185,12 @@ public final class PaperVerify extends JavaPlugin implements Listener {
         int placed = paste(world);
         getLogger().info("粘贴 " + placed + " 个方块，用时 "
                 + (System.currentTimeMillis() - started) + " ms");
+
+        if (labMode()) {
+            new Lab(this, world, new BlockPos(pasteOriginX, pasteDeltaY, pasteOriginZ),
+                    Path.of(task.get("lab")), Path.of(outPath)).start();
+            return;
+        }
 
         String launch = task.getOrDefault("launch", "");
         String[] launches = launch.split(";");
@@ -551,6 +569,7 @@ public final class PaperVerify extends JavaPlugin implements Listener {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split("\t", 4);
                 if (parts.length < 4) {
+                    if (labMode() && !line.isBlank()) throw new IllegalArgumentException(line);
                     continue;
                 }
                 int x = Integer.parseInt(parts[0]);
@@ -570,6 +589,7 @@ public final class PaperVerify extends JavaPlugin implements Listener {
                 count++;
             }
         } catch (Exception exception) {
+            if (labMode()) throw new IllegalStateException("blocks.tsv", exception);
             getLogger().severe("粘贴 blocks.tsv 失败：" + exception);
         }
         getLogger().info("结构解析：方块=" + count
@@ -578,7 +598,7 @@ public final class PaperVerify extends JavaPlugin implements Listener {
                 + " 铜灯=" + bulbPositions.size());
         // 第二遍：所有方块就位后逐格触发物理更新，等价于一次区域更新，
         // 让红石粉/中继器按完整结构重新结算。
-        if (!placed.isEmpty()) {
+        if (!placed.isEmpty() || labMode()) {
             int minY = Integer.MAX_VALUE;
             for (int index = 0; index < placed.size(); index++) {
                 minY = Math.min(minY, placed.get(index)[1]);
@@ -591,10 +611,11 @@ public final class PaperVerify extends JavaPlugin implements Listener {
                 originX = Integer.parseInt(originParts[0].trim());
                 originZ = Integer.parseInt(originParts[2].trim());
             }
-            int baseY = world.getHighestBlockYAt(originX, originZ) + 1;
+            int baseY = labMode() ? Integer.parseInt(task.getOrDefault("lab-dy", "-55"))
+                    : world.getHighestBlockYAt(originX, originZ) + 1;
             pasteOriginX = originX;
             pasteOriginZ = originZ;
-            pasteDeltaY = baseY - minY;
+            pasteDeltaY = labMode() ? baseY : baseY - minY;
             for (int index = 0; index < placed.size(); index++) {
                 int[] pos = placed.get(index);
                 pos[0] += pasteOriginX;
@@ -780,13 +801,20 @@ public final class PaperVerify extends JavaPlugin implements Listener {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split("\t", 4);
                 if (parts.length < 4) {
+                    if (labMode() && !line.isBlank()) throw new IllegalArgumentException(line);
                     continue;
+                }
+                if (labMode()) {
+                    parts[0] = String.valueOf(Integer.parseInt(parts[0]) + pasteOriginX);
+                    parts[1] = String.valueOf(Integer.parseInt(parts[1]) + pasteDeltaY);
+                    parts[2] = String.valueOf(Integer.parseInt(parts[2]) + pasteOriginZ);
                 }
                 String command = "data merge block " + parts[0] + " " + parts[1]
                         + " " + parts[2] + " " + parts[3];
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
             }
         } catch (Exception exception) {
+            if (labMode()) throw new IllegalStateException("nbt.tsv", exception);
             getLogger().severe("写入方块实体失败：" + exception);
         }
 

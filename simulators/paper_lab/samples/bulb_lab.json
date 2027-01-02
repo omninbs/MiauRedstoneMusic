@@ -1,0 +1,27 @@
+{
+  "duration_gt": 40,
+  "blocks": [
+    {"pos":[0,0,0],"block":"stone"},
+    {"pos":[0,1,0],"block":"lever[face=floor,facing=east]"},
+    {"pos":[1,1,0],"block":"waxed_copper_bulb"},
+    {"pos":[2,0,0],"block":"stone"},
+    {"pos":[2,1,0],"block":"comparator[facing=west]"},
+    {"pos":[3,1,0],"block":"note_block"}
+  ],
+  "ports":{"start":[0,1,0]},
+  "inputs":[
+    {"tick":10,"name":"start","state":true},
+    {"tick":12,"name":"start","state":false},
+    {"tick":30,"name":"start","state":true},
+    {"tick":30,"name":"start","state":false}
+  ],
+  "probes":{"bulb":[1,1,0],"gate":[2,1,0],"branch_A":[3,1,0]},
+  "regions":[[[0,0,0],[3,2,0]]],
+  "assertions":[
+    {"tick":10,"signal":"bulb.lit","equals":true,"upstream":["start.powered"]},
+    {"tick":15,"signal":"branch_A.powered","equals":true,"upstream":["bulb.lit","gate.power"]},
+    {"tick":30,"signal":"bulb.lit","equals":false}
+  ],
+  "cut":[[2,1,0]],
+  "outputs":["branch_A.powered"]
+}

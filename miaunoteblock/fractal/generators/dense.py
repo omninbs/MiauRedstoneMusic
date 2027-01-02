@@ -5,7 +5,21 @@ from dataclasses import asdict
 from .base import GenerationResult
 
 
-def select_dense(score, length):
+def _omit_harp_glass(world):
+    """An unsupported harp plays its default instrument over air.
+
+    Only remove the glass directly under the harp after routing. In particular
+    keep glass under hats, dust climbs and other circuit components intact.
+    """
+    bases = [(x,y-1,z) for (x,y,z),state in world.items()
+             if state.startswith('minecraft:note_block[instrument=harp,')
+             and world.get((x,y-1,z)) == 'minecraft:glass']
+    for p in bases:
+        del world[p]
+    return len(bases)
+
+
+def select_dense(score, length, *, allow_over_radius=False):
     from ..logic.dense_score import Density
     from ..logic.frequent import plan, stagger
     from ..logic.infill import middle
@@ -24,45 +38,163 @@ def select_dense(score, length):
                 Density(320,90,213), Density(450,90), Density(600,120), Density(600,100,400))
     # Joint X width, Y deck heights and Z timer/track packing. Keep the
     # previous arrangement as a candidate for every routing profile.
-    from ..logic.lr_variants import variants, attach
+    from ..logic.lr_variants import variants, attach, content_variant, exchange_variant
     plans = [(mined, bank, [], 0)] + [(*variants(mined, bank, margin), margin) for margin in (16,24,48)]
-    for width, (candidate, mid, forks, margin) in product(range(56,65), plans):
-        for profile, stack in product(profiles, ((), (12,16,22))):
-            density = replace(profile, stack=stack)
-            try:
-                world, m = render(score, length, *mined[:2], width, 21,
-                                  mined=candidate, infill=mid, dense=density)
-                attach(world,m,candidate[5],forks)
-                m['lr_variants'] = dict(margin=margin, forks=forks, middle=mid.notes.total(),
-                                        opening=candidate[5].notes.total(), late=candidate[6].notes.total())
-            except ValueError:
-                continue  # Candidate-specific clearance and delay budgets.
-            # First minimize physical note blocks (re-use), then total blocks,
-            # repeaters, volume and listening radius. Volume alone must never
-            # win by sacrificing event sites / note-block reuse.
-            note_sites = {(x,y,z) for x,y,z,_times in m['sites']}
-            note_blocks = sum(state.startswith('minecraft:note_block') for state in world.values())
-            repeaters = sum(state.startswith('minecraft:repeater') for state in world.values())
-            # Preserve maximum musical reuse first; compare repeater savings
-            # before volume so compact geometry cannot erase the LR objective.
-            key = (note_blocks, repeaters, len(world), m['volume'], m['radius'], width)
-            if m['radius'] >= 45.8 or (best and key >= best[0]):
+    def standard_layouts():
+        # Leave room for a longer late replay and route the residual by delay.
+        for margin in (480,320,160,96,64,48):
+            variant = (*variants(mined, bank, margin), margin)
+            for width, threshold in product(range(60,66), (80,120)):
+                yield width, variant, Density(threshold=threshold, stack=(12,16,26), pack_delays=True)
+        for width, variant, profile, stack in product(range(56,65), plans, profiles, ((), (12,16,22))):
+            yield width, variant, replace(profile, stack=stack)
+        for price in (1,2):
+            variant = (*content_variant(mined,bank,price),None)
+            for width, threshold in product(range(60,73), (0,120,200)):
+                yield width, variant, Density(threshold=threshold,stack=(12,16,26),
+                                              pack_delays=True,trim_ends=True)
+        for price in (1,2):
+            candidate,mid,forks = content_variant(mined,bank,price)
+            options = [(candidate,mid)]
+            for reverse in (False,True):
+                updated = exchange_variant(candidate,mid,reverse)
+                if updated not in options:
+                    options.append(updated)
+            for (banks,centre),width,take in product(options,range(60,73), (3,2,1)):
+                yield width,(banks,centre,forks,None),Density(threshold=0,stack=(12,16,26),
+                    pack_delays=True,trim_ends=True,delayed_lane=take)
+
+    chosen = None
+    def layouts():
+        yield from standard_layouts()
+        if chosen and chosen[1].delayed_lane:
+            variant,profile = chosen
+            for width in range(60,73):
+                yield width,variant,replace(profile,sparse_clock=True)
+            if best[3].sparse_clock:
+                from ..logic.lr_variants import reassign_staggered
+                previous = best[0]
+                candidate,mid,forks,margin = variant
+                variants = list(reassign_staggered(candidate,mid))
+                for updated,centre in variants:
+                    for width in range(previous[-1]-1,previous[-1]+3):
+                        yield width,(updated,centre,forks,margin),replace(
+                            profile,sparse_clock=True,late_fork=True)
+                if best[3].late_fork:
+                    span = best[0][-1]
+                    for updated,centre in variants:
+                        for width in (span-1,span-2,span):
+                            yield width,(updated,centre,forks,margin),replace(
+                                profile,sparse_clock=True,late_fork=True,shared_deck=True)
+                    if best[3].shared_deck:
+                        span = best[0][-1]
+                        for updated,centre in variants:
+                            for width in (span-1,span-2,span):
+                                for share in (False,True):
+                                    yield width,(updated,centre,forks,margin),replace(
+                                        profile,sparse_clock=True,late_fork=True,shared_deck=True,
+                                        replay_clock=True,shared_clock=share)
+                        # The earlier replay can use the first quarter of
+                        # the same counter. Check one layer lower to retain
+                        # the air saving as well as the material saving.
+                        if best[3].shared_clock:
+                            span=best[0][-1]
+                            for updated,centre in variants:
+                                for width in (span,span-1):
+                                    yield width,(updated,centre,forks,margin),replace(
+                                        profile,sparse_clock=True,late_fork=True,shared_deck=True,
+                                        replay_clock=True,shared_clock=True,quarter_clock=True,
+                                        stack=(*profile.stack[:2],25))
+                            if best[3].quarter_clock:
+                                span = best[0][-1]
+                                inset = replace(best[3],inset_launch=True)
+                                for source in (score,None):
+                                    for updated,centre in reassign_staggered(
+                                            candidate,mid,close_outer=True,source_score=source):
+                                        yield span,(updated,centre,forks,margin),inset
+
+    ceiling = None
+    regular = None
+    for width, (candidate, mid, forks, margin), density in layouts():
+        if density.delayed_lane and regular is None and best:
+            prior,old_world,old_meta,_ = best
+            regular = dict(boxes=prior[2],blocks=len(old_world),repeaters=prior[4],
+                           radius=old_meta['radius'],volume=old_meta['volume'])
+        if density.trim_ends and ceiling is None and best:
+            ceiling = best[0][2:5]
+        try:
+            world, m = render(score, length, *mined[:2], width, 21,
+                              mined=candidate, infill=mid, dense=density)
+            attach(world,m,candidate[5],forks)
+            m['lr_variants'] = dict(margin=margin, forks=forks, middle=mid.notes.total(),
+                                    approach=candidate[7].notes.total(), content_fill=density.trim_ends,
+                                    opening=candidate[5].notes.total(), late=candidate[6].notes.total())
+        except ValueError:
+            continue  # Candidate-specific clearance and delay budgets.
+        if m['radius'] >= 45.8 and not allow_over_radius:
+            continue
+        note_blocks = sum(state.startswith('minecraft:note_block') for state in world.values())
+        repeaters = sum(state.startswith('minecraft:repeater') for state in world.values())
+        if any((x,y+1,z) in world for x,y,z,_ in m['sites']):
+            continue
+        if density.inset_launch and any(
+                'repeater[' in state and 'repeater[' in world.get((x,y-1,z),'')
+                for (x,y,z),state in world.items()):
+            continue
+        # Dust over a conductive neighbour can trigger a note from another
+        # track even though the note's own top face is clear.
+        if any('smooth_stone' in world.get((x+dx,y,z+dz),'') and
+               'redstone_wire' in world.get((x+dx,y+1,z+dz),'')
+               for x,y,z,_ in m['sites'] for dx,dz in ((1,0),(-1,0),(0,1),(0,-1))):
+            continue
+        actual = Counter((t, world[x,y,z], world[x,y-1,z])
+                         for x,y,z,times in m['sites'] for t in times)
+        if actual == expected:
+            m['omitted_harp_bases'] = _omit_harp_glass(world)
+            m['blocks'] = len(world)
+            if density.delayed_lane and regular:
+                if (m['radius']>regular['radius'] or note_blocks>regular['boxes'] or
+                    len(world)-note_blocks>regular['blocks']-regular['boxes'] or
+                    repeaters>regular['repeaters'] or
+                    m['volume']-len(world)>regular['volume']-regular['blocks']):
+                    continue
+                m.update(before_repack=regular,exchanged_boxes=regular['boxes']-note_blocks)
+            if density.trim_ends and ceiling and any(a>b for a,b in zip(
+                    (note_blocks,len(world),repeaters),ceiling)):
                 continue
-            if any((x,y+1,z) in world for x,y,z,_ in m['sites']):
-                continue
-            actual = Counter((t, world[x,y,z], world[x,y-1,z])
-                             for x,y,z,times in m['sites'] for t in times)
-            if actual == expected:
+            key = (m['radius'] >= 46, note_blocks*len(world), note_blocks, len(world),
+                   repeaters, m['volume'], m['radius'], width)
+            if density.sparse_clock:
+                if density.late_fork:
+                    last = best[0]
+                    if (note_blocks>last[2] or len(world)>last[3] or repeaters>last[4]
+                            or len(world)-note_blocks>last[3]-last[2]
+                            or m['volume']-len(world)>last[5]-last[3] or m['radius']>=46):
+                        continue
+                    m['before_late_fork'] = dict(boxes=last[2],blocks=last[3],repeaters=last[4],
+                                                 volume=last[5],radius=last[6])
+                prior = sparse_limit
+                if (note_blocks>prior[2] or len(world)-note_blocks>prior[3]-prior[2]
+                        or repeaters>prior[4] or m['volume']-len(world)>prior[5]-prior[3]
+                        or m['radius']>prior[6]):
+                    continue
+                m['before_sparse_clock'] = dict(boxes=prior[2],blocks=prior[3],repeaters=prior[4],
+                                                volume=prior[5],radius=prior[6])
+            if not best or key < best[0]:
+                if not density.sparse_clock:
+                    chosen = (candidate,mid,forks,margin),density
+                    sparse_limit = key
                 best = key, world, m, density
     if not best:
-        raise ValueError('没有满足听距、时序和空间要求的密排方案')
+        qualifier = '试听半径内、时序和空间要求' if not allow_over_radius else '时序和空间要求'
+        raise ValueError(f'没有满足{qualifier}的密排方案')
     key, world, meta, density = best
     meta.update(width=key[-1], lead=21, mining=dict(mined[-1], middle=audit),
                 density=asdict(density), circuit='dense')
     return world, meta
 
 
-def lr_logical_fallback(song, length, score=None):
+def lr_logical_fallback(song, length, score=None, *, allow_over_radius=False):
     """Keep only single-launch layouts with a complete score."""
     from math import dist
     from ..logic.lr_variants import branch_candidates
@@ -83,9 +215,10 @@ def lr_logical_fallback(song, length, score=None):
             from ..render import world_bounds
             volume = world_bounds(candidate_world)['volume']
         radius = candidate_meta.get('radius', float('inf'))
-        # LR reuse is the primary objective: never trade more physical note boxes
-        # for a smaller envelope.  Only then compare robust wiring/geometry costs.
-        return (note_blocks, repeaters, len(candidate_world), volume, radius)
+        # Audible layouts are the default objective. Inside that bucket, preserve
+        # LR reuse first; explicit --force at the CLI remains the escape hatch when
+        # every complete candidate exceeds the listener radius.
+        return (radius >= 46, note_blocks, len(candidate_world), repeaters, volume, radius)
 
     best_rank = physical_rank(world, meta)
     generic_report = {}
@@ -105,7 +238,7 @@ def lr_logical_fallback(song, length, score=None):
             'rank': rank,
             'generic_modules': stats['generic_modules'],
         }
-        if rank < best_rank:
+        if (allow_over_radius or stats.get('radius', float('inf')) < 46) and rank < best_rank:
             world, meta, best_rank = trial, stats, rank
     except (ValueError, TypeError, IndexError, KeyError) as exc:
         generic_report = {'compiled': False, 'error': str(exc), 'selected_count': 0}
@@ -140,6 +273,9 @@ def lr_logical_fallback(song, length, score=None):
         generic_analysis = {'error': str(exc), 'candidate_count': 0, 'selected_count': 0}
     generic_report['analysis'] = generic_analysis
 
+    if not allow_over_radius and meta.get('radius', float('inf')) >= 46:
+        # Keep searching only candidates whose complete note schedule is audible.
+        world, meta, best_rank = {}, {'radius': float('inf'), 'circuit': 'unselected'}, (True,)
     kind = meta.get('circuit') or ('dense-lr-multi-program' if meta.get('shared_modules') else 'dense-lr-residual-fallback')
     candidates = {}
     compiled = 0
@@ -173,14 +309,18 @@ def lr_logical_fallback(song, length, score=None):
     if compiled and kind=='dense-lr-variable-program':
         meta['baseline_residual_blocks'] = len(build_copper_song(song)[0])
     kind = meta.get('circuit', kind)
+    if not allow_over_radius and meta.get('radius', float('inf')) >= 46:
+        raise ValueError('LR 候选全部超过 46 格试听半径')
     meta.update(length=length, circuit=kind, lr_branch_candidates=candidates,
                 candidate_only=False, compiled_variable_candidates=compiled,
                 compiled_generic_exact_candidates=generic_compiled, rejected=errors,
                 generic_lr=generic_report, physical_candidate_rank=best_rank)
+    if not allow_over_radius and meta.get('radius', float('inf')) >= 46:
+        raise ValueError('LR 候选全部超过 46 格试听半径')
     return world, meta
 
 
-def compact_full(score, length):
+def compact_full(score, length, *, allow_over_radius=False):
     """One-shot complete Compact bank, independent of phrase structure."""
     from math import dist
     from ..logic.compact_main import build_main
@@ -207,6 +347,8 @@ def compact_full(score, length):
         ear = (-x-1,height+1.12,0)
         radius = max(dist(ear,p[:3]) for p in sites)
         bounds = world_bounds(w)
+        if radius >= 46 and not allow_over_radius:
+            continue
         key = (radius >= 46, radius if radius >= 46 else 0, bounds['volume']+4*len(w))
         if best is None or key < best[0]:
             best = key, w, dict(bounds, circuit='dense-compact', sites=sites, bulbs=[],
@@ -261,12 +403,15 @@ class DenseGenerator:
                     failures.append(f'pair-lr: {exc}')
                 if world is None and strategy != 'pair-only':
                     try:
-                        world, meta = select_dense(score, length)
+                        world, meta = select_dense(score, length,
+                                                   allow_over_radius=options.get('allow_over_radius', False))
                     except ValueError as exc:
                         failures.append(f'dense-lr: {exc}')
                 if world is None and strategy != 'pair-only':
                     try:
-                        world, meta = lr_logical_fallback(song, length, score)
+                        world, meta = lr_logical_fallback(
+                            song, length, score,
+                            allow_over_radius=options.get('allow_over_radius', False))
                         if meta.get('candidate_only'):
                             failures.append('dense-lr-folds: strict candidates rejected; retained verified branch candidates')
                         else:
@@ -280,7 +425,8 @@ class DenseGenerator:
                 elif world is None and strategy != 'auto':
                     raise ValueError('; '.join(failures) or '指定的 LR 布局不适用')
             if world is None:
-                world, meta = compact_full(score, length)
+                world, meta = compact_full(
+                    score, length, allow_over_radius=options.get('allow_over_radius', False))
             meta['selection_strategy'] = strategy
             meta['fallbacks'] = failures
         except ValueError as exc:

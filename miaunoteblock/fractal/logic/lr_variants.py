@@ -33,6 +33,10 @@ def variants(mined, middle, margin):
     parts[5]=extend(parts[5],pool,15,2)
     middle=extend(middle,pool,margin,6)
     parts[6]=extend(parts[6],pool,margin,9)
+    return finish_variant(parts,middle,pool)
+
+
+def finish_variant(parts,middle,pool):
     first=parts[5]
     end=max(first.notes)[0]+first.start
     rows=roll(+pool)
@@ -50,6 +54,106 @@ def variants(mined, middle, margin):
             if len(forks)==2: break
     parts[2]=+pool+middle.expanded()
     return tuple(parts),middle,forks
+
+
+def fill_port(bank, pool, capacity, price):
+    """Find all partial chords before pricing the additional physical rail.
+
+    The existing wire is sunk cost. Each additional four ticks consumes at
+    least one repeater and its support. Retain the most profitable endpoint.
+    """
+    from .content_lr import ContentIndex
+    available = Counter({(t-bank.start,i,k):n for (t,i,k),n in pool.items()
+                         if t>=bank.start and n})
+    used = Counter(t for t,i,k in bank.notes.elements())
+    additions = ContentIndex(available).shared(available,[0,bank.gap],capacity,occupied=used)
+    end = max(bank.notes)[0]
+    best = (0,0,end)
+    saved = 0
+    for t,chord in sorted(roll(additions).items()):
+        saved += chord.total()
+        extra = (max(0,t-end)+3)//4
+        best = max(best,(saved*price-extra,saved,t))
+    take = Counter({p:n for p,n in additions.items() if p[0]<=best[2]})
+    pool.subtract(replace(bank,notes=take).expanded())
+    return replace(bank,notes=bank.notes+take)
+
+
+def content_variant(mined, middle, price):
+    parts = list(mined)
+    pool = parts[2]-middle.expanded()
+    parts[5] = fill_port(parts[5],pool,2,2)
+    middle = fill_port(middle,pool,6,4)
+    parts[6] = fill_port(parts[6],pool,9,18)
+    approach = parts[7]
+    cap = max(col.total() for col in roll(approach.notes).values())
+    parts[7] = fill_port(approach,pool,cap,price)
+    return finish_variant(parts,middle,pool)
+
+
+def reassign_staggered(candidate, middle, *, close_outer=False, source_score=None):
+    """Share tone copies across existing taps using their absolute origins.
+
+    Keep the alternating terminal and the two copper loops intact. The late
+    replay trades its third rail for extra reach on two rails. The approach
+    can extend by 1.5 or 2 physical replay periods.
+    """
+    from .joint_lr import capacity, expand, joint_allocation
+    voices = [middle,candidate[6],candidate[7]]
+    residual = candidate[2]-middle.expanded()
+    if not residual or capacity(voices[1].notes)<=3:
+        return
+    group = [(Counter({(t+b.start,i,k):n for (t,i,k),n in b.notes.items()}),[0,b.gap])
+             for b in voices]+[(residual,[0])]
+    limits = [capacity(b) for b,_ in group]
+    limits[1] -= 3
+    ends = [max(b)[0] for b,_ in group]
+    ends[0] += middle.gap
+    ends[1] = ends[-1]-voices[1].gap
+    origins = [b.start for b in voices]+[0]
+    score = expand(group)
+    # Stop the outer rail before the main rail and let the approach take
+    # additional shared chords. Both physical calls are already fixed.
+    budgets = [(3,None),(4,None)]
+    content = None
+    if close_outer:
+        late = voices[1]
+        budgets = [(4,{1:late.start+n*late.gap//4}) for n in (9,8,7)]
+        if source_score is not None:
+            from .aligned_lr import edited_links
+            # Compare the full chords before any voices were peeled off.
+            content = roll(source_score),edited_links(source_score)
+    for reach,taper in budgets:
+        ends[2] = max(group[2][0])[0]+reach*voices[2].gap//2
+        chosen = joint_allocation(score,group,origins=origins,limits=limits,ends=ends,
+                                  pack=True,taper=taper,content=content)
+        if not chosen or sum(v.total() for v,_ in chosen)>sum(v.total() for v,_ in group):
+            continue
+        parts = list(candidate)
+        centre,parts[6],parts[7] = [
+            replace(bank,notes=Counter({(t-bank.start,i,k):n for (t,i,k),n in body.items()}))
+            for bank,(body,_) in zip(voices,chosen)]
+        parts[2] = chosen[-1][0]+centre.expanded()
+        yield tuple(parts),centre
+
+
+def exchange_variant(candidate, middle, reverse=False):
+    """Match the remaining voices across staggered, already clocked inputs."""
+    from .repack import pair_exchanges
+    parts = list(candidate)
+    banks = [middle,parts[6],parts[7]]
+    absolute = [(Counter({(t+b.start,i,k):n for (t,i,k),n in b.notes.items()}),[0,b.gap])
+                for b in banks]
+    remaining = parts[2]-middle.expanded()
+    group = pair_exchanges(absolute+[(remaining,[0])],reverse,
+                           origins=[b.start for b in banks])
+    if len(group)!=4:
+        return candidate,middle
+    middle,parts[6],parts[7] = [
+        replace(b,notes=Counter({(t-b.start,i,k):n for (t,i,k),n in body.items()}))
+        for b,(body,_) in zip(banks,group)]
+    parts[2] = group[-1][0]+middle.expanded()
+    return tuple(parts),middle
 
 
 def branch_candidates(song, limit=8):

@@ -48,37 +48,22 @@ python -X utf8 -m miaunoteblock.fractal examples/潮汐（中）.nbs --analyze `
 
 这些结果说明 `native-lr` 当前能为三首谱生成 LR 结构，而 dense 的 LR 候选库仍会因具体 fold/opening/attack 约束失败；Compact 只作为显式备选生成，没有把失败静默改成 LR。潮汐与雨爱 native-LR 的 CLI 输出包含超听距警告，文件已经生成，后续需按 `--force` 规则做 Paper 回放验收。
 
-## 最新 dense LR-first 验收（2026-12-26）
+## 通用 LR 重构与整曲 Paper 验收（2026-12-27）
 
-| 输入 | dense LR-first 结果 | 方块 | 音符盒 | 中继器 | 严格候选失败 |
-|---|---|---:|---:|---:|---|
-| `潮汐.nbs` | `潮汐_denseLR.schem` / `dense-lr-loop-fallback` | 91,270 | 8,349 | 19,673 | pair attack grid 不同；dense 无 opening |
-| `BATIDAO_FUNK无延音.nbs` | `BATIDAO_FUNK无延音_denseLR.schem` / `dense-lr-residual-fallback` | 99,720 | 3,733 | 22,498 | pair attack grid 不同；approach 超 fold budget |
-| `雨爱（无延音）.nbs` | `雨爱（无延音）_denseLR.schem` / `dense-lr-residual-fallback` | 165,568 | 6,021 | 37,365 | pair 缺 aligned phrase；approach 超 fold budget |
+本轮加入完整时间列候选分析、精确/移调/节奏签名、加权互斥候选选择、Counter 守恒、DispatchProgram IR、Gray 地址、铜灯 T 触发器、比较器读取以及共享 coarse/fine 延迟控制面。generic exact 与 variable LR 物理候选均通过独立逻辑重建；`rhythm` 仍是分析候选，不会作为固定音高模块直接展开。
 
-三首都按 `--layout dense --dense-strategy lr-only --force` 生成并保存。残差 fallback 目前保证完整 dense LR 输出，但 BATIDAO、雨爱没有识别可放置 Loop，逻辑复用不足、线路仍重；它们不能被标记为高复用达标。
+全套离线测试：`python -m unittest discover -s tests -p 'test*.py'`，174 项通过。
 
-后续候选扫描更新：`潮汐` 有 10 个 variable 候选，但未找到比 loop residual 更低成本的可编译候选；`BATIDAO_FUNK无延音` 有 57 个、尝试 8 个；`雨爱（无延音）` 有 107 个、尝试 8 个。BATIDAO 最佳候选共享 64 tick、调用长度 77/69，变量调度编译后 30,198 方块，残差基线 99,720；雨爱最终候选调用 tick 2516/2580，共享 43 tick、长度 59/43，编译后 47,550 方块，残差基线 165,568。两者均做了完整 absolute event multiset 检查。新增 denseLR Schem/JSON 已在本轮重新生成。此 tap 程序复用了任意时刻有限延迟线路与铜灯脉冲整形，不是共享状态钟。
+Paper 使用 `tests/paper_dense_full.py` 串行回放，每种模式两次拨杆；`tests/report_dense_full.py` 直接比较原谱的绝对 tick、乐器和归一化音高，并检查坐标复用、重播一致性及音符盒位置。最终严格汇总：`cache/out/final_paper/audit_summary.json`。
 
-### Variable-program Paper 微型回放（2026-12-26）
-
-新增 `tests/paper_variable_program.py`，以四次连续启动的合成变量长度候选验证编译器输出。夹具包含不同长度调用、共享片段前导休止、分支前缀/尾部、同刻重复音、六音和弦拆 lane 及残余事件；本次区间内验证 33 个源事件、四轮共 132 个发声事件。
-
-| 粘贴模式 | 方块 | 期望/实测事件 | 漏音 | 多音 |
-|---|---:|---:|---:|---:|
-| `silent` | 311 | 132 / 132 | 0 | 0 |
-| `worldedit` | 311 | 132 / 132 | 0 | 0 |
-
-报告位于 `cache/out/lr_variable_paper/summary-silent.json` 与 `summary-worldedit.json`，逐 tick 原始采集分别保存在对应 `trace-*.json`。以上仅为微型夹具。
-
-### 已保存 denseLR 整曲实测（取代上方残差基线）
-
-`tests/paper_dense_full.py` 串行回放，`tests/report_dense_full.py` 核对原谱与 NotePlayEvent、上电坐标和重播一致性。每种模式两次拨杆；worldedit 为 Bukkit 逐块模拟。汇总见 `cache/out/dense_full/v2/summary.json`。
-
-| 成品 | 非空气 | 音符盒 | 中继器 | silent / worldedit 实际发声 | 复用事件覆盖率 |
+| 曲目 | 源事件 | silent 两轮 | worldedit 两轮 | 音符盒 | 方块 |
 |---|---:|---:|---:|---:|---:|
-| BATIDAO | 30,198 | 3,629 | 11,232 | 7,466 / 7,466，通过 | 5.57% |
-| 雨爱 | 47,550 | 5,977 | 17,400 | 12,042 / 12,042，通过 | 1.46% |
-| 潮汐 | 91,270 | 8,349 | 19,673 | 0 / 7,599，启动失败 | 未验证 |
+| `We Never精简` | 84 | 168/168，通过 | 168/168，通过 | 41 | 2,195 |
+| `圣诞快乐劳伦斯先生` | 3,800 | 7,600/7,600，通过 | 7,600/7,600，通过 | 2,221 | 22,473 |
+| `潮汐` | 8,419 | 16,838/16,838，通过 | 16,838/16,838，通过 | 3,956 | 25,034 |
+| `BATIDAO_FUNK无延音` | 3,733 | 7,466/7,466，通过 | 7,466/7,466，通过 | 1,324 | 15,729 |
+| `雨爱（无延音）` | 6,021 | 12,042/12,042，通过 | 12,042/12,042，通过 | 3,064 | 33,486 |
 
-潮汐 (1,0,0) 为红石块，两次控制均无效；worldedit 首声早于拨杆。三曲均超 46 格，旧 radius=0 非真实听距。
+另有 `潮汐（中）` 回归样本：1,776 个源事件，silent 与 worldedit 均为 3,552/3,552 通过。完整 Schem、JSON、Paper traces 和报告归档在 `cache/out/final_bundle/dense-lr-final.zip`；其 manifest 与哈希在 `cache/out/final_bundle/manifest.json`。
+
+听距半径仍应按各曲目 JSON 元数据核对：BATIDAO 59.5、We Never 43.3、劳伦斯先生 42.35、潮汐 60.33、潮汐（中）50.71、雨爱 83.3 方块。超出 46 方块的成品已按 `--force` 生成并做 Paper 事件验收，摆放时仍需结合实际听音位置安排。

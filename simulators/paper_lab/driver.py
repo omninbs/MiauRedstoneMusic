@@ -2,10 +2,10 @@
 
 用法::
 
-    python -m paper_verify --schem docs/schem/skill_chain_test.schem \
+    python -m simulators.paper_lab --schem docs/schem/skill_chain_test.schem \
         --launch 0,64,0 --nbs song.nbs --accept-eula
 
-    python -m paper_verify --litematic sample.litematic \
+    python -m simulators.paper_lab --litematic sample.litematic \
         --launch 0,64,3 --nbs song.nbs --max-ticks 3000
 
 流程：
@@ -179,7 +179,7 @@ def rebuild_plugin() -> None:
         "java", "-jar", str(ecj),
         "-source", "25", "-target", "25",
         "-cp", _classpath(), "-d", str(build),
-        str(HERE / "plugin" / "PaperVerify.java"),
+        *map(str, sorted((HERE / 'plugin').glob('*.java'))),
     ]
     subprocess.run(command, check=True)
     (build / "plugin.yml").write_text(
@@ -189,7 +189,7 @@ def rebuild_plugin() -> None:
     import zipfile
     jar = PLUGIN_JAR
     with zipfile.ZipFile(jar, "w") as archive:
-        for cls in sorted(build.glob("PaperVerify*.class")):
+        for cls in sorted(build.glob('*.class')):
             archive.write(cls, cls.name)
         archive.write(build / "plugin.yml", "plugin.yml")
     print(f"插件已重新编译并打包：{jar}")
@@ -197,8 +197,8 @@ def rebuild_plugin() -> None:
 
 def ensure_plugin() -> None:
     jar = PLUGIN_JAR
-    source = HERE / 'plugin' / 'PaperVerify.java'
-    if not jar.exists() or source.stat().st_mtime_ns > jar.stat().st_mtime_ns:
+    sources = (HERE / 'plugin').glob('*.java')
+    if not jar.exists() or any(s.stat().st_mtime_ns > jar.stat().st_mtime_ns for s in sources):
         rebuild_plugin()
 
 
@@ -305,7 +305,7 @@ def print_sound_report(notes: List[dict], raw: dict, elapsed: float,
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python -m paper_verify",
+        prog="python -m simulators.paper_lab",
         description="用 Paper 服务端回放红石结构，并按 NBS 逐 tick 比对音符",
         epilog="注意：Paper 只验证红石逻辑；音量/矿车距离排版（curve 音量）"
                "只能用 Python 模拟器（redstone_sim / 主项目 verifier）验证。")

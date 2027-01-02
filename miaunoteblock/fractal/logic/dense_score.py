@@ -21,6 +21,49 @@ def bands(body, span, phase=0):
     return sorted(rows,key=lambda r:r[0][0])
 
 
+def delay_tracks(body):
+    """Fill the 4-rt capacity of each repeater before spending another one.
+
+    For a row ending at u, a chord at t wastes (u-t) % 4 delay ticks.
+    The unavoidable elapsed time is common to all live rows. Balance the
+    remaining length (waste + note positions) to avoid a single tall tower.
+    """
+    columns = roll(body)
+    count = max(((col.total()+2)//3 for col in columns.values()), default=0)
+    rows = [[] for _ in range(count)]
+    last = [0]*count
+    overhead = [0]*count
+    for tick, col in sorted(columns.items()):
+        tones = sorted(col.elements())
+        def cost(j):
+            return (64*((last[j]-tick) % 4)+overhead[j], overhead[j], j)
+        available = sorted(range(count), key=cost)
+        for j, start in zip(available, range(0,len(tones),3)):
+            rows[j].append((tick, tones[start:start+3]))
+            overhead[j] += 4 + (last[j]-tick) % 4
+            last[j] = tick
+    return sorted(rows, key=lambda r:r[0][0])
+
+
+def compact_tracks(body):
+    """Route backwards. Start another rail only where a chord needs it."""
+    columns = roll(body)
+    rows = []
+    for t, col in sorted(columns.items(), reverse=True):
+        tones = sorted(col.elements())
+        need = (len(tones)+2)//3
+        while len(rows)<need:
+            rows.append([])
+        def cost(row):
+            if not row:
+                return (-1,0)
+            u = row[-1][0]
+            return ((t-u)%4, (row[0][0]//4 + len(row)))
+        for j,row in enumerate(sorted(rows,key=cost)[:need]):
+            row.append((t,tones[3*j:3*j+3]))
+    return sorted((r[::-1] for r in rows), key=lambda r:r[0][0])
+
+
 @dataclass(frozen=True)
 class Density:
     span: int = 320
@@ -29,6 +72,34 @@ class Density:
     shared: bool = True
     # (approach, replay, residual) heights; empty keeps the legacy stack.
     stack: tuple = ()
+    pack_delays: bool = False
+    trim_ends: bool = False
+    delayed_lane: int = 0
+    sparse_clock: bool = False
+    late_fork: bool = False
+    shared_deck: bool = False
+    replay_clock: bool = False
+    shared_clock: bool = False
+    quarter_clock: bool = False
+    inset_launch: bool = False
+
+
+def split_demand(body, take):
+    """Delay the third fan until the first chord exceeding two rails."""
+    from collections import Counter
+    if take not in (1,2,3):
+        raise ValueError('one to three notes fit on the late rail')
+    columns = roll(body)
+    first = min((t for t,c in columns.items() if c.total()>6),default=None)
+    if first is None or max(c.total() for c in columns.values())>9:
+        raise ValueError('expected a three-row residual')
+    late = Counter()
+    for t,col in columns.items():
+        if t>=first:
+            n = max(col.total()-6,min(take,col.total()))
+            for tone in sorted(col.elements())[:n]:
+                late[t,*tone] += 1
+    return body-late,late,first
 
 
 def prefix(body,width,delay):

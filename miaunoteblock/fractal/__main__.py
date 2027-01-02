@@ -67,7 +67,7 @@ def main(argv=None) -> int:
     parser.add_argument("--max-ticks", type=int, default=None,
                         help="song 模式的原谱 tick 上限，默认全曲；native-lr 和 dense 始终全曲")
     parser.add_argument("--out", default=None, help="输出 .schem 路径")
-    parser.add_argument('--force', action='store_true', help='dense 超出 46 格听距时直接保存全曲')
+    parser.add_argument('--force', action='store_true', help='允许保存最远音符超过 46 格试听半径的结构')
     parser.add_argument('--dense-strategy', choices=('auto','lr-only','pair-only','compact-only'),
                         default='lr-only', help='dense 结构选择：自动、只生成 LR 逻辑、只生成 Pair LR 或只生成 Compact')
     parser.add_argument("--no-save", action="store_true", help="只统计不保存")
@@ -131,7 +131,8 @@ def main(argv=None) -> int:
     result = generate(song, args.layout,
                       {"per_tick": max(1, args.per_tick),
                        "max_ticks": args.max_ticks or song.redstone_ticks,
-                       "dense_strategy": args.dense_strategy})
+                       "dense_strategy": args.dense_strategy,
+                        "allow_over_radius": args.force or args.no_save})
     if not result.world:
         meta = result.meta or {}
         print(f"没有生成结构：{meta.get('error', '空世界')}", file=sys.stderr)
@@ -158,18 +159,15 @@ def main(argv=None) -> int:
     if result.meta:
         report["meta"] = result.meta
     if not args.no_save:
-        if args.layout == 'dense' and result.meta['radius'] >= 46 and not args.force:
-            print(f"最远音符 {result.meta['radius']:.2f} 格，可能听不全。强制保存全曲？[y/N] ",
-                  file=sys.stderr, end='', flush=True)
-            try:
-                confirmed = input().strip().lower() in ('y', 'yes', '是')
-            except (EOFError, OSError):
-                confirmed = False
-            if not confirmed:
-                print('已取消保存。非交互运行可加 --force。', file=sys.stderr)
-                if args.json:
-                    print(json.dumps(dict(report, saved=False), ensure_ascii=False))
-                return 4
+        radius = (result.meta or {}).get('radius')
+        if radius is not None and radius >= 46 and not args.force:
+            print(f"最远音符 {radius:.2f} 格，超过 46 格试听半径；默认不保存。需要保存请显式添加 --force。",
+                  file=sys.stderr)
+            if args.json:
+                print(json.dumps(dict(report, saved=False,
+                                      error='over-listening-radius; pass --force to save'),
+                                 ensure_ascii=False, default=str))
+            return 4
         save_schem(world, output)
         report["saved"] = True
 

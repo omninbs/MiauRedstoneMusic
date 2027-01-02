@@ -24,7 +24,8 @@ def _mirror(state):
 
 def _ramp(w, z, height, dx=0):
     """Two independent glass climbs separated by an isolating diode."""
-    if height % 2 or not 4 <= height <= 24:
+    # At height 26 both legs have 13 rises, i.e. 14 dust per diode.
+    if height % 2 or not 4 <= height <= 26:
         raise ValueError('riser budget')
     # An odd climb exits on the opposite side. The output diode would
     # otherwise occupy the column of the penultimate dust and lack support.
@@ -83,8 +84,10 @@ def _divider(w, ticks, tap, lamps, shift=0):
     the one-diode return it now costs first-17. Each lateral shift extends
     the approach AND return by one diode; only the approach shifts bit edges.
     """
+    if shift<0 or not 400<=ticks+17-2*shift<=4760:
+        raise ValueError('clock budget')
     local={}
-    meta=lr_clock.trunk(local,ticks+17-2*shift)
+    meta=lr_clock.trunk(local,ticks+17-2*shift,compact_output=True)
     if not meta.get('clock_count'): raise ValueError('clock budget')
     # A mirrored observer sees the later placement of its input comparator
     # as an edge. Feed both gates from the existing master pulse instead:
@@ -101,7 +104,11 @@ def _divider(w, ticks, tap, lamps, shift=0):
     for x,y,z,edges in meta['bulb_edges']:
         if (x,z)==(2,27): continue  # removed detector, not a counter bit
         lamps.append([X+2+x+shift,y,34-z,[[2+2*(tap+shift+t-9),lit] for t,lit in edges]])
-    return dict(period=meta['clock_period'],cycles=meta['clock_count'],delay=ticks)
+    coarse=(meta['clock_count']-1)*meta['clock_period']
+    fixed=39+2*shift
+    assert fixed+coarse+meta['fine_rt']==ticks
+    return dict(period=meta['clock_period'],cycles=meta['clock_count'],delay=ticks,
+                fixed_rt=fixed,coarse_rt=coarse,fine_rt=meta['fine_rt'])
 
 
 def _controller(child, side, early, clocks=True):

@@ -1,6 +1,7 @@
 import unittest
 from collections import Counter
 
+from miaunoteblock.fractal.logic.content_lr import ContentIndex
 from miaunoteblock.fractal.logic.frequent import Bank, roll
 from miaunoteblock.fractal.logic.infill import feed, middle
 from miaunoteblock.fractal.logic.long_score import render
@@ -13,6 +14,32 @@ def fixture(residual):
 
 
 class InfillTests(unittest.TestCase):
+    def test_common_attacks_ignore_time_and_keep_instrument_and_copy_counts(self):
+        def intersections(ticks):
+            a,b,c,d = ticks
+            score = Counter({(a,0,45):3,(a,1,45):1,(b,0,44):1,
+                             (c,0,45):2,(c,2,45):1,(d,1,45):2})
+            return list(ContentIndex(score).common_attacks())
+        expected = [(0,2,(((0,45),2),)), (0,3,(((1,45),1),))]
+        for ticks in ((0,1,2,3),(72,173,821,12000)):
+            self.assertEqual(intersections(ticks),expected)
+
+    def test_isolated_shared_chords_survive_insertions_and_long_replay(self):
+        score = Counter({(170,1,41):2,(217,1,42):1,(601,1,41):3,
+                         (604,0,45):1,(648,1,42):1})
+        bank,audit = middle(score,fixture(score))
+        self.assertEqual(audit['matched_pairs'],2)
+        self.assertEqual(bank.gap,431)
+        self.assertEqual(bank.runs,[[170,170,1],[217,217,1]])
+        self.assertEqual(score-bank.expanded(),Counter({(601,1,41):1,(604,0,45):1}))
+
+    def test_overlap_spends_each_copy_only_once(self):
+        score = Counter({(200,0,45):2,(212,0,45):3,(224,0,45):2})
+        bank,audit = middle(score,fixture(score))
+        self.assertEqual(audit['matched_pairs'],3)
+        self.assertEqual(bank.notes,Counter({(200,0,45):2,(212,0,45):1}))
+        self.assertLessEqual(bank.expanded(),score)
+
     def test_middle_uses_only_unallocated_columns_inside_window(self):
         score = Counter({(t+offset, 1, 33+j): 2
                          for offset in (0, 137) for j,t in enumerate(range(200, 240, 5))})

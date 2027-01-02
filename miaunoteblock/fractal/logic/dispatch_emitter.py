@@ -1,4 +1,8 @@
-"""Physical backend for :mod:`dispatch_ir` programs.
+"""Physical backends for :mod:`dispatch_ir` programs.
+
+``emit_gray_dispatch`` routes finite synchronous programs through live
+Gray gates. The asynchronous ``emit_dispatch_program`` below retains its
+separate readout probes and tap-based playback.
 
 The emitter deliberately stays separate from candidate discovery and the older
 LR layouts.  It reuses ``program.compile_program`` for the proven note-bank
@@ -10,10 +14,8 @@ geometry, then adds a real, supported redstone control plane to the same world:
 * comparators directly reading every copper bulb;
 * explicit falling-edge pulse cells (observer output is a 2 gt / 1 rt pulse).
 
-The control plane shares the launch observer/stone with the music program.  It
-is intentionally an unrolled minimum backend: each call has its own Gray-state
-cell, which keeps the physical contract simple while still making every IR
-scheduler fact exist as blocks rather than metadata.
+The Gray readouts share the launch stone with the music program. Each call has
+its own state cell. Their outputs are probes and do not drive the music taps.
 """
 from __future__ import annotations
 
@@ -236,6 +238,8 @@ def emit_dispatch_program(program: DispatchProgram):
     stats.update(
         circuit="dispatch-program-physical",
         physical_scheduler=True,
+        gray_drives_music=False,
+        music_trigger='program taps with local pulse filters',
         scheduler_kind="shared coarse/fine trunk + copper T cells + comparator Gray readout",
         reset_tick=program.inferred_reset_tick,
         empty_branches=tuple(m.name for m in program.empty_branches),
@@ -254,4 +258,118 @@ def emit_dispatch_program(program: DispatchProgram):
 
 compile_dispatch_program = emit_dispatch_program
 
-__all__ = ["emit_dispatch_program", "compile_dispatch_program"]
+def _shared_outputs(voices, masks, *, union=True):
+    """Factor simultaneous copies, retaining every launch of each attack."""
+    from collections import Counter
+
+    frames = [Counter() for _ in masks]
+    grouped = defaultdict(Counter)
+    for lane,voice in enumerate(voices):
+        if not union:
+            flags = sum(1<<j for j,mask in enumerate(masks) if mask>>lane&1)
+            grouped[flags].update(voice)
+            continue
+        for frame,mask in zip(frames,masks):
+            if mask>>lane&1:
+                frame.update(voice)
+    peak = Counter()
+    for frame in frames:
+        peak |= frame
+    for event,n in sorted(peak.items()):
+        for copy in range(n):
+            flags = sum(1<<j for j,frame in enumerate(frames) if frame[event]>copy)
+            grouped[flags][event] += 1
+    outputs = [sum(1<<k for k,flags in enumerate(grouped) if flags>>j&1)
+               for j in range(len(masks))]
+    return list(grouped.values()),outputs
+
+
+def emit_gray_dispatch(program: DispatchProgram, *, period: int, cycles: int, width=40,
+                       share_outputs=True, cascade=True, fork=True):
+    """Lower a synchronous DispatchProgram to real Gray-controlled voices.
+
+    The physical address is the Gray-coded instruction ordinal. Module
+    addresses identify output lanes. Multiple lanes can play at one address.
+    The finite counter performs its own reset after the full cycle.
+    """
+    from collections import Counter
+    from .gray_bank import GrayBank
+    from .multi_lr import place
+
+    if (type(cycles) is not int or cycles not in (4,8,16,32)
+            or type(period) is not int or not 43<=period<=150):
+        raise ValueError('unsupported Gray clock')
+    if program.reset_tick is not None and program.reset_tick!=period*cycles:
+        raise ValueError('Gray dispatch only resets after the complete cycle')
+    payloads = _bank(program)
+    addresses = {}
+    instructions = [Counter() for _ in range(cycles)]
+    score = Counter()
+    for entry in schedule_calls(program):
+        call = entry.call
+        slot,offset = divmod(call.tick,period)
+        if offset or not 0<=slot<cycles or call.reset:
+            raise ValueError('call outside synchronous Gray program')
+        name = _module_name(program,call)
+        if name not in program.module_map:
+            raise ValueError('undeclared Gray module')
+        if addresses.setdefault(entry.address,name)!=name:
+            raise ValueError('conflicting module targets for one address')
+        if name in payloads:
+            instructions[slot][entry.address] += 1
+            score.update((call.tick+t,i,k) for t,i,k in payloads[name])
+    if not score:
+        raise ValueError('no audible Gray outputs')
+    # Parallel copies preserve repeated calls to one module in one slot.
+    lanes = [(addr,copy) for addr in sorted(addresses)
+             for copy in range(max(inst[addr] for inst in instructions))]
+    masks = [sum(1<<j for j,(addr,copy) in enumerate(lanes) if inst[addr]>copy)
+             for inst in instructions]
+    voices = [Counter(payloads[addresses[a]]) for a,_ in lanes]
+    starts = [j*period for j in range(cycles)]
+    def route(parts,outputs,chain=False,split=False):
+        bank = GrayBank(parts,outputs,cascade=chain,fork=split)
+        if split and not bank.fork:
+            return None
+        if chain and not any(src for _,_,src in bank.flow):
+            return None
+        if bank.expand(starts)!=score:
+            raise ValueError('Gray outputs differ from the address program')
+        w,m = place(score,[(bank,starts)],width,0)
+        count = len(m['sites'])
+        costs = (count,len(w)-count,sum('repeater[' in s for s in w.values()),
+                 m['volume'],m['volume']-len(w))
+        m.update(physical_masks=outputs,physical_outputs=len(parts))
+        return w,m,costs
+
+    world,meta,initial = route(voices,masks)
+    candidates = [(voices,masks,False)]
+    best = initial
+    if share_outputs and len(voices)>1:
+        for union in (True,False):
+            parts,outputs = _shared_outputs(voices,masks,union=union)
+            if len(parts)>=len(voices) and sum(p.total() for p in parts)>=initial[0]:
+                continue
+            candidates.append((parts,outputs,True))
+    shared = False
+    for parts,outputs,merged in candidates:
+        for chain,split in ((False,False),(True,False),(False,True)):
+            if not (cascade if chain else fork if split else merged):
+                continue
+            try:
+                candidate = route(parts,outputs,chain,split)
+            except ValueError:
+                continue  # A larger fan may have no collision-free placement.
+            if candidate is None:
+                continue
+            w,m,costs = candidate
+            if m['radius']<46 and costs<best and all(a<=b for a,b in zip(costs,initial)):
+                world,meta,best,shared = w,m,costs,merged
+    meta.update(circuit='gray-dispatch',physical_scheduler=True,gray_drives_music=True,
+                scheduler_kind='Gray program',output_lanes=lanes,
+                shared_outputs=shared,
+                module_addresses=addresses,output_masks=masks)
+    return world,meta
+
+
+__all__ = ["emit_dispatch_program", "compile_dispatch_program", "emit_gray_dispatch"]
