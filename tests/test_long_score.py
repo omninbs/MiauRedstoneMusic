@@ -8,6 +8,32 @@ from miaunoteblock.fractal.logic.long_score import extract, search
 
 
 class LongScoreTests(unittest.TestCase):
+    def test_nested_ports_keep_short_and_sparse_programs_with_the_same_content(self):
+        for start,half in ((7,4),(100000000,100003)):
+            score = Counter({(start+j*half,1,41):2 for j in range(8)})
+            score.update((start+2*j*half+1,2,41) for j in range(4))
+            score[start+half+2,3,38] = 1
+            chosen = search(score,start+8*half)
+            self.assertEqual(chosen,(2*half,start))
+            rest,parent,sub = extract(score,*chosen)
+            self.assertEqual(parent,Counter({(1,2,41):1}))
+            self.assertEqual(sub,Counter({(0,1,41):2}))
+            self.assertEqual(rest,Counter({(start+half+2,3,38):1}))
+
+    def test_nested_savings_against_exhaustive_port_allocation(self):
+        rng = random.Random(17)
+        for _ in range(15):
+            score = Counter((rng.randrange(70),rng.randrange(2),40) for _ in range(85))
+            score.update((4+j*6,0,40) for j in range(8))
+            score.update((6+j*12,2,40) for j in range(4))
+            candidates = []
+            for period in range(8,70//4+1,2):
+                for start in range(71-4*period):
+                    _,parent,sub = extract(score,period,start)
+                    if parent and sub and min(min(parent)[0],min(sub)[0])==0:
+                        candidates.append((3*parent.total()+7*sub.total(),period,start))
+            self.assertEqual(search(score,70),max(candidates)[1:])
+
     def test_four_pass_with_subphrase_and_release(self):
         score = Counter({(0, 2, 42): 1, (1202, 3, 49): 2})
         for t in (880, 960, 1040, 1120):

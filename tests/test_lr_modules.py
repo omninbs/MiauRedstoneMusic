@@ -11,7 +11,12 @@ from miaunoteblock.fractal.logic.physical import loop_pair
 class LRModules(unittest.TestCase):
     def test_inventory(self):
         names = sorted(p.stem for p in SCHEM_DIR.glob('LR-*.schem'))
-        self.assertEqual(len(names), 21)
+        self.assertEqual(len(names), 23)
+        parallel = get('LR-循环触发-多并列音符-奇数时长')
+        shutter = get('LR-循环触发-逻辑-活塞遮挡-奇数时长')
+        self.assertTrue(any(y>0 and 'redstone_wire' in s
+                            for (x,y,z),s in parallel.blocks.items()))
+        self.assertTrue(any('sticky_piston' in s for s in shutter.blocks.values()))
         self.assertIn('LR-信号传输-折叠结构-宽2', names)
         self.assertIn('LR-延迟器-比较器的红石信号延迟递减', names)
         self.assertEqual(available(), names)

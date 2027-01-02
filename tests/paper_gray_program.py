@@ -12,13 +12,18 @@ from miaunoteblock.fractal.logic.dispatch_emitter import emit_gray_dispatch
 from miaunoteblock.fractal.render import save_schem, world_bounds
 
 
-def fixture(folder, masks, period=64, *, cascade=True, fork=True):
+def fixture(folder, masks, period=64, *, cascade=True, fork=True, shutters=False,
+            chords=False, share_outputs=True):
     n = len(masks)
     starts = [period*j for j in range(n)]
     count = max(masks).bit_length()
     modules = [ModuleSpec(str(j),payload=((0,2,40+j),)) for j in range(count)]
     calls = [DispatchCall(t,str(j)) for t,mask in zip(starts,masks)
              for j in range(count) if mask>>j&1]
+    if chords:
+        modules = [ModuleSpec(str(j),payload=tuple((0,2,40+i) for i in range(count) if mask>>i&1))
+                   for j,mask in enumerate(masks)]
+        calls = [DispatchCall(t,str(j)) for j,t in enumerate(starts)]
     source = folder/f'mask{n}.nbs'
     data = pynbs.new_file(song_length=period*n,song_layers=count)
     data.layers = [pynbs.Layer(i) for i in range(count)]
@@ -26,13 +31,13 @@ def fixture(folder, masks, period=64, *, cascade=True, fork=True):
                   for j in range(count) if mask>>j&1]
     data.save(str(source))
     w,m = emit_gray_dispatch(DispatchProgram(modules,calls),period=period,cycles=n,
-                             cascade=cascade,fork=fork)
+                             cascade=cascade,fork=fork,shutters=shutters,share_outputs=share_outputs)
     m['circuit'] = 'gray-program'
     m['expected_masks'] = masks
     target = folder/f'mask{n}_denseLR.schem'
     save_schem(w,str(target))
     info = dict(song=str(source.resolve()),source_sha256=sha256(source.read_bytes()).hexdigest(),
-                notes=len(data.notes),ticks=period*n,note_blocks=count,blocks=len(w),
+                notes=len(data.notes),ticks=period*n,note_blocks=len(m['sites']),blocks=len(w),
                 size=world_bounds(w)['size'],volume=world_bounds(w)['volume'],
                 repeaters=sum('repeater[' in s for s in w.values()),meta=m)
     target.with_suffix('.json').write_text(json.dumps(info),encoding='utf8')

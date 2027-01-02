@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from paper_lr_cut import sounds, check, save_schem, block_state, load_structure
+from miaunoteblock.fractal.logic.loop_schedule import execution_groups
 
 
 def expected(meta,route,bit):
@@ -26,11 +27,12 @@ def expected(meta,route,bit):
                      if any(c&mask==value for mask,value in terms) and u not in v['calls']]
         else:
             extra = [u for u,c in zip(calls,address) if c<(4>>j) and u not in v['calls']]
-        for x,y,z,ts in meta['sites'][cursor:cursor+v['boxes']]:
-            if extra:
-                assert [t-ts[0] for t in ts]==v['calls']
-                sites[x,y,z] = extra
-        cursor += v['boxes']
+        for count,offsets in execution_groups(v):
+            for x,y,z,ts in meta['sites'][cursor:cursor+count]:
+                assert [t-ts[0] for t in ts]==[u+k for u in v['calls'] for k in offsets]
+                if extra:
+                    sites[x,y,z] = [u+k for u in extra for k in offsets]
+            cursor += count
     return sites
 
 

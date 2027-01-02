@@ -4,6 +4,8 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from miaunoteblock.fractal.logic.loop_schedule import event_count
 
 
 def read(path):
@@ -133,7 +135,7 @@ def controls(folder, output):
             b = r['bank']
             if b['layout']!='copper_tree':
                 continue
-            voices = [dict(calls=v['calls'],boxes=v['boxes'],events=len(v['calls'])*v['boxes'])
+            voices = [dict(calls=v['calls'],boxes=v['boxes'],events=event_count(v))
                       for v in b['voices']]
             data['routes'].append(dict(route=i,selectors=b['selectors'],voices=voices,
                                        gates=b['gates'],period=b['clock_period']))

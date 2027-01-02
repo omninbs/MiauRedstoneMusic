@@ -82,6 +82,23 @@ def audit(f):
                 uses_histogram=Counter(uses.values()),coordinate_repeat_exact=rows==reference,
                 shared_events=sum(v for v in uses.values() if v>1)))
         predicted_power=Counter({(t+1,i,k,p):v for (t,i,k,p),v in sounds.items()})
+        # Only add scheduled silent edges. An audible event there, a missing
+        # edge, or a change of pitch must still fail the independent oracle.
+        muted = Counter()
+        shutters = [m.get('shutter',{})]+[r['bank'] for r in m.get('routes',[])
+                                           if r['bank']['layout'] in ('shutter','gray_shutter')]
+        for control in shutters:
+            for x,y,z,times in control.get('muted',[]):
+                p = x,y,z
+                i,key = sites[p]
+                for t in times:
+                    assert reference is not None and not reference[lead-1+2*t,i,key+33,p]
+                    for start in starts:
+                        muted[start+lead+2*t,i,key+33,p] += 1
+        if muted:
+            assert max(muted.values())==1 and not (muted & predicted_power)
+            result['scheduled_muted'] = muted.total()
+            predicted_power.update(muted)
         result['power_exact']=power==predicted_power
         result['power_missing']=(predicted_power-power).total()
         result['power_extra']=(power-predicted_power).total()

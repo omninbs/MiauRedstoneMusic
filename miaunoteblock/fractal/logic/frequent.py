@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from itertools import combinations
+from .content_lr import ContentIndex
 from .long_score import extract, search
 
 
@@ -52,31 +53,54 @@ class Bank:
         return out
 
 
-def local(score, attacks, start, gap, span, minimum=4):
-    """Pack separated continuous runs on one shared two-rise port.
-    Reserve both copies as we go, including when the two windows overlap.
-    """
-    if start<0 or gap<1 or span<1: raise ValueError('invalid window')
-    rows=roll(score); body=Counter(); runs=[]; pending=[]
-    def flush():
-        if len(pending)>=minimum:
-            runs.append([pending[0][0],pending[-1][0],len(pending)])
-            for t,row in pending:
-                for (i,k),n in row.items(): body[t-start,i,k]+=n
+def describe_runs(attacks, ticks, gap):
+    """Describe consecutive attack indices after allocation. Keep singletons."""
+    positions = {t:j for j,t in enumerate(sorted(attacks))}
+    runs = []
+    previous = None
+    for t in sorted(ticks):
+        pair = positions[t],positions[t+gap]
+        if previous and pair==(previous[0]+1,previous[1]+1):
+            runs[-1][1] = t
+            runs[-1][2] += 1
         else:
-            for t,row in pending:
-                rows[t].update(row); rows[t+gap].update(row)
-        pending.clear()
-    for t in range(start,start+span):
-        if pending and t-pending[-1][0]>8: flush()
-        common=rows[t]&rows[t+gap]
-        if not common:
-            if t in attacks or t+gap in attacks: flush()
-            continue
-        pending.append((t,common))
-        rows[t].subtract(common); rows[t+gap].subtract(common)
-    flush()
-    return Bank(start,gap,body,runs)
+            runs.append([t,t,1])
+        previous = pair
+    return runs
+
+
+def local(score, attacks, start, gap, span):
+    """Assign all shared copies supported by an already wired pair of taps."""
+    if start<0 or gap<1 or span<1: raise ValueError('invalid port bounds')
+    index = ContentIndex(score)
+    available = Counter({p:n for p,n in score.items() if start<=p[0]<start+span+gap})
+    shared = index.shared(available,[0,gap],score.total())
+    body = Counter({(t-start,i,k):n for (t,i,k),n in shared.items()})
+    return Bank(start,gap,body,describe_runs(attacks,roll(shared),gap))
+
+
+def opening_port(rest, attacks, start):
+    """Score every supported two-pass opening after ordinal content matching."""
+    # The two-fold return has two endpoints, four legs and three turns.
+    # Its delay is gap+3. Both passes must fit before the root starts.
+    if start<12:
+        raise ValueError('no opening')
+    index = ContentIndex(rest)
+    gains = Counter()
+    pairs = 0
+    for left,right,common in index.common_attacks():
+        pairs += 1
+        t,u = index.ticks[left],index.ticks[right]
+        gap = u-t
+        if gap+3>=9 and t<gap and 2*gap<=start:
+            gains[gap] += sum(n for _,n in common)
+    if not gains:
+        raise ValueError('no frequent opening')
+    gap = max(gains,key=lambda g:(gains[g]*16-g//4,-g))
+    first = local(rest,attacks,0,gap,gap)
+    if first.notes.total()!=gains[gap]:
+        raise ValueError('opening allocation differs from content matches')
+    return first,dict(matched_pairs=pairs,ports=len(gains),gap=gap)
 
 
 def stagger(score, mined, capacity=9):
@@ -84,11 +108,22 @@ def stagger(score, mined, capacity=9):
     period,start,rest,parent,sub,first,late,audit=mined
     cut=min((t for t,row in roll(rest).items() if row.total()>capacity),default=None)
     if cut is None: raise ValueError('no excess voices')
-    if not 80 <= start-cut <= 400: raise ValueError('approach outside fold budget')
-    bank=local(rest,set(roll(score)),cut,period//2,period//2)
-    if not bank.notes: raise ValueError('no continuous approach')
+    # The bypass spans eight rows with two end diodes and two legs.
+    if start-cut-1<11: raise ValueError('approach outside fold budget')
+    # The approach can also use copies already assigned to the late tap.
+    # Give the narrower port first choice, then reallocate the late bank.
+    attacks=set(roll(score))
+    pool=rest+late.expanded() if late else rest
+    bank=local(pool,attacks,cut,period//2,period//2)
+    if not bank.notes: raise ValueError('no shared approach')
+    remaining=pool-bank.expanded()
+    if late:
+        late=local(remaining,attacks,start,period,3*period)
+        if not late.notes: raise ValueError('empty split')
+        remaining-=late.expanded()
+        audit=dict(audit,local=late.runs)
     main=Counter(); overflow=Counter(); used=Counter()
-    for t,i,k in sorted((rest-bank.expanded()).elements()):
+    for t,i,k in sorted(remaining.elements()):
         if used[t]<capacity: main[t,i,k]+=1
         else: overflow[t-cut,i,k]+=1
         used[t]+=1
@@ -101,24 +136,11 @@ def plan(score,length):
     period,start=search(score,length)
     rest,parent,sub=extract(score,period,start)
     attacks=set(roll(score))
-    # The first independent tap has a 2-fold delay line. Search the
-    # opening before the four-pass root, not the denser late chorus.
-    intro=Counter({p:n for p,n in rest.items() if p[0]<min(start,1024)})
-    rows=roll(intro); patterns=itemsets(rows,2)
-    peaks=Counter()
-    for ts in patterns.values():
-        for a,b in combinations(sorted(ts),2): peaks[b-a]+=1
-    corr=dict(correlations(intro,min(480,start//2),(-1,0,1)))
-    lags=sorted(range(64,min(480,start//2)+1),key=lambda g:peaks[g]+corr[g,0],reverse=True)[:16]
-    if not lags: raise ValueError('no opening')
-    trials=[local(intro,attacks,0,g,g) for g in lags]
-    first=max(trials,key=lambda b:(b.notes.total()*16-b.gap//4,-b.gap))
-    if not first.notes: raise ValueError('no frequent opening')
+    first,opening_audit=opening_port(rest,attacks,start)
     rest-=first.expanded()
     # The split before the second doubling already carries two attacks.
     late=local(rest,attacks,start,period,min(3*period,length-start-period))
     if not late.notes: raise ValueError('empty split')
     rest-=late.expanded()
-    audit=dict(patterns=len(patterns),spectrum={g:[corr[g,d] for d in (-1,0,1)] for g in lags},
-               opening=first.runs,local=late.runs)
+    audit=dict(opening_port=opening_audit,opening=first.runs,local=late.runs)
     return period,start,rest,parent,sub,first,late,audit

@@ -9,6 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from miaunoteblock.fractal import generate, load_song
 from miaunoteblock.fractal.generators.dense import _omit_harp_glass
 from miaunoteblock.fractal.logic.copper_song import _nb
+from miaunoteblock.fractal.logic.loop_schedule import execution_groups
 from miaunoteblock.fractal.nbs import normalize_note_key, pynbs
 
 
@@ -40,7 +41,11 @@ def breakdown(meta, score):
         elif bank['layout']=='copper_tree':
             for j,v in enumerate(bank['voices']):
                 role = 'gray_selector' if bank.get('gray_readers') and j<=2 else 'selector'
-                account(v['boxes'],role if j else 'clock_root',v['calls'])
+                for n,offsets in execution_groups(v):
+                    kind = 'gray_sustain' if len(offsets)>1 else (role if j else 'clock_root')
+                    account(n,kind,[t+k for t in v['calls'] for k in offsets])
+        elif bank['layout'] in ('alternating','shutter'):
+            account(sum(bank['voice_boxes']),bank['layout'])
         elif bank['layout']=='compact':
             calls = route['starts']
             account(bank['notes'],'fixed' if len(calls)>1 else 'residual',calls)

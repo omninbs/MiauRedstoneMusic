@@ -70,6 +70,13 @@ python -m miaunoteblock.fractal "歌曲.nbs" --layout dense --out "Dense.schem"
 <details>
 <summary>LR 电路设计和游戏内测试记录</summary>
 
+- [公共音分配、嵌套调用与四曲实体复用验收](docs/LR_MOTIF.md)
+- [共用延音环、多并列与活塞遮挡实测](docs/LR_SUSTAIN.md)
+- [自动 LR 活塞分支、普通活塞头与四曲验收](docs/LR_SHUTTER.md)
+- [Gray 地址驱动的同拍活塞遮挡与末端延时优化](docs/LR_GRAY_SHUTTER.md)
+- [Gray 分岔双音延音复用与共享等待实测](docs/LR_FORK_SUSTAIN.md)
+- [延音与等待的联合选择、玻璃折返和四曲验收](docs/LR_JOINT_LAYOUT.md)
+- [线性密堆、14 音传送带与四向折返验收](docs/LR_LINEAR_BELT.md)
 - [铜灯时钟三路输出、细调与四曲断线验收](docs/LR_QUARTER.md)
 - [共用铜灯时钟、粗细延迟与双路断线验收](docs/LR_CLOCKWORK.md)
 - [跨地址时钟、Gray 公共条件分叉与四曲验收](docs/LR_FANOUT.md)

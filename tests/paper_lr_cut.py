@@ -7,6 +7,7 @@ from pathlib import Path
 
 from paper_lr_acceptance import check
 from miaunoteblock.fractal.render import save_schem
+from miaunoteblock.fractal.logic.loop_schedule import event_count,loops
 from simulators.paper_verify.structure import block_state, load_structure
 
 
@@ -78,10 +79,38 @@ def run(path, intact, out, route, level, origin, delayed_lane=False, clock_index
                      for r in meta['routes'][:route])
         start = before+sum(v['boxes'] for v in ctrl['voices'][:level+1])
         end = before+sum(v['boxes'] for v in ctrl['voices'])
-        expected_loss = sum(v['boxes']*len(v['calls']) for v in ctrl['voices'][level+1:])
+        expected_loss = sum(event_count(v) for v in ctrl['voices'][level+1:])
     muted = {tuple(p[:3]) for p in meta['sites'][start:end]}
     assert expected_loss and sum(len(p[3]) for p in meta['sites'][start:end])==expected_loss
     return _check_cut(path,intact,out,origin,meta,world,gate,muted,expected_loss)
+
+
+def sustain_cut(path,intact,out,origin,*,fork=False,joint=None):
+    """Remove only the sustain bulb, preserving the through conductor."""
+    info = json.loads(path.with_suffix('.json').read_bytes())
+    meta = info['meta']
+    voices = meta['routes'][0]['bank']['voices']
+    if joint is not None:
+        selected = [e for e in info.get('joint_edits',[]) if e['kind'] in ('rail','fork')]
+        if not 0<=joint<len(selected):
+            raise ValueError('select a sustain loop in the joint plan')
+        control = selected[joint]
+    else:
+        control = info['fork_sustain' if fork else 'sustain']
+    index = control['voice']
+    v = voices[index]
+    end = sum(b['boxes'] for b in voices[:index+1])
+    entries = loops(v)
+    j = next(i for i,e in enumerate(entries) if e.get('tap',info.get('sustain',{}).get('tap'))==control['tap'])
+    end -= sum(e['boxes'] for e in entries[j+1:])
+    e = entries[j]
+    muted = {tuple(p[:3]) for p in meta['sites'][end-e['boxes']:end]}
+    loss = len(v['calls'])*e['length']*len(e['offsets'])*(e['boxes']//2)
+    world = {p:block_state(b) for p,b in load_structure(str(path)).items()}
+    x,y,z = control['tap']
+    gate = x,y-1,z
+    assert 'copper_bulb' in world.pop(gate)
+    return _check_cut(path,intact,out,origin,meta,world,gate,muted,loss)
 
 
 def split_cut(path,intact,out,origin,*,before_fork=False,tap=None):
@@ -207,6 +236,9 @@ if __name__=='__main__':
     parser.add_argument('--level',type=int,default=0)
     parser.add_argument('--origin',type=int,default=16000)
     parser.add_argument('--delayed-lane',action='store_true')
+    parser.add_argument('--sustain',action='store_true',help='isolate the shared sustain loop')
+    parser.add_argument('--fork-sustain',action='store_true',help='isolate the replayed split loop')
+    parser.add_argument('--joint-loop',type=int,help='zero-based loop in the joint plan')
     parser.add_argument('--clock-index',type=int,default=0,help='zero-based delayed lane index')
     parser.add_argument('--restore',type=Path,help='verify an existing restored run against intact and cut')
     parser.add_argument('--split-cut',choices=('common','lower','entry','gate'))
@@ -214,6 +246,10 @@ if __name__=='__main__':
     parser.add_argument('--verify-split',nargs=3,type=Path,metavar=('UPPER','LOWER','COMMON'),
                         help='compare three cut runs with intact and restored (out)')
     args = parser.parse_args()
+    if args.sustain or args.fork_sustain or args.joint_loop is not None:
+        raise SystemExit(sustain_cut(args.path,args.intact,args.out,args.origin,
+                                     fork=args.fork_sustain,joint=args.joint_loop))
+    del args.sustain,args.fork_sustain,args.joint_loop
     if args.verify_split:
         print(verify_split(args.path,args.intact,*args.verify_split,args.out,quarter=args.quarter_cuts))
         raise SystemExit(0)

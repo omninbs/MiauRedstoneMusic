@@ -139,6 +139,14 @@ def _replay_kind(starts):
     return 'taps'
 
 
+def _translate_bank(info,dx,dy,dz):
+    for key in ('gates','bulbs','outputs','feedback','gray_readers','deck_outputs','pistons'):
+        if key in info:
+            info[key] = [(x+dx,y+dy,z+dz) for x,y,z in info[key]]
+    if 'muted' in info:
+        info['muted'] = [(x+dx,y+dy,z+dz,ts) for x,y,z,ts in info['muted']]
+
+
 def place(score, modules, width, clearance_pad=18, placement_kind=None, *, layout=None,
           return_limit=8):
     return _route(score,modules,width,clearance_pad,placement_kind,layout=layout,
@@ -225,9 +233,7 @@ def _route(score, modules, width, clearance_pad, placement_kind=None, *, layout=
             for (x,y,q),state in bank.items():
                 _put(local,(x+dx,y+dy,q+axis),state)
             points = [(x+dx,y+dy,q+axis,times) for x,y,q,times in raw_points]
-            for key in ('gates','bulbs','outputs','feedback','gray_readers','deck_outputs'):
-                if key in info:
-                    info[key] = [(x+dx,y+dy,q+axis) for x,y,q in info[key]]
+            _translate_bank(info,dx,dy,axis)
             target = body.expand(starts)
             lookup = {_nb((i,k)):(i,k) for t,i,k in target}
             actual = Counter((t,*lookup[local[x,y,z]]) for x,y,z,times in points for t in times)
@@ -310,9 +316,7 @@ def _route(score, modules, width, clearance_pad, placement_kind=None, *, layout=
     for i,(spec,(delay,info),offset,entry) in enumerate(zip(specs,route_parts,offsets,entries)):
         restored.update(restored_parts[i])
         dx,dy,dz = offset
-        for key in ('gates','bulbs','outputs','feedback','gray_readers','deck_outputs'):
-            if key in info:
-                info[key] = [(x+dx,y+dy,z+dz) for x,y,z in info[key]]
+        _translate_bank(info,dx,dy,dz)
         arrival = arrivals[i]
         routes.append(dict(starts=spec['starts'], axis=spec['axis']+dz, replay=spec['kind'],
                            arrival_rt=arrival, delay_rt=delay, bank=info,
@@ -325,7 +329,7 @@ def _route(score, modules, width, clearance_pad, placement_kind=None, *, layout=
     sites = [list(p) for p in packed['sites']]
     ear, radius = listening_position(w, sites, packed['ear'], packed['radius'])
     bounds = world_bounds(w)
-    branches = [i for i,route in enumerate(routes) if route['bank'].get('layout')=='alternating']
+    branches = [i for i,route in enumerate(routes) if route['bank'].get('layout') in ('alternating','shutter')]
     return w, dict(bounds, lever=(X-2,0,0), lead_gt=2*(lead+1),sound_lead_gt=2*lead+1,
                    alternating_routes=branches,
                    copper_routes=[i for i,r in enumerate(routes) if r['bank'].get('layout')=='copper_tree'],
@@ -445,6 +449,10 @@ def compile_multi(score, errors):
             bank, rest = split
             group = [(bank,seed)] + plan(rest,(4,2,2),use_generic=False)
             candidate_sets.append(('alternating',group))
+            from .shutter import ShutterBank
+            shutter = ShutterBank(bank.common,bank.left,bank.right)
+            if next(shutter.layouts(seed,bank.required()),None) is not None:
+                candidate_sets.append(('shutter',[(shutter,seed),*group[1:]]))
     finite = split_finite(score)
     if finite:
         bank, rest = finite

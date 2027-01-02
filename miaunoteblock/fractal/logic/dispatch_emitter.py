@@ -285,15 +285,18 @@ def _shared_outputs(voices, masks, *, union=True):
 
 
 def emit_gray_dispatch(program: DispatchProgram, *, period: int, cycles: int, width=40,
-                       share_outputs=True, cascade=True, fork=True):
+                       share_outputs=True, cascade=True, fork=True, shutters=False):
     """Lower a synchronous DispatchProgram to real Gray-controlled voices.
 
     The physical address is the Gray-coded instruction ordinal. Module
     addresses identify output lanes. Multiple lanes can play at one address.
     The finite counter performs its own reset after the full cycle.
+    With shutters=True also compare piston-muted simultaneous attacks
+    against the best electronic layout, including all wiring and supports.
     """
     from collections import Counter
     from .gray_bank import GrayBank
+    from .gray_shutter import GrayShutterBank
     from .multi_lr import place
 
     if (type(cycles) is not int or cycles not in (4,8,16,32)
@@ -327,8 +330,9 @@ def emit_gray_dispatch(program: DispatchProgram, *, period: int, cycles: int, wi
              for inst in instructions]
     voices = [Counter(payloads[addresses[a]]) for a,_ in lanes]
     starts = [j*period for j in range(cycles)]
-    def route(parts,outputs,chain=False,split=False):
-        bank = GrayBank(parts,outputs,cascade=chain,fork=split)
+    def route(parts,outputs,chain=False,split=False,mechanical=False):
+        bank = (GrayShutterBank(parts,outputs) if mechanical else
+                GrayBank(parts,outputs,cascade=chain,fork=split))
         if split and not bank.fork:
             return None
         if chain and not any(src for _,_,src in bank.flow):
@@ -364,6 +368,14 @@ def emit_gray_dispatch(program: DispatchProgram, *, period: int, cycles: int, wi
                 continue
             w,m,costs = candidate
             if m['radius']<46 and costs<best and all(a<=b for a,b in zip(costs,initial)):
+                world,meta,best,shared = w,m,costs,merged
+    if shutters:
+        for parts,outputs,merged in candidates:
+            try:
+                w,m,costs = route(parts,outputs,mechanical=True)
+            except ValueError:
+                continue
+            if m['radius']<46 and costs<best and all(a<=b for a,b in zip(costs,best)):
                 world,meta,best,shared = w,m,costs,merged
     meta.update(circuit='gray-dispatch',physical_scheduler=True,gray_drives_music=True,
                 scheduler_kind='Gray program',output_lanes=lanes,

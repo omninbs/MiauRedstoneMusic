@@ -217,7 +217,7 @@ def _lane_divider(w,wait,root_y,lamps):
 
 
 def extract(score, period, start):
-    if period%2 or period<32: raise ValueError('expected even replay period')
+    if period%2 or period<=0: raise ValueError('expected positive even replay period')
     half=period//2
     passes=[Counter({(t-u,i,k):n for (t,i,k),n in score.items() if u<=t<u+period})
             for u in range(start,start+4*period,period)]
@@ -232,29 +232,54 @@ def extract(score, period, start):
 
 
 def search(score,length):
-    masks={}
-    for (t,i,k),n in score.items():
-        for j in range(n): masks[i,k,j]=masks.get((i,k,j),0)|(1<<t)
-    # Bound each period's gain using fourfold time autocorrelation.
-    best=None
-    for period in range(64,length//4+1,2):
-        runs=[]
-        for bits in masks.values():
-            pair=bits&(bits>>period)
-            runs.append(pair&(pair>>(2*period)))
-        if best and 4*sum(v.bit_count() for v in runs)<=best[0]: continue
-        columns=Counter()
-        for bits in runs:
-            while bits:
-                low=bits&-bits;columns[low.bit_length()-1]+=1;bits-=low
-        limit=length-4*period
-        total=sum(columns[t] for t in range(limit+1,limit+period+1))
-        for start in range(limit,-1,-1):
-            total+=columns[start]-columns[start+period]
-            if not columns[start] or (best and 3*total+total//2<=best[0]): continue
-            _,parent,sub=extract(score,period,start)
-            if parent and sub:
-                best=max(best or (0,0,0),(3*total+sub.total(),period,start))
+    """Lower repeated tones to a four-call port with an eight-call child.
+
+    Find repeated copies in attack order. Only the wiring pass needs their
+    ticks. Try each feasible physical program without scanning empty ticks.
+    """
+    from bisect import bisect_left
+    from itertools import combinations, accumulate
+    from .content_lr import ContentIndex
+
+    index = ContentIndex(score)
+    voices = [{index.ticks[j]:n for j,n in hits}
+              for hits in index.postings.values() if len(hits)>=4]
+    periods = set()
+    for voice in voices:
+        if len(voice)<8:
+            continue
+        for t,u in combinations(voice,2):
+            half = u-t
+            # Even the shortest child fold needs five diodes including
+            # its direct one-tick bypass. A full cycle has eight calls.
+            if half+1<5 or 8*half>length or 2*half in periods:
+                continue
+            if t+7*half in voice and all(t+j*half in voice for j in range(2,7)):
+                periods.add(2*half)
+
+    best = None
+    for period in sorted(periods):
+        half = period//2
+        four,eight = Counter(),Counter()
+        for voice in voices:
+            # A voice contributes min(copy counts) to its common chord.
+            shared = {t:min(n,voice[t+period],voice[t+2*period],voice[t+3*period])
+                      for t,n in voice.items()
+                      if t+period in voice and t+2*period in voice and t+3*period in voice}
+            four.update(shared)
+            for t,n in shared.items():
+                if t+half in shared:
+                    eight[t] += min(n,shared[t+half])
+        ticks = sorted(four)
+        parent = [0,*accumulate(four[t] for t in ticks)]
+        child = [0,*accumulate(eight[t] for t in ticks)]
+        for j,start in enumerate(ticks):
+            if start+4*period>length:
+                break
+            total = parent[bisect_left(ticks,start+period)]-parent[j]
+            sub = child[bisect_left(ticks,start+half)]-child[j]
+            if sub and total>2*sub:
+                best = max(best or (0,0,0),(3*total+sub,period,start))
     if not best: raise ValueError('no nested repeated phrase')
     return best[1:]
 

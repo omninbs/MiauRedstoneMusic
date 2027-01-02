@@ -1,6 +1,6 @@
 """Fill the space above the delayed overflow lanes with a shared mid-song bank."""
 from collections import Counter
-from .frequent import Bank, roll
+from .frequent import Bank, describe_runs, roll
 from .tree_select import X, _fold, _ramp
 from .physical import STONE, _put, _rep
 from .reference_main import _wire
@@ -44,17 +44,7 @@ def middle(score, mined):
     # Break equal savings by the cost of the physical fold.
     gap = max(gains,key=lambda g:(gains[g],-g))
     notes = ports[gap]
-    positions = {t:j for j,t in enumerate(sorted(roll(score)))}
-    runs = []
-    previous = None
-    for t in sorted(roll(notes)):
-        pair = positions[t],positions[t+gap]
-        if previous and pair==(previous[0]+1,previous[1]+1):
-            runs[-1][1] = t
-            runs[-1][2] += 1
-        else:
-            runs.append([t,t,1])
-        previous = pair
+    runs = describe_runs(roll(score),roll(notes),gap)
     best = Bank(0,gap,notes,runs)
     if not best.expanded()<=residual:
         raise ValueError('overlapping allocation')

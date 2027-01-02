@@ -31,9 +31,14 @@ def _literal(w, x, d, bit, bits, value):
     for u in range(5,start):
         put(u,d+3,_rep('west') if u%2 else STONE)
     chain = [(start+2*j,0,-d-3) for j in range(count)]
-    if top:
+    if top or bit==-1:
+        # XOR of all reflected Gray bits equals ordinal parity. A single
+        # bulb on the clock gives that signal without two product arms.
+        if bit==-1:
+            chain.clear()
+            put(x-4,d+3,STONE)
         lit = not value
-        put(x-3,d+3,_comp('west'))
+        put(x-3,d+3,_rep('west') if bit==-1 else _comp('west'))
         put(x-2,d+3,STONE)
         put(x-2,d+2,_rep('north'))
         put(x-2,d+1,STONE)
@@ -55,8 +60,9 @@ def _literal(w, x, d, bit, bits, value):
         put(x-3,d+1,_comp('west'))
         put(x-2,d+1,_subtract('north'))
         put(x-2,d,_bulb(lit))
-    for p,state in ripple(chain,(1<<len(chain))-1).items():
-        _put(w,p,state)
+    if chain:
+        for p,state in ripple(chain,(1<<len(chain))-1).items():
+            _put(w,p,state)
     put(x-1,d,_comp('west',lit))
     diode = _rep('west')
     put(x,d,diode.replace('powered=false','powered=true') if lit else diode)
@@ -146,9 +152,9 @@ class GrayBank(BranchBank):
                          for _,_,tracks,_,arrival in self.plan(calls)
                          for j,row in enumerate(tracks)))
 
-    def emit(self,calls,delay,width):
+    def _decode(self,calls,layout,*,align=False):
+        """Build through the OR posts. Optionally synchronize all posts."""
         bits = len(calls).bit_length()-1
-        layout = list(self.plan(calls))
         local = {}
         trunk(local,0,pulse_train=(bits,clock_period(calls)))
         w = {(0,0,0):STONE}
@@ -160,12 +166,29 @@ class GrayBank(BranchBank):
             _put(w,(u,0,-d),state)
 
         readers,gates,literals,chains = [],[],[],[]
-        sites = [[] for _ in layout]
-        voices = [None]*len(layout)
-        outputs = [None]*len(layout)
         for d in range(1,layout[-1][1][-1][1]+3):
             put(4,d,STONE if d%2==0 else _rep('south'))
-        def sample(x,a):
+        def sample(x,a,end):
+            if align:
+                # Compensate for depth before splitting the unconditional
+                # strike from the conditional mute. All terms in a row
+                # traverse the same combined trunk and OR distance.
+                ticks = x+1+(layout[-1][1][-1][1]-end)//2
+                if not x-5<=ticks<=min(4*(x-5),clock_period(calls)-7):
+                    raise ValueError('aligned Gray sample exceeds clock margin')
+                count = max((ticks+3)//4,(x-3)//2)
+                gaps = x-5-count
+                for u in range(5,x):
+                    if u%2==0 and gaps:
+                        put(u,a,STONE)
+                        gaps -= 1
+                    else:
+                        count -= 1
+                        wait = min(4,ticks-count)
+                        put(u,a,_rep('west',wait))
+                        ticks -= wait
+                put(x,a,STONE)
+                return
             ticks = x-5+6-1
             for u in range(5,x,2):
                 wait = min(4,ticks-(x-u-2)//2)
@@ -184,7 +207,13 @@ class GrayBank(BranchBank):
                     put(x,d,STONE)
                 elif tests and abs(d-a)%6==3:
                     bit,value = tests[(abs(d-a)-3)//6]
-                    readers.append(_literal(w,x,d,bit,bits,value))
+                    if bit==-1 and self.program.hold>1:
+                        # The low binary bit of the held address is a
+                        # carry of the launch counter, before Gray encoding.
+                        shift = self.program.hold.bit_length()-1
+                        readers.append(_literal(w,x,d,shift,shift+1,value))
+                    else:
+                        readers.append(_literal(w,x,d,bit,bits,value))
                     literals.append((owner,term,bit,value))
                     gates.append((x,0,-d))
                     put(x,d,_subtract(facing))
@@ -199,7 +228,7 @@ class GrayBank(BranchBank):
             for term,(a,b,tests) in zip(order,rows):
                 if self.fork and voice_id==self.fork[0]:
                     start,split,common = self._split()
-                    sample(x,start)
+                    sample(x,start,end)
                     product(x,start,split,common,voice_id,term)
                     put(x+1,split,_rep('west'))
                     for d in range(a,split+1):
@@ -218,11 +247,23 @@ class GrayBank(BranchBank):
                         put(x,d,STONE if d%2==0 else _rep('south'))
                     chains.append((*source,voice_id,term))
                 else:
-                    sample(x,a)
+                    sample(x,a,end)
                 product(x,a,b,tests,voice_id,term)
                 put(x+1,b,_rep('west'))
-            _ramp(w,-end,4,x+10)
             previous_end = end
+        return w,dict(layout='gray_program',gray_readers=readers,gray_cascades=chains,
+            gates=gates,gray_literals=literals,gray_fork=self.fork,feedback=[(17,0,8)],
+            clock_period=clock_period(calls),clock_cycles=len(calls),**self.program.metadata())
+
+    def emit(self,calls,delay,width):
+        layout = list(self.plan(calls))
+        w,info = self._decode(calls,layout)
+        sites = [[] for _ in layout]
+        voices = [None]*len(layout)
+        outputs = [None]*len(layout)
+        for (voice_id,_,_),(x,rows,tracks,starts,arrival) in zip(self.flow,layout):
+            end = rows[-1][1]
+            _ramp(w,-end,4,x+10)
             outputs[voice_id] = (x+9,4,-end)
             shift = max(0,arrival-delay)
             adjusted = [[(t-shift,chord) for t,chord in row] for row in tracks]
@@ -235,7 +276,4 @@ class GrayBank(BranchBank):
                 sites[voice_id].append((x+10+u,h+4,z-end,[t+shift+s for s in starts]))
             voices[voice_id] = dict(calls=starts,boxes=len(raw),arrival=arrival)
         points = [p for group in sites for p in group]
-        return _support(w),points,dict(layout='gray_program',gray_readers=readers,gray_cascades=chains,
-            gates=gates,gray_literals=literals,gray_fork=self.fork,outputs=outputs,feedback=[(17,0,8)],
-            clock_period=clock_period(calls),clock_cycles=len(calls),voices=voices,
-            **self.program.metadata())
+        return _support(w),points,dict(info,outputs=outputs,voices=voices)

@@ -189,6 +189,8 @@ def select_dense(score, length, *, allow_over_radius=False):
         qualifier = '试听半径内、时序和空间要求' if not allow_over_radius else '时序和空间要求'
         raise ValueError(f'没有满足{qualifier}的密排方案')
     key, world, meta, density = best
+    from ..logic.shutter import optimize_tail
+    optimize_tail(world,meta)
     meta.update(width=key[-1], lead=21, mining=dict(mined[-1], middle=audit),
                 density=asdict(density), circuit='dense')
     return world, meta
